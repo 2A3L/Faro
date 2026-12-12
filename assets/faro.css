@@ -1,0 +1,221 @@
+/* Faro — superficies de tinta y luz de mar. */
+@define-color canvas #131a23;
+@define-color rail #10161e;
+@define-color bar #171f2a;
+@define-color raised #202b38;
+@define-color hover #263444;
+@define-color line #293544;
+@define-color ink #edf3f8;
+@define-color grey #a4b3c5;
+@define-color muted #93a5bb;
+@define-color glow #65e4c2;
+@define-color tide #153a3b;
+@define-color red #ffa89d;
+
+window, window.background, dialog {
+  background: @canvas;
+  color: @ink;
+  font-family: "Inter", "Adwaita Sans", "Noto Sans", sans-serif;
+  font-size: 14px;
+}
+.faro { border-radius: 14px; }
+.faro:backdrop { color: @ink; }
+windowcontrols button { padding: 4px; min-width: 22px; }
+windowcontrols button image { color: @grey; background: @raised; border-radius: 50%; padding: 5px; }
+windowcontrols button:hover image { color: @ink; background: @hover; }
+windowcontrols button.close:hover image { background: #9e3d48; }
+windowcontrols { padding-left: 8px; border-left: 1px solid @line; margin-left: 8px; }
+button {
+  min-height: 30px;
+  min-width: 28px;
+  padding: 3px 6px;
+  color: @grey;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  border-radius: 8px;
+  font-weight: 500;
+  outline-offset: -2px;
+  transition: background-color 100ms ease, color 100ms ease;
+}
+button:hover, button:checked { background: @hover; color: @ink; }
+button:active { background: #344859; }
+button:disabled { color: #607186; opacity: 0.75; }
+button.active, button.active:hover { background: @tide; color: @glow; }
+button:focus-visible, gridview child:focus-visible, listview row:focus-visible {
+  outline: 2px solid @glow;
+  outline-offset: -2px;
+}
+button.warn, .warn image { color: @red; }
+button.warn:hover, button.destructive-action { color: #ffe1de; background: #833c47; }
+button.destructive-action:hover { background: #ad4957; }
+button.suggested-action, .primary > button {
+  color: #0c2926;
+  background: @glow;
+  font-weight: 700;
+  padding: 4px 14px;
+  border-radius: 9px;
+}
+button.suggested-action:hover, .primary > button:hover { background: #91efd0; }
+.primary > button:focus-visible { outline-color: #21544c; }
+entry {
+  background: @rail;
+  border: 1px solid #38495c;
+  color: @ink;
+  min-height: 34px;
+  padding: 2px 12px;
+  border-radius: 9px;
+  box-shadow: none;
+  caret-color: @glow;
+}
+entry:focus-within { border-color: @glow; }
+entry image { color: @muted; margin-right: 6px; }
+entry selection, label selection { color: @ink; background: #296960; }
+.faro-top { background: @bar; border-bottom: 1px solid @line; padding: 0; }
+.brand {
+  background: @rail;
+  padding: 0 14px 0 21px;
+  min-width: 178px;
+  border-right: 1px solid @line;
+}
+.wordmark { font-size: 22px; font-weight: 800; letter-spacing: -0.65px; color: @ink; }
+.tools { padding: 10px 12px 10px 16px; }
+.tools button { min-width: 25px; }
+.tools windowcontrols button { padding: 1px; min-width: 24px; min-height: 28px; }
+.tools windowcontrols button image { min-width: 16px; min-height: 16px; padding: 4px; }
+.pathbar, .location {
+  border: 1px solid @line;
+  background: @rail;
+  padding: 1px 5px;
+  margin: 0 9px;
+  border-radius: 10px;
+}
+.location { padding: 1px 12px; }
+.pathbar button { padding: 0 7px; font-weight: 500; min-height: 31px; font-size: 13px; }
+.pathbar button.current { color: @ink; font-weight: 650; }
+.pathbar label.divider { color: #596d86; font-size: 17px; }
+.sidebar {
+  background: @rail;
+  min-width: 222px;
+  border-right: 1px solid @line;
+}
+.places { padding: 12px; }
+.section {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.35px;
+  color: @muted;
+  margin: 14px 10px 9px;
+}
+.place { padding: 5px 12px; color: #c4d1df; font-size: 14px; }
+.place.active { font-weight: 650; }
+.place image { margin-right: 3px; }
+.sep { background: @line; min-height: 1px; margin: 11px 9px 0; }
+.disk { padding: 19px 21px 23px; border-top: 1px solid @line; color: @muted; }
+.diskname { font-size: 13px; color: @ink; font-weight: 600; }
+.disk .muted { font-size: 12px; }
+progressbar trough, progressbar progress {
+  min-width: 0; margin: 0; padding: 0;
+  min-height: 5px;
+  border: none;
+  border-radius: 5px;
+  background: @line;
+}
+progressbar progress { background: linear-gradient(to right, #32b7bf, @glow); }
+.mainpane { background: @canvas; }
+.filetools { background: @canvas; padding: 22px 24px 17px; }
+.heading { font-size: 25px; letter-spacing: -0.65px; font-weight: 750; color: @ink; }
+.sort > button { background: @raised; padding: 3px 12px; color: #d3deea; }
+.sort > button:hover { background: @hover; }
+.modes { padding: 3px; background: @rail; border: 1px solid @line; border-radius: 10px; }
+.modes button { min-height: 25px; padding: 2px 5px; border-radius: 6px; }
+.modes button.active { background: #24413f; }
+.searchrow { padding: 0 24px 16px; }
+.files { margin: 0 13px 0 15px; }
+gridview, listview, gridview.view, listview.view { background: @canvas; color: @ink; }
+gridview child, listview row {
+  background: transparent;
+  padding: 0;
+  margin: 2px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  color: @ink;
+}
+gridview child:hover, listview row:hover { background: #1d2936; }
+gridview child:selected, listview row:selected {
+  background: #193c41;
+  border-color: #34756c;
+  color: white;
+}
+gridview child:selected:hover, listview row:selected:hover { background: #20484b; }
+.tile { padding: 14px 6px 10px; }
+.tile .filename { font-size: 13.5px; font-weight: 500; }
+.detailrow { padding: 6px 13px; }
+.meta { color: @grey; font-size: 13px; }
+.columns { padding: 10px 32px 10px 34px; border-bottom: 1px solid @line; color: @grey; font-size: 12px; font-weight: 650; }
+rubberband { background: alpha(@glow,0.12); border: 1px solid @glow; border-radius: 5px; }
+.status { padding: 5px 19px 5px 25px; border-top: 1px solid @line; color: @grey; font-size: 13px; }
+.status button { min-height: 22px; min-width: 22px; }
+.tag { font-size: 12px; color: @glow; }
+.selection { background: #1a3036; color: @ink; padding: 6px 17px; }
+.selection button { color: #c6e2df; }
+.muted { color: @muted; font-size: 13px; }
+.empty { color: @grey; }
+.emptytitle { font-size: 18px; font-weight: 700; color: @ink; }
+.empty image { color: #61877f; }
+.details { min-width: 260px; border-left: 1px solid @line; background: @bar; }
+.detailsbar { padding: 18px 13px 12px 20px; }
+.subtitle { color: @ink; font-weight: 700; font-size: 16px; }
+.inspector { padding: 10px 18px 24px; }
+.inspect-title { font-weight: 700; font-size: 16px; }
+.inspect-kind, .inspect-key { font-size: 12px; color: @grey; }
+.inspect-key { font-weight: 650; }
+.inspect-value { font-size: 13px; }
+.inspect-text { background: @rail; color: #cae8e3; font-family: monospace; font-size: 12px; border-radius: 10px; padding: 10px; }
+.notice {
+  background: #243744;
+  border: 1px solid #395364;
+  color: #edf7fa;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.28);
+  border-radius: 12px;
+  padding: 6px 7px 6px 16px;
+}
+.notice.error { background: #482d33; border-color: #814550; }
+.notice image { color: @glow; }
+.notice.error image { color: @red; }
+popover > contents {
+  background: @raised;
+  border: 1px solid #384757;
+  border-radius: 13px;
+  box-shadow: 0 8px 25px rgba(0,0,0,0.32);
+  color: @ink;
+  padding: 6px;
+}
+.menulist button { padding: 4px 11px; color: @ink; font-weight: 500; }
+.menulist button:hover { background: #314152; }
+.menulist button.active { color: @glow; background: @tide; }
+.menulist .hint { margin-left: 17px; color: @muted; font-size: 12px; }
+.menulist .sep { margin: 5px; }
+scrollbar { background: transparent; }
+scrollbar slider { background: #445469; min-width: 5px; min-height: 5px; border: 0; margin: 0; padding: 0; }
+tooltip, tooltip.background { background: @raised; color: @ink; border: 1px solid @line; }
+dialog headerbar, window headerbar { background: @bar; color: @ink; border-bottom: 1px solid @line; }
+dialog button { color: @ink; }
+.helpgrid { padding: 18px; }
+.helpkey { color: @glow; font-family: monospace; }
+
+.inspector separator { background: @line; }
+
+.faro .pathbar button.active { color: #ffce77; background: transparent; }
+.faro .pathbar button.active:hover { background: @hover; }
+.faro .compact .pathbar { margin-left: 0; margin-right: 2px; }
+.faro .compact .pathbar button { padding: 0 4px; min-width: 17px; }
+.faro .compact .tools { padding: 8px; }
+.faro .compact .tools button { min-width: 19px; }
+.faro .compact .brand { min-width: 0; padding-left: 10px; padding-right: 8px; }
+.faro .compact .tools windowcontrols button { min-width: 18px; }
+.faro .compact .tools windowcontrols { padding-left: 4px; margin-left: 4px; }
+.faro .compact .pathbar label.divider { font-size: 13px; }
+.faro .compact .tools button.active { color: @glow; }
+.faro .notice label { font-size: 13px; }
+.remove-favorite { min-width: 19px; padding: 3px; color: @muted; }

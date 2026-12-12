@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Faro
+GenericName=Explorador de archivos
+Comment=Explora carpetas y previsualiza tus archivos
+Exec=faro %f
+Icon=io.github.faroasm.Faro
+Terminal=false
+Categories=System;FileTools;FileManager;
+Keywords=archivos;carpetas;explorador;ensamblador;files;asm;
+StartupNotify=true
+StartupWMClass=io.github.faroasm.Faro

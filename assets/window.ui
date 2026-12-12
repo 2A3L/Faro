@@ -1,0 +1,1574 @@
+<?xml version='1.0' encoding='utf-8'?>
+<interface>
+  <requires lib="gtk" version="4.12" />
+  <object class="GtkApplicationWindow" id="window">
+    <property name="title">Faro</property>
+    <property name="default-width">1170</property>
+    <property name="default-height">744</property>
+    <style>
+      <class name="faro" />
+    </style>
+    <child type="titlebar">
+      <object class="GtkWindowHandle" id="handle">
+        <style>
+          <class name="faro-top" />
+        </style>
+        <child>
+          <object class="GtkBox">
+            <child>
+              <object class="GtkBox" id="brand">
+                <property name="hexpand">false</property>
+                <property name="spacing">10</property>
+                <style>
+                  <class name="brand" />
+                </style>
+                <child>
+                  <object class="GtkImage" id="logo">
+                    <property name="pixel-size">34</property>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkLabel" id="brandLabel">
+                    <property name="label">Faro</property>
+                    <property name="xalign">0</property>
+                    <property name="hexpand">true</property>
+                    <style>
+                      <class name="wordmark" />
+                    </style>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkButton" id="sideToggle">
+                    <property name="icon-name">sidebar-show-symbolic</property>
+                    <property name="tooltip-text">Panel de lugares  ·  F9</property>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="GtkBox" id="tools">
+                <property name="hexpand">true</property>
+                <property name="spacing">3</property>
+                <property name="valign">center</property>
+                <style>
+                  <class name="tools" />
+                </style>
+                <child>
+                  <object class="GtkButton" id="back">
+                    <property name="icon-name">go-previous-symbolic</property>
+                    <property name="tooltip-text">Atrás  ·  Alt ←</property>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkButton" id="forward">
+                    <property name="icon-name">go-next-symbolic</property>
+                    <property name="tooltip-text">Adelante  ·  Alt →</property>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkButton" id="up">
+                    <property name="icon-name">go-up-symbolic</property>
+                    <property name="tooltip-text">Subir un nivel  ·  Alt ↑</property>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkBox" id="pathBar">
+                    <property name="spacing">4</property>
+                    <property name="hexpand">true</property>
+                    <style>
+                      <class name="pathbar" />
+                    </style>
+                    <child>
+                      <object class="GtkBox" id="crumbs">
+                        <property name="hexpand">true</property>
+                        <property name="spacing">2</property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkButton" id="favorite">
+                        <property name="icon-name">non-starred-symbolic</property>
+                        <property name="tooltip-text">Añadir a favoritos  ·  Ctrl D</property>
+                        <property name="visible">false</property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkButton" id="editPath">
+                        <property name="icon-name">document-edit-symbolic</property>
+                        <property name="tooltip-text">Editar ruta  ·  Ctrl L</property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkEntry" id="location">
+                    <property name="primary-icon-name">folder-symbolic</property>
+                    <property name="placeholder-text">Escribe una ruta…</property>
+                    <property name="hexpand">true</property>
+                    <property name="visible">false</property>
+                    <style>
+                      <class name="location" />
+                    </style>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkButton" id="searchToggle">
+                    <property name="icon-name">edit-find-symbolic</property>
+                    <property name="tooltip-text">Buscar en esta carpeta  ·  Ctrl F</property>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkButton" id="detailsToggle">
+                    <property name="icon-name">sidebar-show-right-symbolic</property>
+                    <property name="tooltip-text">Detalles  ·  F4</property>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkMenuButton" id="more">
+                    <property name="tooltip-text">Más opciones</property>
+                    <property name="child">
+                      <object class="GtkImage">
+                        <property name="icon-name">open-menu-symbolic</property>
+                        <property name="pixel-size">18</property>
+                      </object>
+                    </property>
+                    <property name="popover">
+                      <object class="GtkPopover" id="morePop">
+                        <property name="has-arrow">false</property>
+                        <child>
+                          <object class="GtkBox">
+                            <property name="orientation">vertical</property>
+                            <style>
+                              <class name="menulist" />
+                            </style>
+                            <child>
+                              <object class="GtkButton" id="menuFolder">
+                                <style>
+                                  <class name="menuitem" />
+                                </style>
+                                <child>
+                                  <object class="GtkBox">
+                                    <property name="spacing">11</property>
+                                    <child>
+                                      <object class="GtkImage">
+                                        <property name="icon-name">folder-new-symbolic</property>
+                                        <property name="pixel-size">16</property>
+                                      </object>
+                                    </child>
+                                    <child>
+                                      <object class="GtkLabel">
+                                        <property name="label">Nueva carpeta</property>
+                                        <property name="xalign">0</property>
+                                        <property name="hexpand">true</property>
+                                      </object>
+                                    </child>
+                                    <child>
+                                      <object class="GtkLabel">
+                                        <property name="label">Ctrl ⇧ N</property>
+                                        <property name="xalign">0</property>
+                                        <style>
+                                          <class name="hint" />
+                                        </style>
+                                      </object>
+                                    </child>
+                                  </object>
+                                </child>
+                              </object>
+                            </child>
+                            <child>
+                              <object class="GtkButton" id="menuFile">
+                                <style>
+                                  <class name="menuitem" />
+                                </style>
+                                <child>
+                                  <object class="GtkBox">
+                                    <property name="spacing">11</property>
+                                    <child>
+                                      <object class="GtkImage">
+                                        <property name="icon-name">document-new-symbolic</property>
+                                        <property name="pixel-size">16</property>
+                                      </object>
+                                    </child>
+                                    <child>
+                                      <object class="GtkLabel">
+                                        <property name="label">Nuevo archivo</property>
+                                        <property name="xalign">0</property>
+                                        <property name="hexpand">true</property>
+                                      </object>
+                                    </child>
+                                    <child>
+                                      <object class="GtkLabel">
+                                        <property name="label">Ctrl N</property>
+                                        <property name="xalign">0</property>
+                                        <style>
+                                          <class name="hint" />
+                                        </style>
+                                      </object>
+                                    </child>
+                                  </object>
+                                </child>
+                              </object>
+                            </child>
+                            <child>
+                              <object class="GtkButton" id="menuPaste">
+                                <style>
+                                  <class name="menuitem" />
+                                </style>
+                                <child>
+                                  <object class="GtkBox">
+                                    <property name="spacing">11</property>
+                                    <child>
+                                      <object class="GtkImage">
+                                        <property name="icon-name">edit-paste-symbolic</property>
+                                        <property name="pixel-size">16</property>
+                                      </object>
+                                    </child>
+                                    <child>
+                                      <object class="GtkLabel">
+                                        <property name="label">Pegar</property>
+                                        <property name="xalign">0</property>
+                                        <property name="hexpand">true</property>
+                                      </object>
+                                    </child>
+                                    <child>
+                                      <object class="GtkLabel">
+                                        <property name="label">Ctrl V</property>
+                                        <property name="xalign">0</property>
+                                        <style>
+                                          <class name="hint" />
+                                        </style>
+                                      </object>
+                                    </child>
+                                  </object>
+                                </child>
+                              </object>
+                            </child>
+                            <child>
+                              <object class="GtkSeparator">
+                                <style>
+                                  <class name="sep" />
+                                </style>
+                              </object>
+                            </child>
+                            <child>
+                              <object class="GtkButton" id="menuHidden">
+                                <style>
+                                  <class name="menuitem" />
+                                </style>
+                                <child>
+                                  <object class="GtkBox">
+                                    <property name="spacing">11</property>
+                                    <child>
+                                      <object class="GtkImage">
+                                        <property name="icon-name">view-reveal-symbolic</property>
+                                        <property name="pixel-size">16</property>
+                                      </object>
+                                    </child>
+                                    <child>
+                                      <object class="GtkLabel">
+                                        <property name="label">Archivos ocultos</property>
+                                        <property name="xalign">0</property>
+                                        <property name="hexpand">true</property>
+                                      </object>
+                                    </child>
+                                    <child>
+                                      <object class="GtkLabel">
+                                        <property name="label">Ctrl H</property>
+                                        <property name="xalign">0</property>
+                                        <style>
+                                          <class name="hint" />
+                                        </style>
+                                      </object>
+                                    </child>
+                                  </object>
+                                </child>
+                              </object>
+                            </child>
+                            <child>
+                              <object class="GtkButton" id="menuReload">
+                                <style>
+                                  <class name="menuitem" />
+                                </style>
+                                <child>
+                                  <object class="GtkBox">
+                                    <property name="spacing">11</property>
+                                    <child>
+                                      <object class="GtkImage">
+                                        <property name="icon-name">view-refresh-symbolic</property>
+                                        <property name="pixel-size">16</property>
+                                      </object>
+                                    </child>
+                                    <child>
+                                      <object class="GtkLabel">
+                                        <property name="label">Actualizar</property>
+                                        <property name="xalign">0</property>
+                                        <property name="hexpand">true</property>
+                                      </object>
+                                    </child>
+                                    <child>
+                                      <object class="GtkLabel">
+                                        <property name="label">F5</property>
+                                        <property name="xalign">0</property>
+                                        <style>
+                                          <class name="hint" />
+                                        </style>
+                                      </object>
+                                    </child>
+                                  </object>
+                                </child>
+                              </object>
+                            </child>
+                            <child>
+                              <object class="GtkButton" id="menuPath">
+                                <style>
+                                  <class name="menuitem" />
+                                </style>
+                                <child>
+                                  <object class="GtkBox">
+                                    <property name="spacing">11</property>
+                                    <child>
+                                      <object class="GtkImage">
+                                        <property name="icon-name">edit-copy-symbolic</property>
+                                        <property name="pixel-size">16</property>
+                                      </object>
+                                    </child>
+                                    <child>
+                                      <object class="GtkLabel">
+                                        <property name="label">Copiar ruta</property>
+                                        <property name="xalign">0</property>
+                                        <property name="hexpand">true</property>
+                                      </object>
+                                    </child>
+                                    <child>
+                                      <object class="GtkLabel">
+                                        <property name="label">Ctrl ⇧ C</property>
+                                        <property name="xalign">0</property>
+                                        <style>
+                                          <class name="hint" />
+                                        </style>
+                                      </object>
+                                    </child>
+                                  </object>
+                                </child>
+                              </object>
+                            </child>
+                            <child>
+                              <object class="GtkSeparator">
+                                <style>
+                                  <class name="sep" />
+                                </style>
+                              </object>
+                            </child>
+                            <child>
+                              <object class="GtkButton" id="help">
+                                <style>
+                                  <class name="menuitem" />
+                                </style>
+                                <child>
+                                  <object class="GtkBox">
+                                    <property name="spacing">11</property>
+                                    <child>
+                                      <object class="GtkImage">
+                                        <property name="icon-name">help-about-symbolic</property>
+                                        <property name="pixel-size">16</property>
+                                      </object>
+                                    </child>
+                                    <child>
+                                      <object class="GtkLabel">
+                                        <property name="label">Atajos y acerca de</property>
+                                        <property name="xalign">0</property>
+                                        <property name="hexpand">true</property>
+                                      </object>
+                                    </child>
+                                    <child>
+                                      <object class="GtkLabel">
+                                        <property name="label">F1</property>
+                                        <property name="xalign">0</property>
+                                        <style>
+                                          <class name="hint" />
+                                        </style>
+                                      </object>
+                                    </child>
+                                  </object>
+                                </child>
+                              </object>
+                            </child>
+                          </object>
+                        </child>
+                      </object>
+                    </property>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkWindowControls">
+                    <property name="decoration-layout">:minimize,maximize,close</property>
+                    <property name="side">end</property>
+                  </object>
+                </child>
+              </object>
+            </child>
+          </object>
+        </child>
+      </object>
+    </child>
+    <child>
+      <object class="GtkOverlay" id="overlay">
+        <child>
+          <object class="GtkBox" id="body">
+            <style>
+              <class name="body" />
+            </style>
+            <child>
+              <object class="GtkBox" id="sidebar">
+                <property name="hexpand">false</property>
+                <property name="orientation">vertical</property>
+                <style>
+                  <class name="sidebar" />
+                </style>
+                <child>
+                  <object class="GtkScrolledWindow">
+                    <property name="hscrollbar-policy">never</property>
+                    <property name="vexpand">true</property>
+                    <style>
+                      <class name="places" />
+                    </style>
+                    <child>
+                      <object class="GtkBox">
+                        <property name="orientation">vertical</property>
+                        <property name="spacing">3</property>
+                        <child>
+                          <object class="GtkLabel">
+                            <property name="label">LUGARES</property>
+                            <property name="xalign">0</property>
+                            <style>
+                              <class name="section" />
+                            </style>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkButton" id="home">
+                            <style>
+                              <class name="place" />
+                            </style>
+                            <child>
+                              <object class="GtkBox">
+                                <property name="spacing">11</property>
+                                <child>
+                                  <object class="GtkImage">
+                                    <property name="icon-name">user-home-symbolic</property>
+                                    <property name="pixel-size">16</property>
+                                  </object>
+                                </child>
+                                <child>
+                                  <object class="GtkLabel">
+                                    <property name="label">Inicio</property>
+                                    <property name="xalign">0</property>
+                                    <property name="hexpand">true</property>
+                                  </object>
+                                </child>
+                              </object>
+                            </child>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkButton" id="desktop">
+                            <style>
+                              <class name="place" />
+                            </style>
+                            <child>
+                              <object class="GtkBox">
+                                <property name="spacing">11</property>
+                                <child>
+                                  <object class="GtkImage">
+                                    <property name="icon-name">user-desktop-symbolic</property>
+                                    <property name="pixel-size">16</property>
+                                  </object>
+                                </child>
+                                <child>
+                                  <object class="GtkLabel">
+                                    <property name="label">Escritorio</property>
+                                    <property name="xalign">0</property>
+                                    <property name="hexpand">true</property>
+                                  </object>
+                                </child>
+                              </object>
+                            </child>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkButton" id="downloads">
+                            <style>
+                              <class name="place" />
+                            </style>
+                            <child>
+                              <object class="GtkBox">
+                                <property name="spacing">11</property>
+                                <child>
+                                  <object class="GtkImage">
+                                    <property name="icon-name">folder-download-symbolic</property>
+                                    <property name="pixel-size">16</property>
+                                  </object>
+                                </child>
+                                <child>
+                                  <object class="GtkLabel">
+                                    <property name="label">Descargas</property>
+                                    <property name="xalign">0</property>
+                                    <property name="hexpand">true</property>
+                                  </object>
+                                </child>
+                              </object>
+                            </child>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkButton" id="documents">
+                            <style>
+                              <class name="place" />
+                            </style>
+                            <child>
+                              <object class="GtkBox">
+                                <property name="spacing">11</property>
+                                <child>
+                                  <object class="GtkImage">
+                                    <property name="icon-name">folder-documents-symbolic</property>
+                                    <property name="pixel-size">16</property>
+                                  </object>
+                                </child>
+                                <child>
+                                  <object class="GtkLabel">
+                                    <property name="label">Documentos</property>
+                                    <property name="xalign">0</property>
+                                    <property name="hexpand">true</property>
+                                  </object>
+                                </child>
+                              </object>
+                            </child>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkButton" id="pictures">
+                            <style>
+                              <class name="place" />
+                            </style>
+                            <child>
+                              <object class="GtkBox">
+                                <property name="spacing">11</property>
+                                <child>
+                                  <object class="GtkImage">
+                                    <property name="icon-name">folder-pictures-symbolic</property>
+                                    <property name="pixel-size">16</property>
+                                  </object>
+                                </child>
+                                <child>
+                                  <object class="GtkLabel">
+                                    <property name="label">Imágenes</property>
+                                    <property name="xalign">0</property>
+                                    <property name="hexpand">true</property>
+                                  </object>
+                                </child>
+                              </object>
+                            </child>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkButton" id="music">
+                            <style>
+                              <class name="place" />
+                            </style>
+                            <child>
+                              <object class="GtkBox">
+                                <property name="spacing">11</property>
+                                <child>
+                                  <object class="GtkImage">
+                                    <property name="icon-name">folder-music-symbolic</property>
+                                    <property name="pixel-size">16</property>
+                                  </object>
+                                </child>
+                                <child>
+                                  <object class="GtkLabel">
+                                    <property name="label">Música</property>
+                                    <property name="xalign">0</property>
+                                    <property name="hexpand">true</property>
+                                  </object>
+                                </child>
+                              </object>
+                            </child>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkButton" id="videos">
+                            <style>
+                              <class name="place" />
+                            </style>
+                            <child>
+                              <object class="GtkBox">
+                                <property name="spacing">11</property>
+                                <child>
+                                  <object class="GtkImage">
+                                    <property name="icon-name">folder-videos-symbolic</property>
+                                    <property name="pixel-size">16</property>
+                                  </object>
+                                </child>
+                                <child>
+                                  <object class="GtkLabel">
+                                    <property name="label">Vídeos</property>
+                                    <property name="xalign">0</property>
+                                    <property name="hexpand">true</property>
+                                  </object>
+                                </child>
+                              </object>
+                            </child>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkBox" id="favoriteList">
+                            <property name="orientation">vertical</property>
+                            <property name="spacing">3</property>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkSeparator">
+                            <style>
+                              <class name="sep" />
+                            </style>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkLabel">
+                            <property name="label">EQUIPO</property>
+                            <property name="xalign">0</property>
+                            <style>
+                              <class name="section" />
+                            </style>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkButton" id="root">
+                            <style>
+                              <class name="place" />
+                            </style>
+                            <child>
+                              <object class="GtkBox">
+                                <property name="spacing">11</property>
+                                <child>
+                                  <object class="GtkImage">
+                                    <property name="icon-name">drive-harddisk-symbolic</property>
+                                    <property name="pixel-size">16</property>
+                                  </object>
+                                </child>
+                                <child>
+                                  <object class="GtkLabel">
+                                    <property name="label">Sistema de archivos</property>
+                                    <property name="xalign">0</property>
+                                    <property name="hexpand">true</property>
+                                  </object>
+                                </child>
+                              </object>
+                            </child>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkBox" id="mounts">
+                            <property name="orientation">vertical</property>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkBox" id="disk">
+                    <property name="orientation">vertical</property>
+                    <property name="spacing">10</property>
+                    <style>
+                      <class name="disk" />
+                    </style>
+                    <child>
+                      <object class="GtkBox">
+                        <property name="spacing">8</property>
+                        <child>
+                          <object class="GtkImage">
+                            <property name="icon-name">drive-harddisk-symbolic</property>
+                            <property name="pixel-size">16</property>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkLabel">
+                            <property name="label">Almacenamiento</property>
+                            <property name="xalign">0</property>
+                            <style>
+                              <class name="diskname" />
+                            </style>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkProgressBar" id="usage" />
+                    </child>
+                    <child>
+                      <object class="GtkLabel" id="freeSpace">
+                        <property name="label" />
+                        <property name="xalign">0</property>
+                        <property name="ellipsize">end</property>
+                        <style>
+                          <class name="muted" />
+                        </style>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="GtkBox" id="mainPane">
+                <property name="orientation">vertical</property>
+                <property name="hexpand">true</property>
+                <style>
+                  <class name="mainpane" />
+                </style>
+                <child>
+                  <object class="GtkBox" id="toolbar">
+                    <property name="spacing">10</property>
+                    <style>
+                      <class name="filetools" />
+                    </style>
+                    <child>
+                      <object class="GtkLabel" id="heading">
+                        <property name="label">Inicio</property>
+                        <property name="xalign">0</property>
+                        <property name="hexpand">true</property>
+                        <property name="ellipsize">end</property>
+                        <property name="width-chars">3</property>
+                        <style>
+                          <class name="heading" />
+                        </style>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkSpinner" id="busy">
+                        <property name="spinning">false</property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkMenuButton" id="newMenu">
+                        <property name="tooltip-text">Crear</property>
+                        <property name="child">
+                          <object class="GtkBox">
+                            <property name="spacing">7</property>
+                            <child>
+                              <object class="GtkImage">
+                                <property name="icon-name">list-add-symbolic</property>
+                                <property name="pixel-size">16</property>
+                              </object>
+                            </child>
+                            <child>
+                              <object class="GtkLabel">
+                                <property name="label">Nuevo</property>
+                                <property name="xalign">0</property>
+                              </object>
+                            </child>
+                          </object>
+                        </property>
+                        <property name="popover">
+                          <object class="GtkPopover" id="newPop">
+                            <property name="has-arrow">false</property>
+                            <child>
+                              <object class="GtkBox">
+                                <property name="orientation">vertical</property>
+                                <style>
+                                  <class name="menulist" />
+                                </style>
+                                <child>
+                                  <object class="GtkButton" id="newFolder">
+                                    <style>
+                                      <class name="menuitem" />
+                                    </style>
+                                    <child>
+                                      <object class="GtkBox">
+                                        <property name="spacing">11</property>
+                                        <child>
+                                          <object class="GtkImage">
+                                            <property name="icon-name">folder-new-symbolic</property>
+                                            <property name="pixel-size">16</property>
+                                          </object>
+                                        </child>
+                                        <child>
+                                          <object class="GtkLabel">
+                                            <property name="label">Nueva carpeta</property>
+                                            <property name="xalign">0</property>
+                                            <property name="hexpand">true</property>
+                                          </object>
+                                        </child>
+                                        <child>
+                                          <object class="GtkLabel">
+                                            <property name="label">Ctrl ⇧ N</property>
+                                            <property name="xalign">0</property>
+                                            <style>
+                                              <class name="hint" />
+                                            </style>
+                                          </object>
+                                        </child>
+                                      </object>
+                                    </child>
+                                  </object>
+                                </child>
+                                <child>
+                                  <object class="GtkButton" id="newFile">
+                                    <style>
+                                      <class name="menuitem" />
+                                    </style>
+                                    <child>
+                                      <object class="GtkBox">
+                                        <property name="spacing">11</property>
+                                        <child>
+                                          <object class="GtkImage">
+                                            <property name="icon-name">document-new-symbolic</property>
+                                            <property name="pixel-size">16</property>
+                                          </object>
+                                        </child>
+                                        <child>
+                                          <object class="GtkLabel">
+                                            <property name="label">Nuevo archivo</property>
+                                            <property name="xalign">0</property>
+                                            <property name="hexpand">true</property>
+                                          </object>
+                                        </child>
+                                        <child>
+                                          <object class="GtkLabel">
+                                            <property name="label">Ctrl N</property>
+                                            <property name="xalign">0</property>
+                                            <style>
+                                              <class name="hint" />
+                                            </style>
+                                          </object>
+                                        </child>
+                                      </object>
+                                    </child>
+                                  </object>
+                                </child>
+                              </object>
+                            </child>
+                          </object>
+                        </property>
+                        <style>
+                          <class name="primary" />
+                        </style>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkMenuButton" id="sortMenu">
+                        <property name="tooltip-text">Ordenar por</property>
+                        <property name="child">
+                          <object class="GtkBox">
+                            <property name="spacing">7</property>
+                            <child>
+                              <object class="GtkImage">
+                                <property name="icon-name">view-sort-ascending-symbolic</property>
+                                <property name="pixel-size">16</property>
+                              </object>
+                            </child>
+                            <child>
+                              <object class="GtkLabel" id="sortLabel">
+                                <property name="label">Nombre</property>
+                                <property name="xalign">0</property>
+                              </object>
+                            </child>
+                            <child>
+                              <object class="GtkImage">
+                                <property name="icon-name">go-down-symbolic</property>
+                                <property name="pixel-size">12</property>
+                              </object>
+                            </child>
+                          </object>
+                        </property>
+                        <property name="popover">
+                          <object class="GtkPopover" id="sortPop">
+                            <property name="has-arrow">false</property>
+                            <child>
+                              <object class="GtkBox">
+                                <property name="orientation">vertical</property>
+                                <style>
+                                  <class name="menulist" />
+                                </style>
+                                <child>
+                                  <object class="GtkButton" id="sortName">
+                                    <property name="label">Nombre   A – Z</property>
+                                    <style>
+                                      <class name="menuitem" />
+                                    </style>
+                                  </object>
+                                </child>
+                                <child>
+                                  <object class="GtkButton" id="sortDate">
+                                    <property name="label">Modificación reciente</property>
+                                    <style>
+                                      <class name="menuitem" />
+                                    </style>
+                                  </object>
+                                </child>
+                                <child>
+                                  <object class="GtkButton" id="sortSize">
+                                    <property name="label">Mayor tamaño</property>
+                                    <style>
+                                      <class name="menuitem" />
+                                    </style>
+                                  </object>
+                                </child>
+                                <child>
+                                  <object class="GtkButton" id="sortReverse">
+                                    <property name="label">Nombre   Z – A</property>
+                                    <style>
+                                      <class name="menuitem" />
+                                    </style>
+                                  </object>
+                                </child>
+                              </object>
+                            </child>
+                          </object>
+                        </property>
+                        <style>
+                          <class name="sort" />
+                        </style>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkBox">
+                        <property name="spacing">2</property>
+                        <style>
+                          <class name="modes" />
+                        </style>
+                        <child>
+                          <object class="GtkButton" id="gridBtn">
+                            <property name="icon-name">view-grid-symbolic</property>
+                            <property name="tooltip-text">Iconos  ·  Ctrl 1</property>
+                            <style>
+                              <class name="active" />
+                            </style>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkButton" id="listBtn">
+                            <property name="icon-name">view-list-symbolic</property>
+                            <property name="tooltip-text">Lista  ·  Ctrl 2</property>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkBox" id="searchRow">
+                    <property name="spacing">7</property>
+                    <property name="visible">false</property>
+                    <style>
+                      <class name="searchrow" />
+                    </style>
+                    <child>
+                      <object class="GtkEntry" id="filter">
+                        <property name="primary-icon-name">edit-find-symbolic</property>
+                        <property name="placeholder-text">Filtrar por nombre en esta carpeta…</property>
+                        <property name="hexpand">true</property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkButton" id="closeSearch">
+                        <property name="icon-name">window-close-symbolic</property>
+                        <property name="tooltip-text">Cerrar búsqueda  ·  Esc</property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkStack" id="stack">
+                    <property name="transition-type">none</property>
+                    <property name="vexpand">true</property>
+                    <property name="hhomogeneous">false</property>
+                    <property name="vhomogeneous">false</property>
+                    <child>
+                      <object class="GtkScrolledWindow" id="gridScroll">
+                        <property name="hscrollbar-policy">never</property>
+                        <property name="vexpand">true</property>
+                        <style>
+                          <class name="files" />
+                        </style>
+                        <child>
+                          <object class="GtkGridView" id="grid">
+                            <property name="min-columns">1</property>
+                            <property name="max-columns">20</property>
+                            <property name="enable-rubberband">true</property>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkBox" id="listPane">
+                        <property name="orientation">vertical</property>
+                        <child>
+                          <object class="GtkBox" id="columns">
+                            <property name="spacing">12</property>
+                            <style>
+                              <class name="columns" />
+                            </style>
+                            <child>
+                              <object class="GtkLabel">
+                                <property name="label">Nombre</property>
+                                <property name="xalign">0</property>
+                                <property name="hexpand">true</property>
+                              </object>
+                            </child>
+                            <child>
+                              <object class="GtkLabel">
+                                <property name="label">Tamaño</property>
+                                <property name="xalign">1</property>
+                                <property name="width-request">96</property>
+                              </object>
+                            </child>
+                            <child>
+                              <object class="GtkLabel">
+                                <property name="label">Modificación</property>
+                                <property name="xalign">1</property>
+                                <property name="width-request">160</property>
+                              </object>
+                            </child>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkScrolledWindow" id="listScroll">
+                            <property name="hscrollbar-policy">never</property>
+                            <property name="vexpand">true</property>
+                            <style>
+                              <class name="files" />
+                            </style>
+                            <child>
+                              <object class="GtkListView" id="list">
+                                <property name="enable-rubberband">true</property>
+                              </object>
+                            </child>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkBox" id="empty">
+                        <property name="orientation">vertical</property>
+                        <property name="spacing">12</property>
+                        <property name="valign">center</property>
+                        <property name="halign">center</property>
+                        <style>
+                          <class name="empty" />
+                        </style>
+                        <child>
+                          <object class="GtkImage" id="emptyIcon">
+                            <property name="icon-name">folder-symbolic</property>
+                            <property name="pixel-size">54</property>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkLabel" id="emptyTitle">
+                            <property name="label">Carpeta vacía</property>
+                            <property name="xalign">0.5</property>
+                            <style>
+                              <class name="emptytitle" />
+                            </style>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkLabel" id="emptyText">
+                            <property name="label" />
+                            <property name="xalign">0.5</property>
+                            <property name="wrap">true</property>
+                            <property name="max-width-chars">46</property>
+                            <property name="justify">center</property>
+                            <style>
+                              <class name="muted" />
+                            </style>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkBox" id="selectedBar">
+                    <property name="visible">false</property>
+                    <property name="spacing">6</property>
+                    <style>
+                      <class name="selection" />
+                    </style>
+                    <child>
+                      <object class="GtkButton" id="unselect">
+                        <property name="icon-name">window-close-symbolic</property>
+                        <property name="tooltip-text">Quitar selección  ·  Esc</property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkLabel" id="selectionText">
+                        <property name="label" />
+                        <property name="xalign">0</property>
+                        <property name="hexpand">true</property>
+                        <property name="ellipsize">end</property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkButton" id="cut">
+                        <property name="icon-name">edit-cut-symbolic</property>
+                        <property name="tooltip-text">Cortar  ·  Ctrl X</property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkButton" id="copy">
+                        <property name="icon-name">edit-copy-symbolic</property>
+                        <property name="tooltip-text">Copiar  ·  Ctrl C</property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkButton" id="rename">
+                        <property name="icon-name">document-edit-symbolic</property>
+                        <property name="tooltip-text">Cambiar nombre  ·  F2</property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkButton" id="trash">
+                        <property name="icon-name">user-trash-symbolic</property>
+                        <property name="tooltip-text">Mover a la papelera  ·  Supr</property>
+                        <style>
+                          <class name="warn" />
+                        </style>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkBox">
+                    <property name="spacing">7</property>
+                    <style>
+                      <class name="status" />
+                    </style>
+                    <child>
+                      <object class="GtkLabel" id="status">
+                        <property name="label">Leyendo…</property>
+                        <property name="xalign">0</property>
+                        <property name="hexpand">true</property>
+                        <property name="ellipsize">end</property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkLabel" id="hiddenTag">
+                        <property name="label">Ocultos visibles</property>
+                        <property name="xalign">0</property>
+                        <property name="visible">false</property>
+                        <style>
+                          <class name="tag" />
+                        </style>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkButton" id="paste">
+                        <property name="icon-name">edit-paste-symbolic</property>
+                        <property name="tooltip-text">Pegar  ·  Ctrl V</property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkButton" id="refresh">
+                        <property name="icon-name">view-refresh-symbolic</property>
+                        <property name="tooltip-text">Actualizar  ·  F5</property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="GtkBox" id="details">
+                <property name="hexpand">false</property>
+                <property name="orientation">vertical</property>
+                <property name="visible">false</property>
+                <style>
+                  <class name="details" />
+                </style>
+                <child>
+                  <object class="GtkBox">
+                    <style>
+                      <class name="detailsbar" />
+                    </style>
+                    <child>
+                      <object class="GtkLabel">
+                        <property name="label">Detalles</property>
+                        <property name="xalign">0</property>
+                        <property name="hexpand">true</property>
+                        <style>
+                          <class name="subtitle" />
+                        </style>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkButton" id="closeDetails">
+                        <property name="icon-name">window-close-symbolic</property>
+                        <property name="tooltip-text">Cerrar detalles  ·  F4</property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkScrolledWindow">
+                    <property name="hscrollbar-policy">never</property>
+                    <property name="vexpand">true</property>
+                    <child>
+                      <object class="GtkBox" id="inspector">
+                        <property name="orientation">vertical</property>
+                        <style>
+                          <class name="inspector" />
+                        </style>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child type="overlay">
+          <object class="GtkBox" id="notice">
+            <property name="spacing">10</property>
+            <property name="halign">center</property>
+            <property name="valign">end</property>
+            <property name="margin-bottom">102</property>
+            <property name="visible">false</property>
+            <style>
+              <class name="notice" />
+            </style>
+            <child>
+              <object class="GtkImage" id="noticeIcon">
+                <property name="icon-name">dialog-information-symbolic</property>
+                <property name="pixel-size">18</property>
+              </object>
+            </child>
+            <child>
+              <object class="GtkLabel" id="noticeText">
+                <property name="hexpand">true</property>
+                <property name="wrap-mode">word-char</property>
+                <property name="label" />
+                <property name="xalign">0</property>
+                <property name="max-width-chars">48</property>
+                <property name="wrap">true</property>
+                <property name="ellipsize">end</property>
+                <property name="lines">3</property>
+              </object>
+            </child>
+            <child>
+              <object class="GtkButton" id="closeNotice">
+                <property name="icon-name">window-close-symbolic</property>
+                <property name="tooltip-text">Cerrar aviso</property>
+              </object>
+            </child>
+          </object>
+        </child>
+      </object>
+    </child>
+  </object>
+  <object class="GtkPopover" id="contextPop">
+    <property name="has-arrow">false</property>
+    <child>
+      <object class="GtkBox">
+        <property name="orientation">vertical</property>
+        <style>
+          <class name="menulist" />
+        </style>
+        <child>
+          <object class="GtkButton" id="ctxOpen">
+            <style>
+              <class name="menuitem" />
+            </style>
+            <child>
+              <object class="GtkBox">
+                <property name="spacing">11</property>
+                <child>
+                  <object class="GtkImage">
+                    <property name="icon-name">document-open-symbolic</property>
+                    <property name="pixel-size">16</property>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkLabel">
+                    <property name="label">Abrir</property>
+                    <property name="xalign">0</property>
+                    <property name="hexpand">true</property>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkLabel">
+                    <property name="label">Intro</property>
+                    <property name="xalign">0</property>
+                    <style>
+                      <class name="hint" />
+                    </style>
+                  </object>
+                </child>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="GtkButton" id="ctxDetails">
+            <style>
+              <class name="menuitem" />
+            </style>
+            <child>
+              <object class="GtkBox">
+                <property name="spacing">11</property>
+                <child>
+                  <object class="GtkImage">
+                    <property name="icon-name">sidebar-show-right-symbolic</property>
+                    <property name="pixel-size">16</property>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkLabel">
+                    <property name="label">Detalles</property>
+                    <property name="xalign">0</property>
+                    <property name="hexpand">true</property>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkLabel">
+                    <property name="label">F4</property>
+                    <property name="xalign">0</property>
+                    <style>
+                      <class name="hint" />
+                    </style>
+                  </object>
+                </child>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="GtkSeparator">
+            <style>
+              <class name="sep" />
+            </style>
+          </object>
+        </child>
+        <child>
+          <object class="GtkButton" id="ctxCut">
+            <style>
+              <class name="menuitem" />
+            </style>
+            <child>
+              <object class="GtkBox">
+                <property name="spacing">11</property>
+                <child>
+                  <object class="GtkImage">
+                    <property name="icon-name">edit-cut-symbolic</property>
+                    <property name="pixel-size">16</property>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkLabel">
+                    <property name="label">Cortar</property>
+                    <property name="xalign">0</property>
+                    <property name="hexpand">true</property>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkLabel">
+                    <property name="label">Ctrl X</property>
+                    <property name="xalign">0</property>
+                    <style>
+                      <class name="hint" />
+                    </style>
+                  </object>
+                </child>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="GtkButton" id="ctxCopy">
+            <style>
+              <class name="menuitem" />
+            </style>
+            <child>
+              <object class="GtkBox">
+                <property name="spacing">11</property>
+                <child>
+                  <object class="GtkImage">
+                    <property name="icon-name">edit-copy-symbolic</property>
+                    <property name="pixel-size">16</property>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkLabel">
+                    <property name="label">Copiar</property>
+                    <property name="xalign">0</property>
+                    <property name="hexpand">true</property>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkLabel">
+                    <property name="label">Ctrl C</property>
+                    <property name="xalign">0</property>
+                    <style>
+                      <class name="hint" />
+                    </style>
+                  </object>
+                </child>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="GtkButton" id="ctxPaste">
+            <style>
+              <class name="menuitem" />
+            </style>
+            <child>
+              <object class="GtkBox">
+                <property name="spacing">11</property>
+                <child>
+                  <object class="GtkImage">
+                    <property name="icon-name">edit-paste-symbolic</property>
+                    <property name="pixel-size">16</property>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkLabel">
+                    <property name="label">Pegar</property>
+                    <property name="xalign">0</property>
+                    <property name="hexpand">true</property>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkLabel">
+                    <property name="label">Ctrl V</property>
+                    <property name="xalign">0</property>
+                    <style>
+                      <class name="hint" />
+                    </style>
+                  </object>
+                </child>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="GtkButton" id="ctxPath">
+            <style>
+              <class name="menuitem" />
+            </style>
+            <child>
+              <object class="GtkBox">
+                <property name="spacing">11</property>
+                <child>
+                  <object class="GtkImage">
+                    <property name="icon-name">edit-copy-symbolic</property>
+                    <property name="pixel-size">16</property>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkLabel">
+                    <property name="label">Copiar ruta</property>
+                    <property name="xalign">0</property>
+                    <property name="hexpand">true</property>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkLabel">
+                    <property name="label">Ctrl ⇧ C</property>
+                    <property name="xalign">0</property>
+                    <style>
+                      <class name="hint" />
+                    </style>
+                  </object>
+                </child>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="GtkSeparator">
+            <style>
+              <class name="sep" />
+            </style>
+          </object>
+        </child>
+        <child>
+          <object class="GtkButton" id="ctxRename">
+            <style>
+              <class name="menuitem" />
+            </style>
+            <child>
+              <object class="GtkBox">
+                <property name="spacing">11</property>
+                <child>
+                  <object class="GtkImage">
+                    <property name="icon-name">document-edit-symbolic</property>
+                    <property name="pixel-size">16</property>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkLabel">
+                    <property name="label">Cambiar nombre</property>
+                    <property name="xalign">0</property>
+                    <property name="hexpand">true</property>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkLabel">
+                    <property name="label">F2</property>
+                    <property name="xalign">0</property>
+                    <style>
+                      <class name="hint" />
+                    </style>
+                  </object>
+                </child>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="GtkButton" id="ctxTrash">
+            <style>
+              <class name="menuitem" />
+              <class name="warn" />
+            </style>
+            <child>
+              <object class="GtkBox">
+                <property name="spacing">11</property>
+                <child>
+                  <object class="GtkImage">
+                    <property name="icon-name">user-trash-symbolic</property>
+                    <property name="pixel-size">16</property>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkLabel">
+                    <property name="label">A la papelera</property>
+                    <property name="xalign">0</property>
+                    <property name="hexpand">true</property>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkLabel">
+                    <property name="label">Supr</property>
+                    <property name="xalign">0</property>
+                    <style>
+                      <class name="hint" />
+                    </style>
+                  </object>
+                </child>
+              </object>
+            </child>
+          </object>
+        </child>
+      </object>
+    </child>
+  </object>
+  <object class="GtkSizeGroup" id="sidebarWidth">
+    <property name="mode">horizontal</property>
+    <widgets>
+      <widget name="brand" />
+      <widget name="sidebar" />
+    </widgets>
+  </object>
+</interface>

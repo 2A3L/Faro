@@ -1,0 +1,12 @@
+/build/
+/dist/
+*.o
+*.core
+core
+*.log
+__pycache__/
+*.pyc
+.local/
+*.png
+*.zip
+*.tar.gz
