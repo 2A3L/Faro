@@ -152,7 +152,11 @@ func pane_focus
 
 ; La ruta de la nueva ranura es prestada. El historial y el modelo reciben
 ; referencias independientes antes de iniciar la lectura.
+extern visit_pending
 func pane_create
+    ; Duplicar la ruta actual con Ctrl+T o F3 no es volver a entrar.
+    cmp rsi, [fm_path]
+    sete r14b
     mov ebx, edi
     mov r12, rsi
     mov r13d, [list_mode]
@@ -173,6 +177,10 @@ func pane_create
     mov dword [focus_hit], 0
     call edit_slot_focus
     call enter_directory
+    test r14b, r14b
+    jz .layout
+    mov dword [visit_pending], 0
+.layout:
     call geometry
     call layout_workspace
     finish

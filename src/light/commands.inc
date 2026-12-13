@@ -16,6 +16,15 @@ func process_event
     mov ebx, [event]
     route 0x100, .close
     route 0x210, .close
+    cmp dword [act_active], 0
+    je .ordinary
+    cmp dword [conflict_active], 0
+    jne .ordinary
+    cmp ebx, 0x300
+    jb .ordinary
+    call activity_event
+    jmp .done
+.ordinary:
     route 0x20d, .leave
     route 0x206, .cancel_box        ; redimensionar
     route 0x20f, .cancel_box        ; perder foco de teclado
@@ -35,6 +44,7 @@ func process_event
     jbe .dirty
     jmp .done
 .cancel_box:
+    call typeahead_reset
     call marquee_cancel
     jmp .dirty
 .close:
@@ -95,6 +105,7 @@ func process_event
     call pointer_motion
     jmp .done
 .press:
+    call typeahead_reset
     call marquee_cancel
     call cancel_tip
     mov dword [focus_hit], 0
@@ -318,6 +329,24 @@ func process_event
     je .cancel_box
     jmp .done
 .key_ready:
+    ; Interrumpir el prefijo al cambiar de foco o navegar. Las teclas
+    ; muertas y Mayús pueden formar parte de la composición de texto.
+    mov eax, [event+28]
+    cmp eax, 0x400000e1
+    je .send_key
+    cmp eax, 0x400000e5
+    je .send_key
+    test word [event+32], MOD_CTRL | MOD_ALT
+    jnz .break_prefix
+    cmp eax, 0
+    je .send_key
+    cmp eax, ' '
+    jbe .break_prefix
+    cmp eax, 0x40000000
+    jb .send_key
+.break_prefix:
+    call typeahead_reset
+.send_key:
     call cancel_tip
     mov edi, [event+28]
     movzx esi, word [event+32]
@@ -328,10 +357,24 @@ func process_event
     jne .done
     cmp dword [conflict_active], 0
     jne .done
-    cmp dword [edit_mode], 0
-    je .done
     cmp dword [menu_kind], 0
     jne .done
+    call edit_in_view
+    test eax, eax
+    jz .field
+    cmp dword [marquee_state], 0
+    jne .done
+    cmp dword [external_drag], 0
+    jne .done
+    cmp dword [dragging], 0
+    jne .done
+    ccall SDL_GetModState
+    test ax, MOD_CTRL | MOD_ALT | 0xc00
+    jnz .done
+    mov rdi, [event+24]
+    call views_typeahead
+    jmp .done
+.field:
     mov rdi, [event+24]
     call edit_insert
     jmp .done
@@ -487,6 +530,7 @@ func key_input
     call appearance_zoom
     jmp .done
 .more:
+    key 'j', ACTIVITY
     key 'l', ADDRESS
     key 'd', FAVORITE
     key 'f', FILTER
@@ -549,12 +593,16 @@ func dispatch
     route MAXIMIZE, .maximize
     route FAVORITE, .favorite
     route ADD_SHORTCUT, .shortcut
+    route ACTIVITY, .activity
     cmp ebx, NEW_TAB
     jb .old
     cmp ebx, PANE_RIGHT
     ja .out
     mov edi, ebx
     call workspace_dispatch
+    jmp .out
+.activity:
+    call activity_open
     jmp .out
 .shortcut:
     call shortcuts_add

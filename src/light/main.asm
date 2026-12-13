@@ -15,6 +15,7 @@ extern wl_init, wl_acquire, wl_present, wl_shutdown
 extern rect, icon, text, text_width, paint_finish, icon_surface, push_clip, pop_clip
 extern model_load, model_refresh, model_hidden, model_sort, model_shutdown, model_paths
 extern items, item_count, loading, selection_count, cursor_index
+extern edit_in_view, typeahead_reset, views_typeahead
 extern marquee_press, marquee_update, marquee_release, marquee_cancel, marquee_tick, marquee_state
 extern views_click, views_draw, views_reset, views_scroll, views_drag, views_release
 extern views_key, views_select, inspector_draw, preview_reset, preview_shutdown
@@ -34,7 +35,7 @@ extern drag_wl_init, drag_wl_start, drag_wl_close, drag_wl_tick
 section .rodata
 app_name: db "Faro",0
 app_id: db "io.github.faroasm.Faro",0
-version: db "2.2",0
+version: db "2.3",0
 key_decor: db "SDL_VIDEO_WAYLAND_ALLOW_LIBDECOR",0
 wl_name: db "wayland",0
 key_fb: db "SDL_FRAMEBUFFER_ACCELERATION",0
@@ -178,6 +179,8 @@ func main
     mov dword [mouse_y], -1
     call appearance_init
     call init_navigation
+    mov rdi, [fm_window]
+    ccall SDL_StartTextInput
     call queue_update
 .loop:
     ; Limitar la tanda de eventos para que un arrastre no impida dibujar.
@@ -277,6 +280,7 @@ func main
     call clipboard_close
     call undo_clear
     call workspaces_close
+    ccall visits_release
     call preview_shutdown
     call dismiss_notice
     call paint_finish
@@ -467,5 +471,6 @@ func notify_user
 %include "pointer.inc"
 %include "workspaces.inc"
 %include "drop.inc"
+%include "activity.inc"
 
 section .note.GNU-stack noalloc noexec nowrite progbits

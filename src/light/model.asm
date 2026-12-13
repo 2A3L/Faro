@@ -71,6 +71,7 @@ unstable_error: db "La carpeta cambió durante la lectura. Pulsa F5 para actuali
 line_breaks:    db 9,10,13,0
 stale_message:  db "La selección cambió en el disco. Vuelve a seleccionar los archivos.",0
 read_error:     db "No se pudo leer la carpeta completa. %s",0
+visit_error:    db "No se pudo registrar la visita. Revisa el almacenamiento local.",0
 missing_error:  db "La carpeta ya no existe.",0
 access_error:   db "No tienes permiso para leer todo el contenido de esta carpeta.",0
 type_error:     db "La ruta no corresponde a una carpeta.",0
@@ -78,6 +79,7 @@ loop_error:     db "La ruta contiene un bucle de enlaces simbólicos.",0
 
 section .bss
 alignb 8
+global visit_pending
 model_state:
 callback_id:    resq 1
 items:          resq 1             ; Item **, vista ordenada y filtrada
@@ -102,6 +104,7 @@ recursive_mode: resd 1
 path_query:     resd 1
 tree_watch_plus:resd 1
 tree_source:    resd 1
+visit_pending:  resd 1
 
 ; El bucle principal de GLib es el único propietario de este bloque.
 ; Los trabajadores conservan sólo sus copias privadas de Scan. Al guardar una
@@ -202,6 +205,23 @@ route_callback reload_changed, rdi, reload_timer
 
 
 %include "search.inc"
+
+; Clave ya normalizada para el salto por inicial en la vista actual.
+; En resultados recursivos se busca por el nombre, no por sus padres.
+global fold_utf8, model_folded_label
+func model_folded_label
+    mov rax, [rdi + Entry.folded]
+    cmp qword [rdi + Entry.parent], 0
+    je .done
+    mov rbx, rax
+    mov rdi, rax
+    mov esi, '/'
+    ccall strrchr
+    test rax, rax
+    lea rax, [rax + 1]
+    cmovz rax, rbx
+.done:
+    finish
 
 ; Normalizar Unicode a NFD y eliminar marcas sólo en la clave de búsqueda.
 ; No se modifica el rótulo ni el nombre crudo. La vía ASCII evita recorrer
@@ -821,6 +841,19 @@ func accept_scan
     mov edi, [r12 + Scan.error]
     test edi, edi
     jnz .read_error
+    ; Sólo se registra la primera publicación válida de la navegación.
+    ; El modelo puede pertenecer a una pestaña en segundo plano.
+    cmp dword [visit_pending], 0
+    je .limits
+    mov dword [visit_pending], 0
+    mov rdi, [current_path]
+    ccall visits_record
+    test eax, eax
+    jnz .limits
+    lea rdi, [visit_error]
+    mov esi, 1
+    call model_notice
+.limits:
     lea rax, [tree_limit_message]
     cmp dword [r12 + Scan.limited], 0
     jne .known
@@ -832,6 +865,7 @@ func accept_scan
     jne .known
     jmp .done
 .read_error:
+    mov dword [visit_pending], 0
     lea rax, [missing_error]
     cmp edi, 2                        ; ENOENT
     je .known
@@ -867,6 +901,7 @@ func accept_scan
     call model_refresh
     jmp .done
 .unstable:
+    mov dword [visit_pending], 0
     mov dword [retry_count], 0
     mov dword [published_id + DirectoryId.valid], 0
     call signal_changed
@@ -1205,6 +1240,7 @@ func model_load
     mov rbx, rax
     call clear_directory
     mov [current_path], rbx
+    mov dword [visit_pending], 1
     call model_refresh
     call signal_changed
 .done:

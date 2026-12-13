@@ -424,6 +424,7 @@ func render_ui
     call draw_notice
 .dialogs:
     call appearance_draw
+    call activity_draw
     call transfer_draw
 .done:
     finish

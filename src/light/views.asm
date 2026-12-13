@@ -656,6 +656,7 @@ func preserve_top
 ; Tras filtrar o refrescar se descartan índices antiguos y se vuelven a
 ; calcular el foco y la cantidad a partir del modelo que está en pantalla.
 func views_reset
+    call typeahead_reset
     mov ebx, edi
     call marquee_forget
     mov edi, ebx
@@ -1624,5 +1625,6 @@ func views_draw
     finish
 
 %include "marquee.inc"
+%include "typeahead.inc"
 
 section .note.GNU-stack noalloc noexec nowrite progbits

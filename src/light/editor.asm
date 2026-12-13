@@ -138,11 +138,25 @@ func sync_layout
     ccall pango_layout_set_text
     finish
 
+; La vista recibe texto compuesto incluso sin un editor abierto.
+global edit_in_view
+edit_in_view:
+    mov eax, 1
+    cmp dword [edit_mode], 0
+    je .done
+    xor eax, eax
+    cmp dword [focus], VIEW
+    sete al
+.done:
+    ret
+
 func sync_focus
+    call edit_in_view
+    test eax, eax
+    jnz .start
     cmp dword [focus], FIELD
     jne .stop
-    cmp dword [edit_mode], 0
-    je .stop
+.start:
     mov rdi, [fm_window]
     ccall SDL_StartTextInput
     jmp .done

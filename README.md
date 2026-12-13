@@ -1,4 +1,4 @@
-# Faro 2.2
+# Faro 2.3
 
 Explorador de archivos para Linux x86-64 escrito en ensamblador NASM. La interfaz ligera de Faro utiliza SDL3 para la ventana y la entrada, Cairo para el dibujo y Pango para el texto. Funciona en Wayland nativo mediante memoria compartida y en X11 con una superficie de CPU. GIO se ocupa de las asociaciones de archivos, los volúmenes y la papelera.
 
@@ -14,6 +14,26 @@ También puedes iniciar Faro desde una terminal. Sin argumentos abre tu carpeta 
 faro
 faro ~/Descargas
 ```
+
+### Visitas
+
+Pulsa **Ctrl + J** o elige **Visitas** en la barra lateral. Con las flechas izquierda y derecha o **Tab** alternas entre tres vistas.
+
+- **Últimos 7 días** agrupa las visitas de las últimas 168 horas por carpeta.
+- **Por carpeta** cuenta todas las visitas guardadas, sin límite de antigüedad.
+- **Historial** muestra cada entrada con su ruta y su hora local, de la más reciente a la más antigua.
+
+Haz clic en una fila o selecciónala con las flechas y pulsa **Intro** para ir a esa carpeta. También puedes usar la rueda, la barra de desplazamiento, Inicio, Fin, Re Pág y Av Pág. **F5** vuelve a leer el historial. **Esc** cierra el cuadro.
+
+Faro cuenta una visita al terminar de abrir una carpeta, incluida la de inicio. Volver atrás o adelante y abrir otra carpeta en una pestaña nueva cuenta. Recargar la vista, cambiar de pestaña, duplicar el panel, filtrar, ordenar y recibir cambios del disco conservan el recuento. Las rutas distintas se contabilizan por separado. El registro se limita a navegaciones de Faro y empieza cuando se usa esta versión.
+
+El botón **Límite** o **Ctrl + L** dentro de Visitas permite escribir una cifra de 1 a 1.000.000. El valor inicial es **50.000 registros**. Al llegar al límite, cada visita nueva desplaza la más antigua. Si reducirlo elimina registros, se pide confirmación. Aumentarlo después no recupera los descartados. En historiales muy grandes la consulta y el recorte pueden tardar.
+
+**Pausar** o **P** detiene el registro y conserva las entradas anteriores. **Reanudar** lo activa de nuevo. **Borrar historial** o **Supr** pide confirmación y conserva los ajustes. Las ventanas comparten la configuración. La base SQLite local contiene rutas y fechas, sin cifrado propio, en `$XDG_STATE_HOME/faro/visits.sqlite3` o `~/.local/state/faro/visits.sqlite3`. Cerrar o desinstalar Faro conserva estos datos.
+
+### Seleccionar al escribir
+
+En la vista de archivos pulsa una inicial para seleccionar la siguiente coincidencia, sin filtrar la lista. Por ejemplo, si ya seleccionaste **Álbum**, pulsa **A** para pasar a **Archivo**. Repite la letra para recorrer las coincidencias de forma circular. Escribe varias letras con menos de un segundo entre ellas para buscar un prefijo. La comparación ignora mayúsculas y tildes. Sin coincidencias, la selección se conserva. Pulsa **Intro** para abrir. En los campos de texto puedes seguir escribiendo normalmente.
 
 ### Accesos directos
 
@@ -49,6 +69,8 @@ La línea de color identifica el panel activo. Cada pestaña conserva sus carpet
 | Recorrer los controles visibles en ambos sentidos | Tab o Mayús + Tab |
 | Mover la selección por la carpeta | Flechas, Inicio, Fin, Re Pág y Av Pág |
 | Pasar del filtro a sus resultados | Tab o ↓ |
+| Ver recuentos, historial y configuración de visitas | Ctrl + J |
+| Saltar a la siguiente coincidencia | Inicial o prefijo |
 | Filtrar por nombre en la carpeta actual | Ctrl + F |
 | Buscar también en subcarpetas | Ctrl + Mayús + F |
 | Abrir el único resultado del filtro | Intro |
@@ -108,7 +130,7 @@ Faro puede mostrar la primera página de un PDF, el primer fotograma de vídeos 
 
 ## Compilar e instalar
 
-En CachyOS y Arch se necesitan NASM, Make, GCC para el enlace, pkgconf, SDL3 ≥ 3.2, wayland-client ≥ 1.24, libX11, Cairo, Pango, GLib/GIO y GdkPixbuf. El comando `rsvg-convert` de librsvg convierte los iconos en PNG al compilar. El ejecutable lleva los recursos incorporados. Python solo participa en las pruebas. Para soltar en subcarpetas y operar sobre descendientes de una búsqueda se usa `openat2`. Si el núcleo no permite la resolución restringida, la operación se rechaza.
+En CachyOS y Arch se necesitan NASM, Make, GCC para el enlace, pkgconf, SDL3 ≥ 3.2, wayland-client ≥ 1.24, libX11, Cairo, Pango, GLib/GIO ≥ 2.72, SQLite ≥ 3.38 y GdkPixbuf. El comando `rsvg-convert` de librsvg convierte los iconos en PNG al compilar. El ejecutable lleva los recursos incorporados. Python solo participa en las pruebas. Para soltar en subcarpetas y operar sobre descendientes de una búsqueda se usa `openat2`. Si el núcleo no permite la resolución restringida, la operación se rechaza.
 
 ```sh
 make -j
@@ -131,7 +153,7 @@ La variante anterior requiere GTK 4.12 o superior y `glib-compile-resources`. En
 
 ## Pruebas
 
-`make test` valida el ELF, su enlace sin GTK ni Qt, el lanzador y las pruebas del cliente ligero. Requiere Python 3, Pillow, binutils, Xvfb, xauth, xdotool, dbus-run-session, desktop-file-utils y las dependencias de compilación. Las operaciones usan perfiles y archivos temporales. `make test-gtk` prueba la interfaz anterior con sus dependencias adicionales, incluido PyGObject.
+`make test` valida el ELF, su enlace sin GTK ni Qt, el lanzador y las pruebas del cliente ligero. Requiere Python 3, Pillow, binutils, Xvfb, xauth, xdotool, setxkbmap, dbus-run-session, desktop-file-utils y las dependencias de compilación. Las operaciones usan perfiles y archivos temporales. `make test-gtk` prueba la interfaz anterior con sus dependencias adicionales, incluido PyGObject.
 
 | Prueba | Qué observa |
 | --- | --- |
@@ -139,6 +161,8 @@ La variante anterior requiere GTK 4.12 o superior y `glib-compile-resources`. En
 | `tests/light_preview.py` | Píxeles, proporciones, rotación EXIF, UTF-8, invalidación, caché y cola de miniaturas. |
 | `tests/light_ui.py` | Ventanas reales en Xvfb, primer elemento de 10.000, selección, cambios externos, historial, favoritos, operaciones y filtros. |
 | `tests/workspaces.py` | Pestañas, paneles, arrastre, colisiones, foco de edición, búsqueda concurrente y apertura de homónimos. |
+| `tests/visits.py` y `tests/activity.py` | Persistencia, capacidad, pausa, borrado, accesos concurrentes y visitas reales frente a recargas. |
+| `tests/typeahead.py` | Inicial, prefijos, teclado español, edición, desplazamiento y separación de paneles. |
 | `tests/shortcuts.py` | Enlaces después de reiniciar, doble clic y clic central, colisiones, nombres especiales, cambios de carpeta y conservación de originales. |
 | `tests/marquee.py` | Borde visible al arrastrar, conjunto copiado, cancelación, rueda y aislamiento de paneles. |
 | `tests/undo.py` | Identidades, recibos, sustituciones, cambios en descendientes, reintentos y límites de historial. |
@@ -148,7 +172,7 @@ La variante anterior requiere GTK 4.12 o superior y `glib-compile-resources`. En
 
 ### Medir el consumo y la respuesta
 
-[Comparación con Dolphin](docs/dolphin.md) · [Mediciones de Faro 2.1 y de la migración](docs/rendimiento.md).
+[Comparación de Faro 2.1 y 2.2 con Dolphin](docs/dolphin.md) · [Mediciones de Faro 2.1 y de la migración](docs/rendimiento.md).
 
 Se necesita Tesseract con español. `make bench` mide el cliente ligero. Para comparar con GTK y con su variante sin GL/Vulkan, ejecuta ambas compilaciones y alterna el orden de las seis rondas.
 
@@ -161,6 +185,8 @@ Cada proceso usa un perfil nuevo en Xvfb, la misma ventana de 1170 × 744 y carp
 
 ## Código
 
+- [visits.asm](src/light/visits.asm) almacena los eventos y genera los recuentos de [Visitas](src/light/activity.inc).
+- [typeahead.inc](src/light/typeahead.inc) salta a la siguiente coincidencia sobre los nombres ya normalizados.
 - [shortcuts.asm](src/light/shortcuts.asm) crea los enlaces sin reemplazar archivos existentes.
 - [marquee.inc](src/light/marquee.inc) calcula y pinta la selección rectangular, con desplazamiento al llegar a los bordes y cancelación con **Esc**.
 - [workspaces.inc](src/light/workspaces.inc) coordina las pestañas y los paneles con el modelo y la vista de cada ubicación.
