@@ -1,0 +1,62 @@
+; Faro · ABI común del cliente nativo, NASM ELF64, System V.
+; Duración de las cadenas prestadas hasta el retorno salvo mención explícita.
+%ifndef FARO_LIGHT
+%define FARO_LIGHT 1
+bits 64
+default rel
+%include "abi.inc"
+struc Item
+    .name:     resq 1    ; basename en bytes
+    .label:    resq 1    ; UTF-8 visible
+    .size:     resq 1
+    .time:     resq 1    ; mtime, segundos Unix
+    .mode:     resd 1    ; st_mode sin resolver enlaces
+    .selected: resd 1
+    .dir:      resd 1    ; admite navegar a través de un enlace
+    .padding:  resd 1
+endstruc
+; Paleta sRGB. text(x, y superior, ancho, texto, color, px|flags).
+%define BOLD        256
+%define CENTER      512
+%define RIGHT_ALIGN 1024
+%define TWO_LINES   2048
+%define BG          0x141a22
+%define SIDE        0x10161e
+%define BAR         0x171f2a
+%define PANEL       0x1c2633
+%define LINE        0x2a3849
+%define INK         0xf1f6fa
+%define MUTED       0xa4b6c9
+%define ACCENT      0x66e2c4
+%define DARKINK     0x082e29
+%define HOVER       0x223041
+%define SELECTED    0x164338
+%define ALERT       0xff968e
+; Códigos específicos de la vista ligera
+%define MENU_NEW    40
+%define MENU_SORT   41
+%define MENU_MORE   42
+%define MENU_ITEM   43
+%define SELECT_ALL  44
+%define CRUMB_A     45
+%define CRUMB_B     46
+%define CRUMB_C     47
+%define CLEAR_INPUT 48
+%define MINIMIZE    49
+%define MAXIMIZE    50
+%define SIDE_BASE   100
+%define FAV_REMOVE  300
+%define MOD_SHIFT   0x0003
+%define MOD_CTRL    0x00c0
+%define MOD_ALT     0x0300
+; Globals qword fm_path, fm_window (SDL_Window*), cr, items (Item**).
+; Globals dword win_w, win_h, mouse_x, mouse_y, view_x, view_y, view_w, view_h,
+; list_mode, inspecting, hidden, sort_kind, descending, item_count, loading,
+; cursor_index (-1 si no hay foco), selection_count, menu_kind, edit_mode (0,
+; ADDRESS=14, FILTER=15, 1/2/3/6 diálogo), side_w, inspector_w, action_busy.
+; draw helpers rect(x,y,w,h,rgb,radius), icon(x,y,size,key sin .svg)
+; push_clip(x,y,w,h), pop_clip(), text_width(s,style), text(x,y,w,s,rgb,style)
+; bind_hit(id,x,y,w,h) durante dibujo; hit_test(x,y) -> id o 0.
+; queue_update(), notify_user(utf8,error), dispatch(int), navigate(raw),
+; open_index(int), popup_menu(kind,x,y), refresh_view(), model_changed().
+%endif

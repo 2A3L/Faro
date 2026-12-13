@@ -1,18 +1,41 @@
-# Faro · Linux x86-64, NASM + GTK 4.12
+# Faro · Linux x86-64. El cliente predeterminado no necesita GTK.
 NASM ?= nasm
 CC ?= cc
 PKG_CONFIG ?= pkg-config
 NASMFLAGS ?= -f elf64 -g -F dwarf -Werror
-LIBS := $(shell $(PKG_CONFIG) --libs gtk4)
-OBJECTS := $(addprefix build/,main.o views.o model.o actions.o fs.o inspector.o preview.o storage.o favorites.o)
-ASSETS := assets/window.ui assets/faro.css $(sort $(wildcard assets/icons/*.svg))
 PREFIX ?= $(HOME)/.local
 APP_ID := io.github.faroasm.Faro
+HARDEN := -pie -Wl,-z,relro,-z,now,-z,noexecstack
+LIGHT_PKGS := sdl3 wayland-client pangocairo gio-2.0 gdk-pixbuf-2.0
+LIGHT := main wayland paint views model editor menu actions inspector preview sidebar favorites
+LIGHT_OBJECTS := $(addprefix build/light/,$(addsuffix .o,$(LIGHT))) build/fs.o
+ICONS := $(sort $(wildcard assets/icons/*.svg assets/ui/*.svg))
+PNG := $(addprefix build/light/icons/,$(notdir $(ICONS:.svg=.png)))
+GTK_OBJECTS := $(addprefix build/,main.o views.o model.o actions.o fs.o inspector.o preview.o storage.o favorites.o)
+ASSETS := assets/window.ui assets/faro.css $(sort $(wildcard assets/icons/*.svg))
 
-.PHONY: all clean run check install uninstall test test-fs test-ui test-preview test-open test-favorites
+.PHONY: all clean run check install uninstall test test-fs test-ui test-light-preview test-light-open test-preview test-open test-favorites gtk test-gtk bench
 all: build/faro
-build:
+build build/light build/light/icons:
 	mkdir -p $@
+
+# Los pictogramas se rasterizan una vez. No se carga un motor SVG en ejecución.
+build/light/icons/%.png: assets/icons/%.svg | build/light/icons
+	@rsvg-convert -w 96 -h 96 --keep-aspect-ratio -o $@ $<
+build/light/icons/%.png: assets/ui/%.svg | build/light/icons
+	@rsvg-convert -w 48 -h 48 --keep-aspect-ratio -o $@ $<
+build/light/icons.inc: $(PNG) Makefile | build/light
+	@for name in $(basename $(notdir $(PNG))); do printf 'PIC "%s"\n' "$$name"; done > $@
+build/light/paint.o: build/light/icons.inc $(PNG)
+build/light/%.o: src/light/%.asm src/abi.inc $(wildcard src/light/*.inc) | build/light
+	$(NASM) $(NASMFLAGS) -I src/light/ -I src/ -I build/light/ -o $@ $<
+build/faro: $(LIGHT_OBJECTS) Makefile
+	$(PKG_CONFIG) --atleast-version=3.2 sdl3
+	$(PKG_CONFIG) --atleast-version=1.24 wayland-client
+	$(CC) $(LDFLAGS) $(HARDEN) -o $@ $(LIGHT_OBJECTS) $(shell $(PKG_CONFIG) --libs $(LIGHT_PKGS))
+
+# Variante anterior aislada para compatibilidad, accesibilidad y comparaciones.
+gtk: build/faro-gtk
 build/resources.xml: $(ASSETS) Makefile | build
 	@{ echo '<gresources><gresource prefix="/faro">'; \
 	  for file in $(ASSETS:assets/%=%); do printf '  <file>%s</file>\n' "$$file"; done; \
@@ -22,27 +45,37 @@ build/faro.gresource: build/resources.xml $(ASSETS)
 build/main.o: build/faro.gresource $(wildcard src/*.inc)
 build/%.o: src/%.asm | build
 	$(NASM) $(NASMFLAGS) -I src/ -o $@ $<
-build/faro: $(OBJECTS)
+build/faro-gtk: $(GTK_OBJECTS)
 	$(PKG_CONFIG) --atleast-version=4.12 gtk4
-	$(CC) $(LDFLAGS) -pie -Wl,-z,relro,-z,now,-z,noexecstack -o $@ $^ $(LIBS)
+	$(CC) $(LDFLAGS) $(HARDEN) -o $@ $^ $(shell $(PKG_CONFIG) --libs gtk4)
 run: build/faro
 	./build/faro
 check: build/faro
 	desktop-file-validate assets/$(APP_ID).desktop
 	@readelf -h $< | grep -E 'ELF64|X86-64'
+	@! ldd $< | grep -E 'libgtk-|libgdk-[34]|libQt[56]'
 test-fs: build/fs.o
-	python3 tests/fs.py $<
+	python3 -B tests/fs.py $<
 test-ui: build/faro
-	python3 tests/ui.py $<
-test-preview: build/preview.o
-	python3 tests/preview.py $<
-test-open: build/faro
+	python3 -B tests/light_ui.py $<
+test-light-preview: build/light/preview.o
+	python3 -B tests/light_preview.py $<
+test-light-open: build/faro
 	python3 -B tests/open.py $<
-test-favorites: build/faro
+test: check test-fs test-light-preview test-ui test-light-open
+test-preview: build/preview.o
+	python3 -B tests/preview.py $<
+test-open: build/faro-gtk
+	python3 -B tests/open.py $<
+test-favorites: build/faro-gtk
 	python3 -B tests/favorites.py $<
-test: check test-fs test-preview test-ui test-open test-favorites
+test-gtk: build/faro-gtk test-preview test-open test-favorites
+	python3 -B tests/ui.py $<
+bench: build/faro
+	python3 -B tests/bench_light.py $<
 install: build/faro
-	install -Dm755 build/faro "$(DESTDIR)$(PREFIX)/bin/faro"
+	install -Dm755 build/faro "$(DESTDIR)$(PREFIX)/bin/faro.new"
+	mv -f "$(DESTDIR)$(PREFIX)/bin/faro.new" "$(DESTDIR)$(PREFIX)/bin/faro"
 	install -Dm644 assets/icons/logo.svg "$(DESTDIR)$(PREFIX)/share/icons/hicolor/scalable/apps/$(APP_ID).svg"
 	install -d "$(DESTDIR)$(PREFIX)/share/applications"
 	sed 's|^Exec=faro |Exec="$(PREFIX)/bin/faro" |' assets/$(APP_ID).desktop > "$(DESTDIR)$(PREFIX)/share/applications/$(APP_ID).desktop"
