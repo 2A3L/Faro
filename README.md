@@ -1,4 +1,4 @@
-# Faro
+# Faro 2.1
 
 Explorador de archivos para Linux x86-64 escrito en ensamblador NASM. La interfaz ligera de Faro utiliza SDL3 para la ventana y la entrada, Cairo para el dibujo y Pango para el texto. Funciona en Wayland nativo mediante memoria compartida y en X11 con una superficie de CPU. GIO se ocupa de las asociaciones de archivos, los volúmenes y la papelera.
 
@@ -15,15 +15,30 @@ faro
 faro ~/Descargas
 ```
 
+### Trabajar con dos carpetas
+
+1. Abre la carpeta de origen y pulsa **F3** para dividir la pestaña. En el segundo panel usa **Ctrl + L** para ir al destino.
+2. Con **F6** regresa al origen. Selecciona los archivos y arrástralos al otro panel. También puedes usar **Ctrl + C**, **F6** y **Ctrl + V**.
+3. Si un nombre está ocupado, elige **Cancelar**, **Omitir** o **Conservar ambos**. La tercera opción crea un nombre libre como `foto (copia 2).jpg`. El archivo que ya estaba en el destino se conserva.
+4. **Ctrl + Z** deshace el último elemento completado. **F3** cierra la división y deja visible el panel con foco.
+
+La línea de color identifica el panel activo. Cada pestaña conserva sus carpetas, filtros, selecciones, modo de vista, historial y desplazamiento. Puedes abrir hasta ocho pestañas, cada una con uno o dos paneles. El clic central sobre una carpeta la abre en otra pestaña. Sobre una pestaña, la cierra.
+
 ### Teclado y ratón
 
 | Acción | Atajo |
 | --- | --- |
+| Duplicar la ubicación en una pestaña nueva | Ctrl + T |
+| Cambiar de pestaña | Ctrl + Tab o Ctrl + Mayús + Tab |
+| Cerrar pestaña, o la ventana si es la última | Ctrl + W |
+| Dividir o unir la vista | F3 |
+| Activar el otro panel | F6 o clic sobre el panel |
 | Editar la ruta, incluidas rutas relativas y `~/` | Ctrl + L |
 | Recorrer los controles visibles en ambos sentidos | Tab o Mayús + Tab |
 | Mover la selección por la carpeta | Flechas, Inicio, Fin, Re Pág y Av Pág |
 | Pasar del filtro a sus resultados | Tab o ↓ |
 | Filtrar por nombre en la carpeta actual | Ctrl + F |
+| Buscar también en subcarpetas | Ctrl + Mayús + F |
 | Abrir el único resultado del filtro | Intro |
 | Atrás, adelante y subir un nivel | Alt + ←, Alt + →, Alt + ↑ |
 | Ir a Inicio | Alt + Inicio |
@@ -36,29 +51,52 @@ faro ~/Descargas
 | Crear una carpeta o un archivo vacío | Ctrl + Mayús + N, Ctrl + N |
 | Cambiar el nombre del elemento seleccionado | F2 |
 | Seleccionar todo o quitar la selección | Ctrl + A, Ctrl + Mayús + A |
-| Copiar, cortar y pegar dentro de la ventana | Ctrl + C, Ctrl + X, Ctrl + V |
+| Copiar, cortar y pegar entre ventanas y aplicaciones | Ctrl + C, Ctrl + X, Ctrl + V |
+| Deshacer la última operación de archivo | Ctrl + Z |
+| Abrir Apariencia | Ctrl + coma |
+| Ampliar, reducir o restablecer los iconos | Ctrl + rueda, Ctrl + más, Ctrl + menos o Ctrl + 0 |
 | Copiar rutas como texto al portapapeles del escritorio | Ctrl + Mayús + C |
 | Pedir confirmación para mover a la papelera | Supr |
 | Salir de la edición o filtro, cancelar la transferencia o quitar la selección | Esc |
 | Ver atajos de teclado | F1 |
-| Cerrar la ventana | Ctrl + Q, Ctrl + W |
+| Cerrar la ventana completa | Ctrl + Q |
 
 La rueda desplaza la zona bajo el puntero, incluidos Lugares y Detalles. En una ventana pequeña, F9 y F4 dan espacio al panel solicitado. Los botones muestran sus atajos al detener el puntero sobre ellos. El menú **Nombre** permite ordenar por nombre, fecha o tamaño. Las carpetas aparecen primero. Ctrl y Mayús permiten seleccionar varios elementos. La estrella guarda el favorito en `$XDG_CONFIG_HOME/faro/favorites.v1`, normalmente `~/.config/faro/favorites.v1`. La × de un favorito solo quita su acceso directo.
 
-## Qué se conserva
+## Buscar y personalizar
+
+**Ctrl + F** filtra la carpeta visible. **Ctrl + Mayús + F** recorre subcarpetas en segundo plano. Ambos ignoran mayúsculas y tildes. Por ejemplo, `fotografia` encuentra `Fotografía`. Una consulta con `/` busca en la ruta relativa. Los resultados muestran esa ruta para distinguir nombres repetidos. Pulsa **Tab** o **↓** para pasar a los archivos y **Esc** para salir de la búsqueda.
+
+La búsqueda recursiva evita seguir enlaces y limita cada recorrido a 100.000 entradas, 8.192 subcarpetas, 32 niveles y unos 48 MiB estimados de índice. Si la lectura queda incompleta se muestra un aviso. El coste depende del tamaño de cada árbol abierto. **F5** actualiza los resultados.
+
+En **Más opciones → Apariencia** elige tema claro u oscuro, acento menta, azul, lila o coral, tres densidades y cinco tamaños de iconos. Usa las flechas para probarlos, **Intro** para guardar y **Esc** para cancelar. Las preferencias se guardan en `$XDG_CONFIG_HOME/faro/appearance.v1`, normalmente `~/.config/faro/appearance.v1`. Los ajustes rápidos de zoom se guardan al instante.
+
+## Transferencias y deshacer
+
+- El arrastre ofrece copia, tanto entre paneles como con otras aplicaciones. Suelta sobre el fondo del panel o directamente en una carpeta. Para mover usa **Ctrl + X** y **Ctrl + V**. El receptor externo decide qué opciones presenta.
+- El portapapeles intercambia rutas locales mediante `text/uri-list`, el formato de GNOME y el marcador de corte de KDE. Si el gestor de portapapeles pierde ese marcador, se recibe una copia. El texto plano nunca se interpreta como una lista de archivos. **Ctrl + Mayús + C** copia las rutas como texto.
+- En trabajos largos, Faro muestra el avance y permite cancelar. Cuando conoce el total de bytes calcula el porcentaje, la velocidad y el tiempo restante. En árboles sin tamaño total conocido indica los elementos y los bytes procesados.
+- Cada ventana recuerda hasta **24 elementos** completados. En un lote se deshacen uno a uno en orden inverso. Deshacer una copia o creación envía el resultado a la papelera. Deshacer un movimiento o renombrado intenta recuperar el nombre original sin reemplazar nada. Si está ocupado, despeja la ubicación y vuelve a pulsar **Ctrl + Z**.
+- Faro verifica identidad y metadatos antes de actuar. Si el elemento cambió o no hay datos suficientes, no lo retira. En árboles de más de 32.768 nodos o 128 niveles se desactiva esa reversión. El historial conserva descriptores que pueden mantener ocupada una unidad hasta cerrar la ventana. **Ctrl + Z** se ignora mientras escribes en un campo y **Ctrl + Mayús + Z** no ejecuta otro deshacer.
+- Para recuperar desde la papelera local XDG, Faro comprueba el objeto retenido y la información de restauración. En papeleras de otros volúmenes y en casos ambiguos, usa la papelera del escritorio.
+
+## Protección de los datos y límites
 
 - La copia se prepara en el destino y se publica con `renameat2(RENAME_NOREPLACE)`. Si el nombre ya existe, se conserva el archivo existente. La copia de árboles respeta los enlaces simbólicos, incluidos los rotos. El límite es de 128 niveles de directorios.
 - Los movimientos y renombrados se limitan al mismo sistema de archivos. Entre volúmenes puedes copiar y verificar el resultado antes de decidir qué hacer con el original.
 - Un lote se detiene en el primer error y conserva las operaciones que ya terminaron. Esc solicita la cancelación. No interrumpe una publicación ya completada.
-- La papelera requiere confirmación y deja **Cancelar** como respuesta predeterminada. Si el sistema de archivos carece de papelera, la operación falla. Para restaurar, usa la papelera del escritorio.
+- La papelera requiere confirmación y deja **Cancelar** como respuesta predeterminada. Si no hay papelera disponible, Faro conserva el original e indica el error.
 - La copia conserva datos y permisos básicos de archivos ordinarios. No replica ACL, atributos extendidos ni relaciones de enlaces duros. Un árbol en edición concurrente no constituye una instantánea.
-- El filtro busca dentro de la carpeta actual. El portapapeles de archivos pertenece a la ventana. Las rutas de texto sí se comparten con otras aplicaciones.
 - Las miniaturas se calculan en segundo plano para PNG, JPEG y WebP estático, con límites de 24 MiB por archivo, 36 megapíxeles y 16 384 píxeles por lado. La caché de miniaturas y extractos tiene un presupuesto de 8 MiB. En cuadrículas muy grandes se ajusta la resolución de las miniaturas. La memoria de decodificación transitoria se contabiliza aparte. El extracto de texto se limita a 12 líneas y 1 024 bytes. El panel evita seguir enlaces y abrir archivos especiales.
 - Al abrir o modificar una entrada, Faro contrasta su identidad en disco con la selección visible. Al crear, mover, copiar o renombrar también comprueba la carpeta de destino. Si una carpeta se reemplaza durante un diálogo, la operación se cancela. Una copia o corte fallidos descartan el portapapeles interno anterior.
 
+### Miniaturas y vista previa
+
+Faro puede mostrar la primera página de un PDF, el primer fotograma de vídeos MP4, WebM, MKV, MOV o AVI, e imágenes GIF, BMP, TIFF, AVIF, HEIC, JXL e ICO. Para estos formatos adicionales usa `bubblewrap` con `ffmpeg` o `pdftoppm` de Poppler, solo al necesitarlos. Los lectores reciben un descriptor de archivo, trabajan sin red y tienen límites de recursos. Si el sistema impide el aislamiento o falta un lector, se conserva el icono. Se omiten vídeos de más de 64 GiB y PDF de más de 64 MiB.
+
 ## Compilar e instalar
 
-En CachyOS y Arch se necesitan NASM, Make, GCC para el enlace, pkgconf, SDL3 ≥ 3.2, wayland-client ≥ 1.24, Cairo, Pango, GLib/GIO y GdkPixbuf. El comando `rsvg-convert` de librsvg convierte los iconos en PNG al compilar. El ejecutable lleva los recursos incorporados. Python solo participa en las pruebas.
+En CachyOS y Arch se necesitan NASM, Make, GCC para el enlace, pkgconf, SDL3 ≥ 3.2, wayland-client ≥ 1.24, libX11, Cairo, Pango, GLib/GIO y GdkPixbuf. El comando `rsvg-convert` de librsvg convierte los iconos en PNG al compilar. El ejecutable lleva los recursos incorporados. Python solo participa en las pruebas. Para soltar en subcarpetas y operar sobre descendientes de una búsqueda se usa `openat2`. Si el núcleo no permite la resolución restringida, la operación se rechaza.
 
 ```sh
 make -j
@@ -88,11 +126,15 @@ La variante anterior requiere GTK 4.12 o superior y `glib-compile-resources`. En
 | `tests/fs.py` | Colisiones, árboles, enlaces, archivos dispersos, cancelación y recuperación de la papelera. |
 | `tests/light_preview.py` | Píxeles, proporciones, rotación EXIF, UTF-8, invalidación, caché y cola de miniaturas. |
 | `tests/light_ui.py` | Ventanas reales en Xvfb, primer elemento de 10.000, selección, cambios externos, historial, favoritos, operaciones y filtros. |
+| `tests/workspaces.py` | Pestañas, paneles, arrastre, colisiones, foco de edición, búsqueda concurrente y apertura de homónimos. |
+| `tests/undo.py` | Identidades, recibos, sustituciones, cambios en descendientes, reintentos y límites de historial. |
+| `tests/clipboard.py` y `tests/foreign_actions.py` | MIME de escritorio, 9.000 rutas, contenido ajeno y transferencia entre dos procesos. |
+| `tests/appearance.py` | Temas, densidad, zoom, configuración dañada, reinicio y cancelación. |
 | `tests/open.py` | Asociación de prueba en una sesión privada, rutas exactas y contenido por SHA-256, incluidos espacios y porcentajes literales. |
 
 ### Medir el consumo y la respuesta
 
-[Resultados de la migración y condiciones de prueba](docs/rendimiento.md).
+[Mediciones de Faro 2.1 y de la migración](docs/rendimiento.md).
 
 Se necesita Tesseract con español. `make bench` mide el cliente ligero. Para comparar con GTK y con su variante sin GL/Vulkan, ejecuta ambas compilaciones y alterna el orden de las seis rondas.
 
@@ -105,6 +147,11 @@ Cada proceso usa un perfil nuevo en Xvfb, la misma ventana de 1170 × 744 y carp
 
 ## Código
 
+- [workspaces.inc](src/light/workspaces.inc) coordina las pestañas y los paneles con el modelo y la vista de cada ubicación.
+- [search.inc](src/light/search.inc) enumera subcarpetas y comprueba la identidad de cada padre.
+- [drop.inc](src/light/drop.inc), [drag_wl.asm](src/light/drag_wl.asm), [drag_x.asm](src/light/drag_x.asm) y [clipboard.asm](src/light/clipboard.asm) intercambian archivos con el escritorio.
+- [undo.asm](src/light/undo.asm) gestiona el historial y [transfer.asm](src/light/transfer.asm) presenta el progreso y los conflictos.
+- [appearance.asm](src/light/appearance.asm) conserva los ajustes de apariencia.
 - [main.asm](src/light/main.asm), [wayland.asm](src/light/wayland.asm) y [window.inc](src/light/window.inc) gestionan la ventana, el intercambio de búferes y la entrega de eventos.
 - [paint.asm](src/light/paint.asm), [chrome.inc](src/light/chrome.inc), [pointer.inc](src/light/pointer.inc) y [views.asm](src/light/views.asm) dibujan el explorador y gestionan el foco.
 - [model.asm](src/light/model.asm) enumera y vigila el directorio, procesa los filtros Unicode y conserva la selección por identidad.

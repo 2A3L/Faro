@@ -36,6 +36,12 @@ class Window:
         self.at(folder)
 
     def focus(self):
+        # Antes del primer dibujo SDL ya expone la ventana, pero aún puede
+        # descartar eventos de texto que se adelanten al diálogo de entrada.
+        x, y = self.origin()
+        header = (x, y, x + 200, y + 64)
+        self.wait(lambda: ImageGrab.grab(header, xdisplay=os.environ["DISPLAY"])
+                  .convert("L").getextrema()[1] > 145, "Dibujar la cabecera de Faro")
         xdo("windowfocus", "--sync", self.wid)
 
     def find_window(self):
@@ -83,10 +89,28 @@ class Window:
         self.key("F2")
         self.enter(name)
 
-    def origin(self):
+    def geometry(self):
         geom = dict(line.split("=", 1) for line in
                     xdo("getwindowgeometry", "--shell", self.wid).splitlines())
-        return int(geom["X"]), int(geom["Y"])
+        return tuple(int(geom[k]) for k in ("X", "Y", "WIDTH", "HEIGHT"))
+
+    def origin(self):
+        return self.geometry()[:2]
+
+    def dialog_visible(self):
+        # El diálogo SDL atenúa la cabecera y muestra sus botones en el centro.
+        # Comprobar ambos evita confundirlo con el mensaje de carpeta vacía.
+        x, y, w, h = self.geometry()
+        cx, cy = w // 2, h // 2
+        frame = ImageGrab.grab((x, y, x + w, y + h), xdisplay=os.environ["DISPLAY"]).convert("L")
+        header = frame.crop((0, 0, 200, 64))
+        center = frame.crop((cx - 220, cy - 120, cx + 220, cy + 120))
+        return header.getextrema()[1] < 145 and sum(center.histogram()[135:]) > 100
+
+    def answer_conflict(self, *keys):
+        self.wait(self.dialog_visible, "Mostrar el diálogo de conflicto")
+        self.key(*keys)
+        self.wait(lambda: not self.dialog_visible(), "Cerrar el diálogo de conflicto")
 
     def open_first_tile(self):
         # El gestor puede centrar la ventana. La vista nace en (220, 136).
@@ -108,7 +132,11 @@ def launch(binary, folder, digest):
         finally:
             if process.poll() is None:
                 process.terminate()
-                process.wait(timeout=4)
+                try:
+                    process.wait(timeout=4)
+                except subprocess.TimeoutExpired:
+                    process.kill()
+                    process.wait()
             log.seek(0)
             output = log.read().decode(errors="replace")
             if output:
@@ -120,6 +148,7 @@ def navigation(app, folder):
     draft, album = folder / "borrador uno", folder / "album dos"
     app.focus()
     app.key("ctrl+shift+n")
+    app.wait(app.dialog_visible, "Mostrar Nueva carpeta")
     app.enter(draft.name)
     app.wait(draft.is_dir, "Crear la carpeta")
     app.key("Home")
@@ -176,10 +205,14 @@ def transfer(app, root):
     app.go(conflict)
     app.key("ctrl+v")
     app.wait(lambda: (conflict / "album" / "nota").exists(), "Mover la carpeta de control")
-    time.sleep(0.15)
+    app.wait(app.dialog_visible, "Esperar confirmación antes de resolver el conflicto")
+    check((conflict / name).read_bytes() == b"destino" and (move / name).read_bytes() == data,
+          "Se modificó un archivo antes de pedir confirmación")
+    app.answer_conflict("Escape")
     check(not (move / "album").exists(), "El traslado conservó la carpeta original")
     check((conflict / name).read_bytes() == b"destino" and (move / name).read_bytes() == data,
           "Se perdió una de las versiones del archivo en conflicto")
+    check(set(os.listdir(conflict)) == {"album", name}, "Esc produjo una copia inesperada")
     print("OK  Copia de árbol, enlace, Unicode, ocultos y movimiento con colisión", flush=True)
 
 
@@ -338,24 +371,40 @@ def run(binary):
     print("OK  Ctrl+D y persistencia entre procesos", flush=True)
 
 
-def isolated(binary):
-    with tempfile.TemporaryDirectory(prefix="faro-light-") as tmp:
+def isolated(binary, driver=__file__):
+    with tempfile.TemporaryDirectory(prefix="faro-light-", dir="/tmp") as tmp:
         root = Path(tmp)
         env = {
             "PATH": os.environ["PATH"], "LANG": "C.UTF-8", "SDL_VIDEO_DRIVER": "x11",
             "SDL_VIDEO_X11_NET_WM_BYPASS_COMPOSITOR": "0", "GIO_USE_VFS": "local",
             "GSETTINGS_BACKEND": "memory", "LIBGL_ALWAYS_SOFTWARE": "1",
+            "MESA_SHADER_CACHE_DISABLE": "true",
         }
         for key, name in [
             ("HOME", "home"), ("XDG_CONFIG_HOME", "config"), ("XDG_DATA_HOME", "data"),
             ("XDG_CACHE_HOME", "cache"), ("XDG_RUNTIME_DIR", "runtime"),
             ("XDG_STATE_HOME", "state"), ("TMPDIR", "temp"),
+            ("XDG_DATA_DIRS", "share"), ("XDG_CONFIG_DIRS", "etc"),
         ]:
             (root / name).mkdir(mode=0o700)
             env[key] = str(root / name)
+        # Exponer recursos del sistema pero ninguna aplicación ni portal del
+        # escritorio real, incluso cuando se prueba un receptor de text/plain.
+        for item in ("mime", "icons", "glib-2.0", "fonts"):
+            (root / "share" / item).symlink_to(Path("/usr/share") / item)
+        bus = root / "session.conf"
+        bus.write_text(
+            f"<busconfig><type>session</type><listen>unix:tmpdir={root}/runtime</listen>"
+            '<auth>EXTERNAL</auth><policy context="default">'
+            '<allow send_destination="*"/><allow receive_sender="*"/><allow own="*"/>'
+            '</policy></busconfig>'
+        )
+        help_text = subprocess.check_output(["xvfb-run", "--help"], text=True)
+        display = "-d" if "--auto-display" in help_text else "-a"
         return subprocess.run([
-            "xvfb-run", "-a", "-w", "1", "-s", "-screen 0 1440x960x24",
-            "dbus-run-session", "--", sys.executable, "-B", str(Path(__file__).resolve()),
+            "xvfb-run", display, "-w", "1", "-s", "-screen 0 1440x960x24",
+            "dbus-run-session", f"--config-file={bus}", "--",
+            sys.executable, "-B", str(Path(driver).resolve()),
             str(binary), "--isolated",
         ], cwd=root, env=env, timeout=75).returncode
 

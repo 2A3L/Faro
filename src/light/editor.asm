@@ -4,11 +4,13 @@
 %include "light.inc"
 global edit_mode, edit_text, edit_start, edit_end, edit_insert, edit_key
 global edit_draw, edit_click, edit_drag, edit_release, show_dialog
+global edit_slot_set, edit_slot_focus
 
 extern fm_window, win_w, win_h, cr, mouse_x, mouse_y
 extern queue_update, notify_user, action_reply, model_filter
 extern submit_address, submit_filter, item_count
-extern rect, text, icon, push_clip, pop_clip
+extern rect, text, icon, push_clip, pop_clip, paint_color, paint_rgb
+extern recursive_mode, model_recursive
 
 %define TRASH_OP   6
 %define RENAME_OP  3
@@ -24,6 +26,7 @@ section .rodata
 empty:          db 0
 font:           db 'Adwaita Sans, Noto Sans, Sans 14px',0
 placeholder:    db 'Filtrar por nombre…',0
+subfolders:     db 'Buscar en subcarpetas…',0
 close_icon:     db 'ui-close',0
 search_icon:    db 'ui-search',0
 cancel_label:   db 'Cancelar',0
@@ -35,12 +38,10 @@ invalid_input:  db 'Usa texto de una sola línea y una longitud válida.',0
 clipboard_fail: db 'El portapapeles no está disponible.',0
 align 8
 dim_alpha:      dq 0.55
-fg_r:           dq 0.945
-fg_g:           dq 0.965
-fg_b:           dq 0.980
 
 section .bss
 alignb 8
+slot_start:
 edit_text:      resq 1
 layout:         resq 1
 title:          resq 1
@@ -67,8 +68,40 @@ modal_w:        resd 1
 ok_x:           resd 1
 cancel_x:       resd 1
 button_y:       resd 1
+alignb 8
+slot_size equ $-slot_start
+saved_slots:    resb 16*slot_size
+current_slot:   resd 1
 
 section .text
+
+; Los paneles comparten la ventana SDL, pero no texto, selección, foco del
+; campo ni layout. Solo el panel activo posee referencias vivas en slot_start.
+; Cambiar temporalmente al otro panel para pintarlo no toca el IME ni el modelo.
+edit_slot_set:
+    cmp edi, 16
+    jae .done
+    cmp edi, [current_slot]
+    je .done
+    mov eax, edi
+    imul edx, [current_slot], slot_size
+    lea r8, [saved_slots]
+    lea rdi, [r8+rdx]
+    lea rsi, [slot_start]
+    mov ecx, slot_size
+    rep movsb
+    mov [current_slot], eax
+    imul eax, slot_size
+    lea rsi, [r8+rax]
+    lea rdi, [slot_start]
+    mov ecx, slot_size
+    rep movsb
+.done:
+    ret
+
+edit_slot_focus:
+    mov dword [dragging], 0
+    jmp sync_focus
 
 ; El layout solo existe mientras haya un campo activo. El mismo layout sirve
 ; para dibujar, mover el cursor por grafemas y convertir clics en índices.
@@ -259,6 +292,10 @@ func close_edit
     jne .done
     lea rdi, [empty]
     call model_filter
+    cmp dword [recursive_mode], 0
+    je .done
+    xor edi, edi
+    call model_recursive
 .done:
     finish
 
@@ -516,6 +553,8 @@ func edit_key
     je .delete
     test r12d, MOD_CTRL
     jz .plain
+    cmp ebx, 'z'
+    je .handled                      ; nunca deshacer archivos al editar texto
     cmp ebx, 'a'
     je .all
     cmp ebx, 'v'
@@ -820,9 +859,15 @@ func set_range
     mov r13d, edx
     ccall pango_attr_list_new
     mov rbx, rax
-    mov edi, 0x1c1c
-    mov esi, 0x6262
-    mov edx, 0x5c5c
+    ; El atributo de Pango recibe componentes de 16 bits, no de 8.
+    mov edi, 0x1c625c             ; tono de selección de texto de la paleta
+    call paint_rgb
+    movzx edx, al
+    imul edx, 257
+    movzx esi, ah
+    imul esi, 257
+    shr eax, 16
+    imul edi, eax, 257
     ccall pango_attr_background_new
     mov [rax+8], r12d
     mov [rax+12], r13d
@@ -848,11 +893,8 @@ func show_layout
     cvtsi2sd xmm1, esi
     mov rdi, [cr]
     ccall cairo_move_to
-    movsd xmm0, [fg_r]
-    movsd xmm1, [fg_g]
-    movsd xmm2, [fg_b]
-    mov rdi, [cr]
-    ccall cairo_set_source_rgb
+    mov edi, INK
+    call paint_color
     mov rdi, [cr]
     mov rsi, rbx
     ccall pango_cairo_show_layout
@@ -965,6 +1007,10 @@ func draw_field
     mov edx, r13d
     sub edx, 4
     lea rcx, [placeholder]
+    cmp dword [recursive_mode], 0
+    je .prompt
+    lea rcx, [subfolders]
+.prompt:
     mov r8d, MUTED
     mov r9d, 14
     call text

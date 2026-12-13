@@ -5,7 +5,7 @@
 %include "light.inc"
 
 global preview_draw, preview_text, preview_reset, preview_shutdown
-extern fm_path, cr, queue_update, view_w, view_h
+extern fm_path, cr, queue_update, view_w, view_h, win_w
 extern g_task_new, g_task_run_in_thread, g_task_set_task_data, g_task_return_boolean
 extern g_try_malloc, g_free, g_strndup, g_utf8_validate
 extern g_memory_input_stream_new_from_data, g_object_unref
@@ -25,30 +25,87 @@ extern open, fstat, read, close
 %define IN_FLIGHT   1
 %define READY       2
 
+; Los formatos no nativos pasan por un proceso aislado con formato de
+; entrada explícito. No se sondean listas de reproducción ni se pasan rutas.
+%define NATIVE      1
+%define GIF         2
+%define TIFF        3
+%define BMP         4
+%define HEIF        5
+%define JXL         6
+%define ICO         7
+%define PDF         8
+%define QUICKTIME   9
+%define MATROSKA    10
+%define AVI         11
+%define OGG         12
+%define MPEG        13
+%define MPEGTS      14
+%define FLV         15
+%define ASF         16
+%define PDF_LIMIT   (64 * 1024 * 1024)
+%define VIDEO_LIMIT (64 * 1024 * 1024 * 1024)
+%define THUMB_LIMIT (2 * 1024 * 1024)
+%define DEADLINE_US 4000000
+
 struc job
     ; Clave. Las consultas usan una clave temporal en la pila del llamador.
-    .name:      resq 1              ; dentro de la copia propia de la ruta
+    .name:      resq 1              ; nombre relativo entero, incluidas subcarpetas
     .size:      resd 1              ; lado solicitado, 0 para texto
     .state:     resd 1
     .bytes:     resq 1
     .mtime:     resq 1
+    .path:      resq 1              ; base del panel al hacer la consulta
     ; Datos propios de la solicitud y enlace intrusivo de la cola activa.
     .epoch:     resq 1
-    .path:      resq 1
     .surface:   resq 1
     .text:      resq 1
     .cost:      resq 1
     .link:      resq 3
+    .kind:      resd 1
+    .nested:    resd 1
 endstruc
 
 section .rodata
-suffixes: db ".png",0,".jpg",0,".jpeg",0,".jpe",0,".webp",0,0
+%macro formats 2-*
+    %assign %%kind %1
+    %rep %0-1
+        %rotate 1
+        %strlen %%length %1
+        %if %%length < 3 || %%length > 4
+            %error "Cada extensión debe tener tres o cuatro caracteres"
+        %endif
+        dd %1, %%kind
+    %endrep
+%endmacro
+suffixes:
+    formats NATIVE, "png","jpg","jpeg","jpe","webp"
+    formats GIF, "gif"
+    formats TIFF, "tif","tiff"
+    formats BMP, "bmp"
+    formats HEIF, "avif","heic","heif"
+    formats JXL, "jxl"
+    formats ICO, "ico"
+    formats PDF, "pdf"
+    formats QUICKTIME, "mp4","m4v","mov","3gp","3g2"
+    formats MATROSKA, "mkv","webm"
+    formats AVI, "avi"
+    formats OGG, "ogv"
+    formats MPEG, "mpeg","mpg"
+    formats MPEGTS, "mts","m2ts"    ; .ts conserva la vista de código
+    formats FLV, "flv"
+    formats ASF, "wmv"
+suffixes_end:
+%unmacro formats 2-*
 align 16
 round_alpha: times 8 dw 128
+; struct open_how { flags, mode, resolve }. El ancla es un directorio
+; O_PATH. La segunda apertura se resuelve atómicamente bajo su descriptor.
+anchor_how: dq 0x290000, 0, 4       ; O_PATH | O_CLOEXEC | O_DIRECTORY
+result_how: dq 0xA0800, 0, 12       ; RESOLVE_BENEATH | RESOLVE_NO_SYMLINKS
 
 section .bss
 alignb 8
-directory:  resq 1
 epoch:      resq 1
 index_map:  resq 1
 regular:    resq 3                  ; GQueue, miniaturas
@@ -73,24 +130,29 @@ func preview_draw
     mov r13d, edx
     mov r14d, ecx
     mov esi, ecx
-    ; En una ventana 4K pueden caber más celdas que miniaturas a tamaño
-    ; completo. Presupuestar 7 MiB entre las celdas de 134×141 (views.asm),
-    ; dejando margen al inspector, evita decodificar y expulsar en bucle.
-    cmp esi, 96
+    ; Reservar 7 MiB para las celdas de ambos paneles y el resto para
+    ; detalles. Usar la anchura de ventana, ya que view_w se parte en dos.
+    ; Cotas mínimas de la cuadrícula compacta en views.asm para cada zoom.
+    cmp esi, 112
     ja .original
     mov eax, [view_w]
-    cmp eax, 134
+    cmp eax, [win_w]
+    cmovl eax, [win_w]
+    lea ecx, [rsi + 36]
+    mov edx, 98
+    cmp ecx, edx
+    cmovb ecx, edx
+    cmp eax, ecx
     jl .original
     xor edx, edx
-    mov ecx, 134
     div ecx
     mov r8d, eax
     mov eax, [view_h]
     test eax, eax
     jle .original
-    add eax, 281                    ; incluir las dos filas parciales
+    lea ecx, [rsi + 51]
+    lea eax, [rax + rcx*2 - 1]      ; incluir las dos filas parciales
     xor edx, edx
-    mov ecx, 141
     div ecx
     imul r8d, eax
     jo .original
@@ -189,8 +251,9 @@ func preview_text
 .done:
     finish
 
-; Nunca conservar Item*, ni siquiera entre fotogramas. Se indexa por el nombre
-; en bytes, el tamaño solicitado y la versión que vio el enumerador.
+; Nunca conservar Item*, ni siquiera entre fotogramas. La clave incluye
+; la base del panel, el nombre relativo, el lado y la versión enumerada.
+; Ambos paneles comparten la misma LRU sin invalidarse al alternar de base.
 func request
     cmp dword [stopped], 0
     jne .absent
@@ -209,20 +272,20 @@ func request
     mov r13, [rbx + Item.name]
     test r13, r13
     jz .absent
-    cmp byte [r13], 0
-    je .absent
     mov rdi, r13
-    mov esi, '/'
-    ccall strchr
-    test rax, rax
-    jnz .absent
+    call relative_name
+    test eax, eax
+    js .absent
+    mov [rsp + job.state], eax
     mov rdi, r13
-    call is_picture
+    call classify
+    mov r15d, eax
     test r12d, r12d
     jz .as_text
     test eax, eax
     jz .absent
-    cmp qword [rbx + Item.size], MAX_BYTES
+    call input_limit
+    cmp [rbx + Item.size], rax
     ja .absent
     jmp .check_dir
 .as_text:
@@ -234,18 +297,7 @@ func request
     jz .absent
     cmp byte [r14], '/'
     jne .absent
-    mov rdi, [directory]
-    test rdi, rdi
-    jz .set_dir
-    mov rsi, r14
-    ccall strcmp
-    test eax, eax
-    jz .lookup
-    call preview_reset
-.set_dir:
-    mov rdi, r14
-    ccall g_strdup
-    mov [directory], rax
+    mov [rsp + job.path], r14
     cmp qword [index_map], 0
     jne .lookup
     lea rdi, [key_hash]
@@ -299,27 +351,29 @@ func request
     ccall g_malloc0
     mov rbx, rax
     mov [rbx + job.size], r12d
+    mov [rbx + job.kind], r15d
     mov rax, [rsp + job.bytes]
     mov [rbx + job.bytes], rax
     mov rax, [rsp + job.mtime]
     mov [rbx + job.mtime], rax
     mov rax, [epoch]
     mov [rbx + job.epoch], rax
+    mov eax, [rsp + job.state]
+    mov [rbx + job.nested], eax
     mov rdi, r14
-    mov rsi, r13
-    xor edx, edx
-    xor eax, eax
-    ccall g_build_filename
+    ccall g_strdup
     mov [rbx + job.path], rax
-    mov rdi, rax
-    mov esi, '/'
-    ccall strrchr
-    inc rax
+    mov rdi, r13
+    ccall g_strdup
     mov [rbx + job.name], rax
+    mov rdi, rax
+    ccall strlen
+    inc rax
+    mov [rbx + job.cost], rax
     mov rdi, [rbx + job.path]
     ccall strlen
     add rax, job_size + 1
-    mov [rbx + job.cost], rax
+    add [rbx + job.cost], rax
     mov rdi, [index_map]
     mov rsi, rbx
     mov rdx, rbx
@@ -333,52 +387,127 @@ func request
 .done:
     finish
 
+; -1 inválido, 0 nombre simple, 1 ruta de búsqueda. Ni siquiera se admite
+; "a/../b", que BENEATH permitiría por no escapar de la raíz.
+relative_name:
+    xor eax, eax
+.component:
+    cmp byte [rdi], 0
+    je .bad
+    cmp byte [rdi], '/'
+    je .bad
+    cmp byte [rdi], '.'
+    jne .scan
+    cmp byte [rdi + 1], 0
+    je .bad
+    cmp byte [rdi + 1], '/'
+    je .bad
+    cmp byte [rdi + 1], '.'
+    jne .scan
+    cmp byte [rdi + 2], 0
+    je .bad
+    cmp byte [rdi + 2], '/'
+    je .bad
+.scan:
+    mov dl, [rdi]
+    test dl, dl
+    jz .done
+    inc rdi
+    cmp dl, '/'
+    jne .scan
+    mov eax, 1
+    jmp .component
+.bad:
+    mov eax, -1
+.done:
+    ret
+
 waiting_queue:
     lea rdi, [priority]
     mov eax, [rbx + job.size]
     test eax, eax
     jz .done
-    cmp eax, 96
+    cmp eax, 112
     ja .done
     lea rdi, [regular]
 .done:
     ret
 
-func is_picture
+; Un único acceso de cuatro bytes tras validar la longitud. En extensiones
+; de tres caracteres el último byte es el terminador. Solo ASCII y dígitos.
+func classify
     mov esi, '.'
     ccall strrchr
     test rax, rax
     jz .no
-    mov rbx, rax
-    lea r12, [suffixes]
-.try:
+    lea rbx, [rax + 1]
     mov rdi, rbx
-    mov rsi, r12
-    ccall g_ascii_strcasecmp
-    test eax, eax
-    jz .yes
-.next:
-    inc r12
-    cmp byte [r12 - 1], 0
-    jne .next
-    cmp byte [r12], 0
-    jne .try
+    ccall strlen
+    cmp rax, 3
+    jb .no
+    cmp rax, 4
+    ja .no
+    mov ecx, [rbx]
+    ; Evitar que un byte de control se transforme en un dígito al poner
+    ; el bit de minúscula. Excluir del control el terminador de longitud 3.
+    mov edx, ecx
+    cmp eax, 3
+    jne .chars
+    or edx, 0x20000000
+.chars:
+    sub edx, 0x20202020
+    test edx, 0x80808080
+    jnz .no
+    or ecx, 0x20202020
+    cmp eax, 3
+    jne .lookup
+    and ecx, 0x00ffffff
+.lookup:
+    lea rdx, [suffixes]
+    lea rsi, [suffixes_end]
+.try:
+    cmp ecx, [rdx]
+    je .yes
+    add rdx, 8
+    cmp rdx, rsi
+    jb .try
 .no:
     xor eax, eax
     jmp .done
 .yes:
-    mov eax, 1
+    mov eax, [rdx + 4]
 .done:
     finish
+
+; eax = formato. Vídeos por descriptor, sin copiar el archivo a RAM.
+input_limit:
+    cmp eax, PDF
+    ja .video
+    je .document
+    mov eax, MAX_BYTES
+    ret
+.document:
+    mov eax, PDF_LIMIT
+    ret
+.video:
+    mov rax, VIDEO_LIMIT
+    ret
 
 func key_hash
     mov rbx, rdi
     mov rdi, [rbx + job.name]
     ccall g_str_hash
+    mov r12d, eax
+    mov rdi, [rbx + job.path]
+    ccall g_str_hash
+    rol eax, 13
+    xor eax, r12d
     xor eax, [rbx + job.size]
+    xor eax, [rbx + job.bytes]
+    xor eax, [rbx + job.mtime]
     finish
 
-key_equal:
+func key_equal
     mov eax, [rdi + job.size]
     cmp eax, [rsi + job.size]
     jne .different
@@ -388,13 +517,21 @@ key_equal:
     mov rax, [rdi + job.mtime]
     cmp rax, [rsi + job.mtime]
     jne .different
-    mov rdi, [rdi + job.name]
-    mov rsi, [rsi + job.name]
-    extern g_str_equal
-    jmp g_str_equal wrt ..plt
+    mov rbx, rdi
+    mov r12, rsi
+    mov rdi, [rbx + job.name]
+    mov rsi, [r12 + job.name]
+    ccall g_str_equal
+    test eax, eax
+    jz .different
+    mov rdi, [rbx + job.path]
+    mov rsi, [r12 + job.path]
+    ccall g_str_equal
+    jmp .done
 .different:
     xor eax, eax
-    ret
+.done:
+    finish
 
 ; Los GTask entregan su callback en el contexto GLib que los creó.
 func launch
@@ -483,6 +620,8 @@ func release
     jz .buffers
     ccall cairo_surface_destroy
 .buffers:
+    mov rdi, [rbx + job.name]
+    call g_free wrt ..plt
     mov rdi, [rbx + job.path]
     call g_free wrt ..plt
     mov rdi, [rbx + job.text]
@@ -520,9 +659,6 @@ func preview_reset
     lea rdi, [ready]
     call drain_queue
     mov qword [resident], 0
-    xor edi, edi
-    xchg rdi, [directory]
-    call g_free wrt ..plt
     finish
 
 func preview_shutdown
@@ -550,10 +686,46 @@ worker:
     mov rax, [epoch]
     cmp rax, [rbx + job.epoch]
     jne .done
+    cmp dword [rbx + job.nested], 0
+    je .simple
+    ; Linux openat2. Si el núcleo no permite la resolución restringida,
+    ; conservar el icono de reserva sin recurrir a una apertura insegura.
+    mov eax, 437
+    mov edi, -100                   ; AT_FDCWD
+    mov rsi, [rbx + job.path]
+    lea rdx, [anchor_how]
+    mov r10d, 24
+    syscall
+    test rax, rax
+    js .done
+    mov r13d, eax
+    mov edi, eax
+    mov eax, 437
+    mov rsi, [rbx + job.name]
+    lea rdx, [result_how]
+    mov r10d, 24
+    syscall
+    mov r15d, eax
+    mov edi, r13d
+    call close wrt ..plt
+    mov eax, r15d
+    jmp .opened
+.simple:
     mov rdi, [rbx + job.path]
+    mov rsi, [rbx + job.name]
+    xor edx, edx
+    xor eax, eax
+    ccall g_build_filename
+    mov r13, rax
+    mov rdi, rax
     mov esi, 0xA0800                ; O_CLOEXEC | O_NOFOLLOW | O_NONBLOCK
     xor eax, eax
     call open wrt ..plt
+    mov r15d, eax
+    mov rdi, r13
+    call g_free wrt ..plt
+    mov eax, r15d
+.opened:
     test eax, eax
     js .done
     mov r13d, eax
@@ -569,12 +741,36 @@ worker:
     mov r14, [rsp + 48]             ; st_size
     test r14, r14
     jle .close
+    cmp dword [rbx + job.nested], 0
+    je .read
+    cmp r14, [rbx + job.bytes]
+    jne .close
+    mov rax, [rsp + 88]             ; st_mtim.tv_sec
+    cmp rax, [rbx + job.mtime]
+    jne .close
+.read:
     cmp dword [rbx + job.size], 0
     je .read_text
-    cmp r14, MAX_BYTES
+    mov eax, [rbx + job.kind]
+    call input_limit
+    cmp r14, rax
     ja .close
     cmp r14, 24
     jb .close
+    cmp dword [rbx + job.kind], NATIVE
+    je .decode_image
+    mov edi, r13d
+    mov esi, [rbx + job.kind]
+    mov rdx, [rbx + job.epoch]
+    call external_thumb
+    test eax, eax
+    js .close
+    mov r15d, eax
+    mov r14d, edx
+    mov edi, r13d
+    call close wrt ..plt
+    mov r13d, r15d
+.decode_image:
     mov rdi, r14
     call g_try_malloc wrt ..plt
     test rax, rax
@@ -589,6 +785,22 @@ worker:
     call read_exact
     test eax, eax
     jz .free
+    ; El lector auxiliar solo puede publicar un PNG pequeño. No hereda
+    ; el límite de dimensiones, mayor, de las fotografías de entrada.
+    cmp dword [rbx + job.kind], NATIVE
+    je .validate
+    mov rax, 0x0a1a0a0d474e5089
+    cmp [r15], rax
+    jne .free
+    mov eax, [r15 + 16]
+    mov edx, [r15 + 20]
+    bswap eax
+    bswap edx
+    cmp eax, 512
+    ja .free
+    cmp edx, 512
+    ja .free
+.validate:
     mov rdi, r15
     mov esi, [rsp + 144]
     call valid_header
@@ -1001,5 +1213,412 @@ valid_header:
 .bad:
     xor eax, eax
     ret
+
+; ── Medios adicionales: un único fotograma o la primera página ───────────
+; La selección por extensión es solo una pista. Se valida la firma antes
+; de crear el proceso. FFmpeg recibe un demultiplexor fijo y exclusivamente
+; el protocolo fd. Los dos lectores operan en un espacio sin red, con la
+; entrada estándar ya abierta y sin montar las carpetas personales.
+section .rodata
+output_name:  db "faro-thumbnail",0
+root_path:    db "/",0
+decoder_pdf:  db "/usr/bin/pdftoppm",0
+decoder_av:   db "/usr/bin/ffmpeg",0
+sandbox_path: db "/usr/bin/bwrap",0
+dem_gif:      db "gif",0
+dem_tiff:     db "tiff_pipe",0
+dem_bmp:      db "bmp_pipe",0
+dem_jxl:      db "jpegxl_pipe",0
+dem_ico:      db "ico",0
+dem_mov:      db "mov",0
+dem_mkv:      db "matroska",0
+dem_avi:      db "avi",0
+dem_ogg:      db "ogg",0
+dem_mpeg:     db "mpeg",0
+dem_ts:       db "mpegts",0
+dem_flv:      db "flv",0
+dem_asf:      db "asf",0
+align 8
+; Pares (rlim_cur, rlim_max) para el hijo, en segundos o bytes.
+limit_cpu:    dq 3,3
+limit_output: dq THUMB_LIMIT,THUMB_LIMIT
+limit_core:   dq 0,0
+limit_space:  dq 768*1024*1024,768*1024*1024
+
+%macro arg 1
+    section .rodata
+    %%s: db %1,0
+    section .data.rel.ro
+    dq %%s
+%endmacro
+%macro args 1-*
+    %rep %0
+        arg %1
+        %rotate 1
+    %endrep
+%endmacro
+%macro isolate 1
+    dq sandbox_path
+    args "--unshare-all","--die-with-parent","--new-session","--ro-bind"
+    dq %1
+    args "/helper","--ro-bind","/usr/lib","/usr/lib"
+    args "--symlink","usr/lib","/lib","--symlink","usr/lib","/lib64"
+    args "--ro-bind-try","/etc/ld.so.cache","/etc/ld.so.cache"
+    args "--dev","/dev","--chdir","/"
+%endmacro
+
+section .data.rel.ro
+align 8
+demuxers:
+    dq 0,0,dem_gif,dem_tiff,dem_bmp,dem_mov,dem_jxl,dem_ico,0,dem_mov
+    dq dem_mkv,dem_avi,dem_ogg,dem_mpeg,dem_ts,dem_flv,dem_asf
+media_env:
+    args "LANG=C","HOME=/nonexistent"
+    dq 0
+pdf_args:
+    isolate decoder_pdf
+    args "--ro-bind-try","/etc/fonts","/etc/fonts"
+    args "--ro-bind-try","/usr/share/fonts","/usr/share/fonts"
+    args "--ro-bind-try","/usr/share/fontconfig","/usr/share/fontconfig"
+    args "--ro-bind-try","/var/cache/fontconfig","/var/cache/fontconfig"
+    args "--ro-bind-try","/usr/share/poppler","/usr/share/poppler"
+    args "--","/helper","-q","-f","1","-l","1","-singlefile","-hide-annotations"
+    args "-scale-to","256","-png","-"
+    dq 0
+av_args:
+    isolate decoder_av
+    args "--","/helper","-nostdin","-hide_banner","-loglevel","error"
+    args "-cpucount","1","-threads","1","-filter_threads","1"
+    args "-max_alloc","134217728","-max_pixels","36000000","-max_streams","32"
+    args "-protocol_whitelist","fd","-probesize","1048576","-analyzeduration","250000","-f"
+av_format:
+    dq 0                             ; se rellena solo en la copia del worker
+    args "-i","fd:","-map","0:v:0","-an","-sn","-dn","-frames:v","1"
+    args "-vf","scale=256:256:force_original_aspect_ratio=decrease:flags=bilinear"
+    args "-c:v","png","-threads","1","-f","image2pipe","pipe:1"
+    dq 0
+av_end:
+%unmacro isolate 1
+%unmacro args 1-*
+%unmacro arg 1
+
+section .text
+; rdi = prefijo, esi = formato, edx = bytes disponibles (al menos 24).
+media_signature:
+    cmp esi, PDF
+    jne .gif
+    cmp dword [rdi], "%PDF"
+    jne .reject
+    cmp byte [rdi + 4], '-'
+    je .accept
+    jmp .reject
+.gif:
+    cmp esi, GIF
+    jne .tiff
+    cmp dword [rdi], "GIF8"
+    jne .reject
+    cmp word [rdi + 4], "7a"
+    je .accept
+    cmp word [rdi + 4], "9a"
+    je .accept
+    jmp .reject
+.tiff:
+    cmp esi, TIFF
+    jne .bmp
+    cmp dword [rdi], 0x002a4949
+    je .accept
+    cmp dword [rdi], 0x2a004d4d
+    je .accept
+    jmp .reject
+.bmp:
+    cmp esi, BMP
+    jne .jxl
+    cmp word [rdi], "BM"
+    je .accept
+    jmp .reject
+.jxl:
+    cmp esi, JXL
+    jne .ico
+    cmp word [rdi], 0x0aff
+    je .accept
+    cmp dword [rdi], 0x0c000000
+    jne .reject
+    cmp dword [rdi + 4], "JXL "
+    jne .reject
+    cmp dword [rdi + 8], 0x0a870a0d
+    je .accept
+    jmp .reject
+.ico:
+    cmp esi, ICO
+    jne .mov
+    cmp dword [rdi], 0x00010000
+    jne .reject
+    cmp word [rdi + 4], 0
+    jne .accept
+    jmp .reject
+.mov:
+    cmp esi, QUICKTIME
+    je .quicktime
+    cmp esi, HEIF
+    jne .mkv
+    cmp dword [rdi + 4], "ftyp"
+    jne .reject
+    mov eax, [rdi + 8]
+    cmp eax, "avif"
+    je .accept
+    cmp eax, "avis"
+    je .accept
+    cmp eax, "mif1"
+    je .accept
+    cmp eax, "heic"
+    je .accept
+    cmp eax, "heix"
+    je .accept
+    jmp .reject
+.quicktime:
+    mov eax, [rdi + 4]
+    cmp eax, "ftyp"
+    je .accept
+    cmp eax, "moov"
+    je .accept
+    cmp eax, "mdat"
+    je .accept
+    cmp eax, "wide"
+    je .accept
+    jmp .reject
+.mkv:
+    cmp esi, MATROSKA
+    jne .avi
+    cmp dword [rdi], 0xa3df451a
+    je .accept
+    jmp .reject
+.avi:
+    cmp esi, AVI
+    jne .ogg
+    cmp dword [rdi], "RIFF"
+    jne .reject
+    cmp dword [rdi + 8], "AVI "
+    je .accept
+    jmp .reject
+.ogg:
+    cmp esi, OGG
+    jne .mpeg
+    cmp dword [rdi], "OggS"
+    je .accept
+    jmp .reject
+.mpeg:
+    cmp esi, MPEG
+    jne .transport
+    cmp dword [rdi], 0xba010000
+    je .accept
+    jmp .reject
+.transport:
+    cmp esi, MPEGTS
+    jne .flv
+    cmp edx, 389
+    jb .reject
+    cmp byte [rdi], 0x47
+    jne .m2ts
+    cmp byte [rdi + 188], 0x47
+    jne .reject
+    cmp byte [rdi + 376], 0x47
+    je .accept
+    jmp .reject
+.m2ts:
+    cmp byte [rdi + 4], 0x47
+    jne .reject
+    cmp byte [rdi + 196], 0x47
+    jne .reject
+    cmp byte [rdi + 388], 0x47
+    je .accept
+    jmp .reject
+.flv:
+    cmp esi, FLV
+    jne .asf
+    cmp dword [rdi], 0x01564c46
+    je .accept
+    jmp .reject
+.asf:
+    cmp esi, ASF
+    jne .reject
+    mov rax, 0x11cf668e75b22630
+    cmp [rdi], rax
+    jne .reject
+    mov rax, 0x6cce6200aa00d9a6
+    cmp [rdi + 8], rax
+    jne .reject
+.accept:
+    mov eax, 1
+    ret
+.reject:
+    xor eax, eax
+    ret
+
+; API interna: (fd abierto, formato, generación) -> eax = memfd PNG o -1,
+; edx = bytes. El descriptor de entrada sigue perteneciendo al worker.
+%define AV_STACK (((av_end - av_args) + 15) & ~15)
+func external_thumb
+    sub rsp, 64 + AV_STACK + 512
+    mov ebx, edi
+    mov r12d, esi
+    mov r13, rdx
+    lea rsi, [rsp + 64 + AV_STACK]
+    mov edx, 512
+    xor ecx, ecx
+    ccall pread
+    cmp rax, 24
+    jl .fail
+    mov edx, eax
+    lea rdi, [rsp + 64 + AV_STACK]
+    mov esi, r12d
+    call media_signature
+    test eax, eax
+    jz .fail
+    cmp r13, [epoch]
+    jne .fail
+    lea rdi, [sandbox_path]
+    mov esi, 1                      ; X_OK
+    ccall access
+    test eax, eax
+    jnz .fail
+    lea rdi, [decoder_av]
+    lea rax, [decoder_pdf]
+    cmp r12d, PDF
+    cmove rdi, rax
+    mov esi, 1
+    ccall access
+    test eax, eax
+    jnz .fail
+    mov eax, 319                    ; memfd_create, sin ruta temporal
+    lea rdi, [output_name]
+    mov esi, 1                      ; MFD_CLOEXEC
+    syscall
+    test rax, rax
+    js .fail
+    mov r14d, eax
+    lea rsi, [pdf_args]
+    cmp r12d, PDF
+    je .spawn
+    lea rdi, [rsp + 64]
+    lea rsi, [av_args]
+    mov ecx, (av_end - av_args) / 8
+    rep movsq
+    lea rax, [demuxers]
+    mov rax, [rax + r12 * 8]
+    mov [rsp + 64 + (av_format - av_args)], rax
+    lea rsi, [rsp + 64]
+.spawn:
+    lea rdi, [root_path]
+    lea rdx, [media_env]
+    mov ecx, 18                     ; DO_NOT_REAP_CHILD | STDERR_TO_DEV_NULL
+    lea r8, [child_limits]
+    xor r9d, r9d
+    lea rax, [rsp + 40]             ; GPid
+    mov [rsp], rax
+    mov [rsp + 8], rbx              ; stdin: archivo regular comprobado
+    mov [rsp + 16], r14             ; stdout: únicamente el PNG
+    mov qword [rsp + 24], -1
+    mov qword [rsp + 32], 0
+    ccall g_spawn_async_with_fds
+    test eax, eax
+    jz .close
+    mov r12d, [rsp + 40]
+    ccall g_get_monotonic_time
+    lea r15, [rax + DEADLINE_US]
+.poll:
+    mov edi, r12d
+    lea rsi, [rsp + 44]
+    mov edx, 1                      ; WNOHANG
+    ccall waitpid
+    test eax, eax
+    js .interrupted
+    jnz .finished
+    cmp [epoch], r13
+    jne .cancel
+    ccall g_get_monotonic_time
+    cmp rax, r15
+    jae .cancel
+    mov edi, 8000
+    ccall g_usleep
+    jmp .poll
+.interrupted:
+    ccall __errno_location
+    cmp dword [rax], 4              ; EINTR
+    je .poll
+    jmp .close
+.cancel:
+    mov edi, r12d
+    mov esi, 9                      ; SIGKILL, bwrap propaga al lector
+    ccall kill
+.reap:
+    mov edi, r12d
+    xor esi, esi
+    xor edx, edx
+    ccall waitpid
+    test eax, eax
+    jns .close
+    ccall __errno_location
+    cmp dword [rax], 4
+    je .reap
+    jmp .close
+.finished:
+    cmp dword [rsp + 44], 0
+    jne .close
+    cmp [epoch], r13
+    jne .close
+    mov edi, r14d
+    xor esi, esi
+    mov edx, 2                      ; SEEK_END
+    ccall lseek
+    cmp rax, THUMB_LIMIT
+    ja .close
+    cmp rax, 24
+    jb .close
+    mov ebx, eax
+    mov edi, r14d
+    xor esi, esi
+    xor edx, edx                    ; SEEK_SET
+    ccall lseek
+    test rax, rax
+    jnz .close
+    mov eax, r14d
+    mov edx, ebx
+    jmp .done
+.close:
+    mov edi, r14d
+    call close wrt ..plt
+.fail:
+    mov eax, -1
+.done:
+    add rsp, 64 + AV_STACK + 512
+    finish
+
+; Tras fork, solo llamadas al núcleo, sin malloc ni cerrojos de libc.
+%macro restrict_resource 2
+    mov eax, 160                    ; setrlimit
+    mov edi, %1
+    lea rsi, [%2]
+    syscall
+    test rax, rax
+    js .failed
+%endmacro
+child_limits:
+    mov eax, 157                    ; prctl(PR_SET_PDEATHSIG, SIGKILL)
+    mov edi, 1
+    mov esi, 9
+    syscall
+    test rax, rax
+    js .failed
+    restrict_resource 0, limit_cpu
+    restrict_resource 1, limit_output
+    restrict_resource 4, limit_core
+    restrict_resource 9, limit_space
+    ret
+.failed:
+    mov eax, 231                    ; exit_group
+    mov edi, 125
+    syscall
+    ud2
+%unmacro restrict_resource 2
 
 section .note.GNU-stack noalloc noexec nowrite progbits

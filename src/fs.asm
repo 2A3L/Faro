@@ -6,15 +6,21 @@
 ; 1,2 crean exclusivamente. 3,5 mueven por renameat2 sin reemplazar. 4 prepara
 ; una copia en una carpeta privada del volumen de destino y la publica mediante
 ; el mismo rename atómico. 6 nunca sustituye una papelera fallida por unlink.
-; No se comparte memoria mutable entre hilos. No se cambia el directorio actual.
+; El contador de progreso es informativo. No se cambia el directorio actual.
 
 bits 64
 default rel
 
 global faro_fs_action:function
+global faro_fs_action_record:function, faro_fs_action_at:function
+global fs_copy_bytes:data hidden
+section .bss
+alignb 8
+fs_copy_bytes: resq 1
 extern g_strdup, g_strdup_printf, g_strerror, g_path_get_dirname, g_uuid_string_random
 extern g_malloc, g_free, g_cancellable_is_cancelled, g_file_new_for_path
 extern g_file_trash, g_object_unref, g_error_free, strrchr
+extern undo_before_publish:weak
 
 %define AT_FDCWD       -100
 %define NOFOLLOW       0x100          ; AT_SYMLINK_NOFOLLOW
@@ -117,7 +123,21 @@ trash_fail:   db "No se pudo enviar a la papelera. El original se conserva.", 0
 
 section .text
 faro_fs_action:
-    frame 48
+    xor r8d, r8d
+; r8 apunta al par opcional (st_dev, st_ino) de la creación o la copia.
+; Deshacer compara ese recibo con el objeto que encuentra en la ruta.
+faro_fs_action_record:
+    mov r9d, -1
+; r9d es el descriptor del directorio de destino fijado por la interfaz.
+faro_fs_action_at:
+    frame 208
+    mov [rbp-56], r8
+    mov [rbp-60], r9d
+    test r8, r8
+    jz .start
+    pxor xmm0, xmm0
+    movdqu [r8], xmm0
+.start:
     mov ebx, edi
     mov r12, rsi
     mov r13, rdx
@@ -171,7 +191,26 @@ faro_fs_action:
     mov rsi, r13
     mov edx, 0o777
     syscall
-    jmp .result
+    test eax, eax
+    jnz .result
+    cmp qword [rbp-56], 0
+    je .ok
+    mov eax, 262
+    mov edi, AT_FDCWD
+    mov rsi, r13
+    lea rdx, [rbp-208]
+    mov r10d, NOFOLLOW
+    syscall
+    call .receipt
+    jmp .ok
+.receipt:
+    test eax, eax
+    js .no_receipt
+    mov rdx, [rbp-56]
+    movdqu xmm0, [rbp-208]
+    movdqu [rdx], xmm0
+.no_receipt:
+    ret
 .touch:
     mov eax, 257                     ; openat
     mov edi, AT_FDCWD
@@ -181,7 +220,16 @@ faro_fs_action:
     syscall
     test eax, eax
     js .result
-    mov edi, eax
+    mov r15d, eax
+    cmp qword [rbp-56], 0
+    je .close_file
+    mov edi, r15d
+    mov eax, 5
+    lea rsi, [rbp-208]
+    syscall
+    call .receipt
+.close_file:
+    mov edi, r15d
     mov eax, 3                       ; close
     syscall
     jmp .result
@@ -189,6 +237,8 @@ faro_fs_action:
     mov rdi, r12
     mov rsi, r13
     mov rdx, r14
+    mov rcx, [rbp-56]
+    mov r8d, [rbp-60]
     call copy_staged
 .result:
     test eax, eax
@@ -329,7 +379,9 @@ explain:
 ; -416 identidad del padre. Mantener su descriptor abierto impide que
 ; el cambio de un enlace redirija escrituras o el borrado de temporales.
 copy_staged:
-    frame 416
+    frame 432
+    mov [rbp-424], rcx
+    mov [rbp-428], r8d
     mov r12, rdi
     mov r15, rsi
     mov [rbp-112+Ctx.cancel], rdx
@@ -353,6 +405,22 @@ copy_staged:
     mov ebx, eax
     test eax, eax
     js .close_parent
+    mov edi, [rbp-428]
+    test edi, edi
+    js .parent_ok
+    mov eax, 5
+    lea rsi, [rbp-256]
+    syscall
+    mov ebx, RELOCATED
+    test eax, eax
+    js .close_parent
+    mov rax, [rbp-256+ST_DEV]
+    cmp rax, [rbp-416+ST_DEV]
+    jne .close_parent
+    mov rax, [rbp-256+ST_INO]
+    cmp rax, [rbp-416+ST_INO]
+    jne .close_parent
+.parent_ok:
     mov rdi, r15
     mov esi, '/'
     call strrchr wrt ..plt
@@ -457,6 +525,19 @@ copy_staged:
     call g_free wrt ..plt
     test ebx, ebx
     jnz .rollback
+    ; El cliente con historial firma el árbol todavía privado. De este modo
+    ; una edición de terceros posterior al rename no se toma como propia.
+    ; El ABI simple y la variante GTK no necesitan un historial.
+    mov rdx, [rbp-424]
+    test rdx, rdx
+    jz .revalidate
+    mov rax, [rel undo_before_publish wrt ..got]
+    test rax, rax
+    jz .revalidate
+    mov edi, r14d
+    lea rsi, [item]
+    call rax
+.revalidate:
     ; Volver a comprobar la ruta visible al usuario antes de publicar.
     mov eax, 262
     mov edi, AT_FDCWD
@@ -493,7 +574,14 @@ copy_staged:
     syscall
     mov ebx, eax
     test eax, eax
+    jnz .publish_failed
+    mov rcx, [rbp-424]
+    test rcx, rcx
     jz .close_stage
+    movdqu xmm0, [rbp-112+Ctx.copy_dev]
+    movdqu [rcx], xmm0
+    jmp .close_stage
+.publish_failed:
 .rollback:
     ; Si ha aparecido otra entrada con el nombre temporal, no publicarla
     ; ni limpiarla. Solo se revierte la raíz creada por esta operación.
@@ -910,6 +998,9 @@ transfer:
     js .exit
     mov rdx, [rbp-56]
     sub rdx, rax
+    mov rcx, [rbp-48]
+    sub rcx, rdx
+    lock add [fs_copy_bytes], rcx
     mov [rbp-48], rdx
     jmp .plain
 .last_hole:
@@ -917,6 +1008,10 @@ transfer:
     mov edi, r13d
     mov rsi, [rbp-56]
     syscall
+    test rax, rax
+    js .exit
+    mov rdx, [rbp-48]
+    lock add [fs_copy_bytes], rdx
     jmp .exit
 .fallback:
     cmp eax, -22
@@ -951,6 +1046,7 @@ transfer:
     test eax, eax
     js .exit
     jz .short
+    lock add [fs_copy_bytes], rax
     add r14, rax
     sub r15, rax
     jnz .write

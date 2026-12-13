@@ -2,7 +2,7 @@
 ; publicadas. Cada GTask sólo manipula su copia privada hasta su entrega.
 %include "light.inc"
 
-global items, item_count, loading
+global items, item_count, loading, model_slot_set, recursive_mode, model_recursive
 global model_load, model_refresh, model_filter, model_sort, model_hidden
 global model_item_path, model_paths, model_shutdown, model_directory_valid
 extern g_str_hash, g_str_equal, g_free
@@ -18,6 +18,9 @@ struc Entry
     .mtime_ns:   resd 1
     .folded:     resq 1
     .key:        resq 1
+    .parent:     resq 1           ; prestado de la misma instantánea
+    .basename:   resd 1           ; desplazamiento dentro de .name
+    .hidden:     resd 1
 endstruc
 
 struc DirectoryId
@@ -35,6 +38,15 @@ struc Scan
     .error:      resd 1
     .identity:   resb DirectoryId_size
     .unstable:   resd 1
+    .recursive:  resd 1
+    .budget:     resq 1
+    .hidden:     resd 1
+    .folders:    resd 1
+    .limited:    resd 1
+    .skipped:    resd 1
+    .stop:       resd 1
+    .watch_plus: resd 1           ; fd + 1, 0 si no está abierto
+    .watch_error:resd 1
 endstruc
 
 ; ABI Linux statx, independiente de las opciones de compilación de libc.
@@ -66,6 +78,8 @@ loop_error:     db "La ruta contiene un bucle de enlaces simbólicos.",0
 
 section .bss
 alignb 8
+model_state:
+callback_id:    resq 1
 items:          resq 1             ; Item **, vista ordenada y filtrada
 records:        resq 1             ; GPtrArray de todos los Entry, propietario
 current_path:   resq 1
@@ -84,21 +98,167 @@ loading:        resd 1
 show_hidden:    resd 1
 ordering:       resd 1             ; clave 0/1/2 y bit DESCENDING
 
+recursive_mode: resd 1
+path_query:     resd 1
+tree_watch_plus:resd 1
+tree_source:    resd 1
+
+; El bucle principal de GLib es el único propietario de este bloque.
+; Los trabajadores conservan sólo sus copias privadas de Scan. Al guardar una
+; pestaña no se copian los archivos ni se repintan las vistas.
+alignb 8
+model_state_end:
+model_bytes equ model_state_end - model_state
+saved_models:   resb model_bytes * 16
+current_slot:   resd 1
+ui_slot:        resd 1
+pending_dirty:  resd 1
+
 section .text
-; El filtro y las claves naturales se calculan a partir del texto visible.
-; Componer tras casefold permite comparar, por ejemplo, ambas formas de «é».
+model_slot_set:
+    cmp edi, 15
+    ja switch_slot.done
+    mov [ui_slot], edi
+switch_slot:
+    cmp edi, [current_slot]
+    je .done
+    mov edx, edi
+    lea r8, [saved_models]
+    mov eax, [current_slot]
+    imul eax, model_bytes
+    lea rdi, [r8 + rax]
+    lea rsi, [model_state]
+    mov ecx, model_bytes / 8
+    rep movsq
+    imul eax, edx, model_bytes
+    lea rsi, [r8 + rax]
+    lea rdi, [model_state]
+    mov ecx, model_bytes / 8
+    rep movsq
+    mov [current_slot], edx
+.done:
+    ret
+
+; La notificación de una pestaña de fondo se entrega después de restaurar
+; las globales del panel visible. El modelo inactivo no toca su caché gráfica.
+extern model_changed, other_model_changed, preview_reset, notify_user
+signal_changed:
+    mov edi, [current_slot]
+    cmp edi, [ui_slot]
+    je model_changed wrt ..plt
+    bts dword [pending_dirty], edi
+    ret
+reset_preview:
+    mov eax, [current_slot]
+    cmp eax, [ui_slot]
+    je preview_reset wrt ..plt
+    ret
+model_notice:
+    mov eax, [current_slot]
+    cmp eax, [ui_slot]
+    je notify_user wrt ..plt
+    bts dword [pending_dirty], eax
+    ret
+
+; Los cuatro bits inferiores de la ficha indican la ranura. El resto cambia
+; al navegar, cerrar o reutilizarla. Ningún callback mantiene un puntero a
+; memoria de una pestaña que ya podría haberse cerrado.
+%macro route_callback 3
+func %1
+    mov [rsp], rdi
+    mov [rsp + 8], rsi
+    mov [rsp + 16], rdx
+    mov [rsp + 24], rcx
+    mov r12, %2
+    mov ebx, [current_slot]
+    mov r13d, r12d
+    and r13d, 15
+    mov edi, r13d
+    call switch_slot
+    xor r14d, r14d
+    cmp [callback_id], r12
+    jne .restore
+    mov rdi, [rsp]
+    mov rsi, [rsp + 8]
+    mov rdx, [rsp + 16]
+    mov rcx, [rsp + 24]
+    call %3
+    mov r14d, eax
+.restore:
+    mov edi, ebx
+    call switch_slot
+    btr dword [pending_dirty], r13d
+    jnc .done
+    mov edi, r13d
+    call other_model_changed wrt ..plt
+.done:
+    mov eax, r14d
+    finish
+%endmacro
+
+route_callback scan_done, rdx, accept_scan
+route_callback directory_changed, r8, watch_event
+route_callback reload_changed, rdi, reload_timer
+
+
+%include "search.inc"
+
+; Normalizar Unicode a NFD y eliminar marcas sólo en la clave de búsqueda.
+; No se modifica el rótulo ni el nombre crudo. La vía ASCII evita recorrer
+; cada carácter a través de la API Unicode en carpetas grandes.
 func fold_utf8
+    mov rbx, rdi
+    ccall g_str_is_ascii
+    mov rdi, rbx
     mov rsi, -1
+    test eax, eax
+    jz .unicode
+    ccall g_ascii_strdown
+    jmp .done
+.unicode:
     ccall g_utf8_casefold
     mov rbx, rax
     mov rdi, rax
     mov rsi, -1
-    mov edx, 1                      ; G_NORMALIZE_NFC
+    xor edx, edx                       ; G_NORMALIZE_NFD
     ccall g_utf8_normalize
     mov r12, rax
     mov rdi, rbx
     ccall g_free
+    mov r13, r12
+    mov r14, r12
+.next:
+    mov al, [r13]
+    test al, al
+    jz .end
+    jns .ascii
+    mov rdi, r13
+    ccall g_utf8_get_char
+    mov edi, eax
+    ccall g_unichar_ismark
+    mov edx, eax
+.sequence:
+    test edx, edx
+    jnz .skip
+    mov al, [r13]
+    mov [r14], al
+    inc r14
+.skip:
+    inc r13
+    mov al, [r13]
+    and al, 0xc0
+    cmp al, 0x80
+    je .sequence
+    jmp .next
+.ascii:
+    mov [r14], al
+    inc r13
+    inc r14
+    jmp .next
+.end:
+    mov byte [r14], 0
     mov rax, r12
+.done:
     finish
 
 func entry_free
@@ -119,10 +279,12 @@ func entry_free
     ccall g_free
     finish
 
-; Entry *entry_new(int dirfd, const char *raw). Los enlaces conservan su
-; tamaño, modo e identidad. Sólo se sigue el destino para saber si es carpeta.
+; entry_new(dirfd, nombre crudo, padre o NULL, recorrido recursivo).
+; Sólo en la vista ordinaria se resuelve un enlace para ofrecer navegación.
 func entry_new
-    sub rsp, SX_BYTES
+    sub rsp, SX_BYTES + 16
+    mov [rsp + SX_BYTES], rdx
+    mov [rsp + SX_BYTES + 8], ecx
     mov r12d, edi
     mov r13, rsi
     mov edx, SX_NOFOLLOW
@@ -134,11 +296,36 @@ func entry_new
     mov rdi, r13
     ccall strlen
     lea r14, [rax + 1]
-    lea rdi, [r14 + Entry_size]
+    xor r15d, r15d
+    mov rdi, [rsp + SX_BYTES]
+    test rdi, rdi
+    jz .allocate
+    mov rdi, [rdi + Item.name]
+    ccall strlen
+    lea r15, [rax + 1]
+.allocate:
+    lea rdi, [r14 + r15 + Entry_size]
     ccall g_malloc0
     mov rbx, rax
     lea rdi, [rbx + Entry_size]
     mov [rbx + Item.name], rdi
+    mov rsi, [rsp + SX_BYTES]
+    mov [rbx + Entry.parent], rsi
+    mov [rbx + Entry.basename], r15d
+    test rsi, rsi
+    jz .basename
+    mov eax, [rsi + Entry.hidden]
+    mov [rbx + Entry.hidden], eax
+    mov rsi, [rsi + Item.name]
+    mov rdx, r15
+    ccall memcpy
+    lea rdi, [rax + r15]
+    mov byte [rdi - 1], '/'
+.basename:
+    cmp byte [r13], '.'
+    jne .copy
+    mov dword [rbx + Entry.hidden], 1
+.copy:
     mov rsi, r13
     mov rdx, r14
     ccall memcpy
@@ -164,6 +351,8 @@ func entry_new
     and eax, 0xf000
     cmp eax, 0xa000
     jne .dir
+    cmp dword [rsp + SX_BYTES + 8], 0
+    jne .display
     mov edi, r12d
     mov rsi, r13
     mov edx, 0x800                  ; AT_NO_AUTOMOUNT
@@ -214,6 +403,15 @@ func entry_new
 .key:
     mov [rbx + Entry.folded], r15
     mov rdi, r15
+    cmp qword [rbx + Entry.parent], 0
+    je .collation
+    mov esi, '/'
+    ccall strrchr
+    mov rdi, r15
+    test rax, rax
+    jz .collation
+    lea rdi, [rax + 1]
+.collation:
     mov rsi, -1
     ccall g_utf8_collate_key_for_filename
     mov [rbx + Entry.key], rax
@@ -222,7 +420,7 @@ func entry_new
 .unavailable:
     xor eax, eax
 .done:
-    add rsp, SX_BYTES
+    add rsp, SX_BYTES + 16
     finish
 
 ; GCompareDataFunc de g_ptr_array_sort_with_data. Nunca se invierte el
@@ -302,7 +500,28 @@ func scan_thread
     mov edx, DirectoryId_size
     ccall memcmp
     test eax, eax
-    jz .next
+    jnz .unstable
+    cmp dword [r12 + Scan.recursive], 0
+    je .next
+    mov edi, 0x80800                  ; IN_NONBLOCK | IN_CLOEXEC
+    ccall inotify_init1
+    inc eax
+    mov [r12 + Scan.watch_plus], eax
+    jnz .tree
+    mov dword [r12 + Scan.watch_error], 1
+.tree:
+    mov rdi, r12
+    mov rsi, r13
+    mov rdx, r15
+    xor ecx, ecx
+    xor r8d, r8d
+    call scan_tree
+    mov rdi, r15
+    ccall g_cancellable_is_cancelled
+    test eax, eax
+    jnz .cancel
+    jmp .sort
+.unstable:
     mov dword [r12 + Scan.unstable], 1
     jmp .cancel
 .next:
@@ -327,6 +546,8 @@ func scan_thread
     je .next
 .read:
     mov edi, r14d
+    xor edx, edx
+    xor ecx, ecx
     call entry_new
     test rax, rax
     jz .skipped
@@ -371,6 +592,12 @@ func scan_thread
 
 func scan_free
     mov rbx, rdi
+    mov edi, [rbx + Scan.watch_plus]
+    test edi, edi
+    jz .path
+    dec edi
+    ccall close
+.path:
     mov rdi, [rbx + Scan.path]
     ccall g_free
     mov rdi, [rbx + Scan.records]
@@ -423,18 +650,32 @@ func transfer_selection
     ccall g_hash_table_lookup
     test rax, rax
     jz .next
-    mov rcx, [r14 + Entry.device]
+    ; Una ruta anidada puede conservar el inodo final mediante un enlace
+    ; duro aun cuando se hayan reemplazado las carpetas del recorrido.
+    mov rdx, r14
+.chain:
+    mov rcx, [rdx + Entry.device]
     cmp rcx, [rax + Entry.device]
     jne .next
-    mov rcx, [r14 + Entry.inode]
+    mov rcx, [rdx + Entry.inode]
     cmp rcx, [rax + Entry.inode]
     jne .next
-    mov rcx, [r14 + Entry.birth_sec]
+    mov rcx, [rdx + Entry.birth_sec]
     cmp rcx, [rax + Entry.birth_sec]
     jne .next
-    mov ecx, [r14 + Entry.birth_ns]
+    mov ecx, [rdx + Entry.birth_ns]
     cmp ecx, [rax + Entry.birth_ns]
     jne .next
+    mov rdx, [rdx + Entry.parent]
+    mov rax, [rax + Entry.parent]
+    test rdx, rdx
+    jz .last
+    test rax, rax
+    jnz .chain
+    jmp .next
+.last:
+    test rax, rax
+    jnz .next
     mov dword [r14 + Item.selected], 1
     jmp .next
 .end:
@@ -466,14 +707,31 @@ func rebuild
     dec r13d
     cmp dword [show_hidden], 0
     jne .match
-    mov rax, [rbx + Item.name]
-    cmp byte [rax], '.'
-    je .skip
+    cmp dword [rbx + Entry.hidden], 0
+    jne .skip
 .match:
     mov rsi, [query]
+    cmp qword [rbx + Entry.parent], 0
+    je .top
+    cmp dword [recursive_mode], 0
+    je .skip
+    test rsi, rsi
+    jz .skip                           ; sin consulta mostrar sólo la raíz
+    cmp dword [path_query], 0
+    jne .top
+    mov rdi, [rbx + Entry.folded]
+    mov esi, '/'
+    ccall strrchr
+    mov rsi, [query]
+    test rax, rax
+    jz .top
+    lea rdi, [rax + 1]
+    jmp .find
+.top:
     test rsi, rsi
     jz .append
     mov rdi, [rbx + Entry.folded]
+.find:
     ccall strstr
     test rax, rax
     jz .skip
@@ -487,7 +745,7 @@ func rebuild
 .count:
     mov [item_count], r15d
 .changed:
-    ccall model_changed
+    call signal_changed
     finish
 
 func sort_records
@@ -500,7 +758,7 @@ func sort_records
 .done:
     finish
 
-func scan_done
+func accept_scan
     ; La identidad del GTask equivale a la generación. Un callback tardío no
     ; puede reemplazar la carpeta actual ni apagar su indicador de carga.
     cmp rsi, [active_task]
@@ -556,11 +814,24 @@ func scan_done
 .publish:
     ; Otro archivo puede conservar tanto el tamaño como la fecha del anterior.
     ; Ordenar y filtrar no publican una enumeración ni invalidan la miniatura.
-    ccall preview_reset
+    mov rdi, r12
+    call install_tree_watch
+    call reset_preview
     call rebuild
     mov edi, [r12 + Scan.error]
     test edi, edi
-    jz .done
+    jnz .read_error
+    lea rax, [tree_limit_message]
+    cmp dword [r12 + Scan.limited], 0
+    jne .known
+    lea rax, [tree_skip_message]
+    cmp dword [r12 + Scan.skipped], 0
+    jne .known
+    lea rax, [tree_watch_message]
+    cmp dword [r12 + Scan.watch_error], 0
+    jne .known
+    jmp .done
+.read_error:
     lea rax, [missing_error]
     cmp edi, 2                        ; ENOENT
     je .known
@@ -583,7 +854,7 @@ func scan_done
     mov rbx, rax
     mov rdi, rax
     mov esi, 1
-    ccall notify_user
+    call model_notice
     mov rdi, rbx
     ccall g_free
     jmp .done
@@ -598,12 +869,12 @@ func scan_done
 .unstable:
     mov dword [retry_count], 0
     mov dword [published_id + DirectoryId.valid], 0
-    ccall model_changed
+    call signal_changed
     lea rax, [unstable_error]
 .known:
     mov rdi, rax
     mov esi, 1
-    ccall notify_user
+    call model_notice
 .done:
     finish
 
@@ -735,7 +1006,7 @@ func watch_path
     mov rdi, rax
     lea rsi, [changed_signal]
     lea rdx, [directory_changed]
-    xor ecx, ecx
+    mov rcx, [callback_id]
     xor r8d, r8d
     xor r9d, r9d
     ccall g_signal_connect_data
@@ -809,12 +1080,16 @@ func model_refresh
     mov [rbx + Scan.records], rax
     mov eax, [ordering]
     mov [rbx + Scan.order], eax
+    mov eax, [recursive_mode]
+    mov [rbx + Scan.recursive], eax
+    mov eax, [show_hidden]
+    mov [rbx + Scan.hidden], eax
     ccall g_cancellable_new
     mov r12, rax
     xor edi, edi
     mov rsi, rax
     lea rdx, [scan_done]
-    xor ecx, ecx
+    mov rcx, [callback_id]
     ccall g_task_new
     mov r13, rax
     mov [active_task], rax
@@ -835,7 +1110,7 @@ func model_refresh
 
 ; Agrupar altas, bajas y publicaciones por rename. Si llega otro evento
 ; durante una lectura, hacer una lectura adicional después de su entrega.
-func directory_changed
+func watch_event
     mov rbx, rdi
     mov r12, rdx
     cmp rdi, [directory_watch]
@@ -861,17 +1136,26 @@ func directory_changed
 .rewatch:
     mov dword [watch_dirty], 1
 .request:
+    call queue_reload
+.done:
+    finish
+
+func queue_reload
     cmp dword [reload_id], 0
     jne .done
     mov edi, 90
+    cmp dword [recursive_mode], 0
+    je .start
+    mov edi, 150
+.start:
     lea rsi, [reload_changed]
-    xor edx, edx
+    mov rdx, [callback_id]
     ccall g_timeout_add
     mov [reload_id], eax
 .done:
     finish
 
-func reload_changed
+func reload_timer
     mov eax, 1
     cmp qword [active_task], 0
     jne .done
@@ -882,9 +1166,14 @@ func reload_changed
     finish
 
 func clear_directory
+    mov eax, [current_slot]
+    btr dword [pending_dirty], eax
+    add qword [callback_id], 16
+    or [callback_id], rax
     call cancel_scan
     mov dword [loading], 0
     call stop_watching
+    call stop_tree_watch
     mov dword [published_id + DirectoryId.valid], 0
     mov dword [retry_count], 0
     xor edi, edi
@@ -917,7 +1206,7 @@ func model_load
     call clear_directory
     mov [current_path], rbx
     call model_refresh
-    ccall model_changed
+    call signal_changed
 .done:
     finish
 
@@ -933,6 +1222,15 @@ func model_filter
     mov rdi, [query]
     mov [query], rbx
     ccall g_free
+    mov dword [path_query], 0
+    test rbx, rbx
+    jz .update
+    mov rdi, rbx
+    mov esi, '/'
+    ccall strchr
+    test rax, rax
+    setnz byte [path_query]
+.update:
     call rebuild
     finish
 
@@ -940,7 +1238,13 @@ func model_hidden
     test edi, edi
     setnz al
     movzx eax, al
+    cmp [show_hidden], eax
+    je .update
     mov [show_hidden], eax
+    cmp dword [recursive_mode], 0
+    je .update
+    call model_refresh
+.update:
     call rebuild
     finish
 
@@ -973,10 +1277,10 @@ func model_item_path
     jmp .done
 .stale:
     mov dword [rbx + Item.selected], 0
-    ccall model_changed
+    call signal_changed
     lea rdi, [stale_message]
     mov esi, 1
-    ccall notify_user
+    call model_notice
     xor eax, eax
 .done:
     finish
@@ -990,14 +1294,36 @@ func checked_item_path
     xor eax, eax
     ccall g_build_filename
     mov r15, rax
+    mov rdi, [r14 + Entry.parent]
+    test rdi, rdi
+    jz .root
+    call open_search_parent
+    test eax, eax
+    js .stale
+    mov r12d, eax
+    mov edi, eax
+    mov esi, [r14 + Entry.basename]
+    add rsi, [r14 + Item.name]
+    mov edx, SX_NOFOLLOW
+    mov ecx, SX_REQUEST
+    mov r8, rsp
+    ccall statx
+    mov r13d, eax
+    mov edi, r12d
+    ccall close
+    test r13d, r13d
+    jnz .stale
+    jmp .identity
+.root:
     mov edi, -100                      ; AT_FDCWD
-    mov rsi, rax
+    mov rsi, r15
     mov edx, SX_NOFOLLOW
     mov ecx, SX_REQUEST
     mov r8, rsp
     ccall statx
     test eax, eax
     jnz .stale
+.identity:
     mov rax, [rsp + SX_DEVICE]
     cmp rax, [r14 + Entry.device]
     jne .stale
@@ -1026,10 +1352,10 @@ func checked_item_path
     ccall g_free
     mov dword [r14 + Item.selected], 0
     call model_refresh
-    ccall model_changed
+    call signal_changed
     lea rdi, [stale_message]
     mov esi, 1
-    ccall notify_user
+    call model_notice
     xor eax, eax
 .done:
     add rsp, SX_BYTES
@@ -1046,7 +1372,7 @@ func model_paths
     jnz .ready
     lea rdi, [stale_message]
     mov esi, 1
-    ccall notify_user
+    call model_notice
     jmp .done
 .ready:
     mov r12, [items]
@@ -1079,8 +1405,11 @@ func model_shutdown
     xor edi, edi
     xchg rdi, [query]
     ccall g_free
-    mov dword [show_hidden], 0
-    mov dword [ordering], 0
+    ; Conservar la generación invalidada. No heredar opciones al reutilizar.
+    lea rdi, [model_state + 8]
+    xor eax, eax
+    mov ecx, model_bytes / 8 - 1
+    rep stosq
     finish
 
 section .note.GNU-stack noalloc noexec nowrite progbits

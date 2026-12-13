@@ -1,4 +1,35 @@
-# Faro ligero, medición del 12 de diciembre de 2026
+# Rendimiento de Faro · 12 de diciembre de 2026
+
+## Faro 2.1 con pestañas y doble panel
+
+Con 10.000 archivos, Faro 2.1 usó **18,91 MiB de memoria proporcional (PSS)**. Las funciones nuevas añadieron 0,28 MiB frente a la versión ligera anterior en esa prueba. La variación entre rondas de ambos clientes SDL3 se solapa. Los tiempos no permiten asegurar que uno sea más rápido que el otro. Ambas variantes de GTK tardaron más y ocuparon más memoria en las ocho rondas con 10.000 archivos.
+
+Medianas de 64 ejecuciones en Xvfb, ocho por fila. Alternamos el orden de los cuatro clientes en cada tamaño de carpeta. Inicio y entrada incluyen el contador exacto de archivos en pantalla. Los tiempos están en milisegundos y la memoria en MiB.
+
+| Archivos | Variante | Inicio | Entrar | Filtrar | RSS | PSS |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| 100 | Faro 2.1 | 58,03 | 8,18 | 4,31 | 34,41 | 15,96 |
+| 100 | SDL3 `b6679d8` | 56,45 | 10,58 | 4,30 | 34,25 | 15,86 |
+| 100 | GTK 4 con Cairo | 207,51 | 34,61 | 14,57 | 177,70 | 130,44 |
+| 100 | GTK 4 sin GL ni Vulkan | 138,46 | 35,17 | 21,33 | 59,78 | 35,14 |
+| 10.000 | Faro 2.1 | 54,27 | 24,30 | 4,40 | 37,35 | 18,91 |
+| 10.000 | SDL3 `b6679d8` | 58,98 | 26,40 | 4,36 | 37,03 | 18,63 |
+| 10.000 | GTK 4 con Cairo | 287,25 | 105,76 | 40,61 | 197,27 | 149,95 |
+| 10.000 | GTK 4 sin GL ni Vulkan | 226,19 | 111,69 | 40,20 | 78,79 | 54,34 |
+
+Se midió el proceso principal en una ventana de 1170 × 744 con archivos vacíos en tmpfs y cachés del sistema calientes. Compara filas de la misma tanda. La carga del equipo y el reparto de las páginas compartidas cambian entre pruebas. El SHA-256 de Faro 2.1 fue `df5e72db6f6e49999698ff71ec7b4e7067b830d6d927aa87275d8d3277313f8b`.
+
+### Dos carpetas de 10.000 archivos
+
+En cinco ciclos dentro del mismo proceso, los dos paneles visibles usaron una mediana de **26,46 MiB PSS** y 44,59 MiB RSS. En cinco intervalos de reposo de dos segundos no se registraron ticks de CPU. Al cerrar las vistas, los monitores de carpetas volvieron de seis a cuatro y los descriptores se mantuvieron en trece. La memoria proporcional se estabilizó alrededor de 26,5 MiB en los últimos tres ciclos y quedó por encima de los 16,15 MiB de la pestaña de control al inicio. Al salir se liberó el proceso.
+
+### Intercambio de archivos
+
+Se comprobó la copia por portapapeles en ambas direcciones con Dolphin 26.08.3 en KWin virtual. El arrastre en ambas direcciones se probó en Sway sobre Wayland y en X11. Estas pruebas comprueban interoperabilidad. No miden el rendimiento de Dolphin ni el de la sesión personal de KDE.
+
+---
+
+## Primera migración a SDL3, revisión `b6679d8`
 
 En la prueba con 10.000 archivos, el cliente de SDL3 utilizó **15,18 MiB de memoria proporcional** frente a 143,05 MiB del cliente GTK 4 con Cairo. El control adicional de GTK con GL y Vulkan desactivados usó 52,91 MiB. La diferencia se mantuvo en las seis rondas frente a ambas variantes.
 
@@ -37,7 +68,7 @@ En un compositor wlroots aislado sobre Xvfb con Pixman, el cliente Wayland nativ
 
 | Cliente | SHA-256 del ejecutable |
 | --- | --- |
-| SDL3 instalado | `102a9e68683f95de823699b6d6f9c0dc5ba516ff5ec34654fd58afd89e4cda67` |
+| SDL3 de la migración, revisión `b6679d8` | `102a9e68683f95de823699b6d6f9c0dc5ba516ff5ec34654fd58afd89e4cda67` |
 | GTK anterior, revisión `dd30b9a` | `e2adbc5c5b6ca51d69c10a88d00babe744384544a2685694bad2c0836b2d7a85` |
 
 Los hashes identifican los binarios medidos. Una compilación en otra ruta o con otras herramientas puede incluir símbolos de depuración distintos.

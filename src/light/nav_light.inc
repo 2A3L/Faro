@@ -248,7 +248,16 @@ func enter_directory
     call edit_end
     call dismiss_notice
     call inspector_reset
+    call update_location
+    call preview_reset
+    mov dword [hard_reset], 1
+    mov rdi, [fm_path]
+    call model_load
+    finish
+
+func update_location
     call build_crumbs
+    call pane_label
     mov rdi, [fm_path]
     call favorites_update
     call sidebar_update
@@ -262,10 +271,6 @@ func enter_directory
     ccall SDL_SetWindowTitle
     mov rdi, rbx
     ccall g_free
-    call preview_reset
-    mov dword [hard_reset], 1
-    mov rdi, [fm_path]
-    call model_load
     finish
 
 func refresh_view

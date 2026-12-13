@@ -6,15 +6,15 @@
 global cursor_index, selection_count, item_icon
 global views_draw, views_reset, views_click, views_select
 global views_key, views_scroll, views_drag, views_release, views_target
+global views_index_at, views_get_scroll, views_set_scroll
+global views_slot_set, views_slot_clear
 extern items, item_count, loading, list_mode, view_x, view_y, view_w, view_h
 extern mouse_x, mouse_y, menu_kind, sort_kind, descending, edit_mode, edit_text
+extern pref_density, pref_zoom, inactive_view
 
-%define STEP_GRID   141
-%define STEP_LIST   48
-%define COL_MIN     134
+%define SLOT_COUNT  16
 %define HEADER      36
 %define PADDING     12
-%define THUMB       76
 %define KEY_HOME    0x4000004a
 %define KEY_PGUP    0x4000004b
 %define KEY_END     0x4000004d
@@ -29,9 +29,13 @@ extern mouse_x, mouse_y, menu_kind, sort_kind, descending, edit_mode, edit_text
 %endif
 
 section .data
+align 8
 cursor_index:   dd -1
 anchor:         dd -1
 section .bss
+current_slot:   resd 1
+alignb 8
+view_state:
 selection_count: resd 1
 scroll_y:       resd 1
 scroll_max:     resd 1
@@ -51,6 +55,14 @@ date_x:         resd 1
 date_w:         resd 1
 name_w:         resd 1
 hover_index:    resd 1
+icon_px:        resd 1
+icon_top:       resd 1
+icon_left:      resd 1
+label_px:       resd 1
+label_top:      resd 1
+label_left:     resd 1
+meta_px:        resd 1
+meta_top:       resd 1
 alignb 8
 ; Copia de los ocho enteros contiguos desde body_x hasta thumb_h.
 ; El puntero consulta el último cuadro pintado, sin forzar otra maquetación.
@@ -59,10 +71,27 @@ last_scroll:    resd 1
 last_count:     resd 1
 focus_mark:     resq 1
 anchor_mark:    resq 1
+last_prefs:     resq 1
+reflow_ok:      resd 1
+alignb 8
+view_end:
+STATE_BYTES equ view_end - view_state
+SLOT_BYTES  equ STATE_BYTES + 8
+slot_bank:      resb SLOT_COUNT * SLOT_BYTES
+; Temporales del hilo gráfico. Nunca sobreviven a la llamada a row_data.
 tm_local:       resb 64
 date_buf:       resb 64
 
 section .rodata
+; Cinco niveles. En cada fila: icono y ancho de mosaico, icono y alto de
+; lista, tipografía principal y secundaria. Las distancias de la densidad
+; se añaden aparte para que acercar no cambie el modo de espaciado.
+zoom_levels:
+    db  48, 105, 20, 36, 13, 12, 0, 0
+    db  62, 118, 24, 42, 13, 12, 0, 0
+    db  76, 134, 30, 48, 14, 13, 0, 0
+    db  92, 158, 36, 56, 15, 14, 0, 0
+    db 112, 184, 42, 64, 16, 15, 0, 0
 header_name:    db "Nombre",0
 header_size:    db "Tamaño",0
 header_date:    db "Modificación",0
@@ -128,13 +157,55 @@ extensions:
     group pdf, "pdf"
     group text, "txt","md","rst","rtf","log","doc","docx","odt","epub","tex","pages"
     group audio, "mp3","ogg","opus","flac","wav","m4a","aac","wma","mid","aiff"
-    group video, "mp4","webm","mkv","mov","avi","m4v","mpg","mpeg","3gp","wmv"
+    group video, "mp4","webm","mkv","mov","avi","m4v","mpg","mpeg","3gp","wmv","3g2","ogv","mts","m2ts","flv"
     group archive, "zip","7z","gz","tar","xz","zst","rar","bz2","tgz","lz","lz4","cab","jar"
     group sheet, "csv","tsv","ods","xls","xlsx","numbers","parquet"
     group code, "asm","s","inc","nasm","rs","c","h","cpp","hpp","cc","cs","go","py","js","ts","jsx","tsx","json","html","css","java","kt","swift","sh","bash","fish","zsh","lua","php","rb","sql","toml","xml","yaml","yml","ini","conf","cfg","ui","vue","dart","zig","scala","pl"
     group binary, "so","exe","dll","bin","o","a","elf","appimage","deb","rpm","msi","iso","img","apk","wasm","class"
     dd 0
 section .text
+; Cada panel conserva apenas unos enteros y marcas opacas. Los punteros al
+; modelo se gestionan fuera de este módulo. La última instantánea de dibujo
+; también es local: un movimiento en A no debe consultar el rectángulo de B.
+views_slot_set:
+    cmp edi, SLOT_COUNT
+    jae .done
+    mov eax, [current_slot]
+    cmp edi, eax
+    je .done
+    mov [current_slot], edi
+    lea r8, [slot_bank]
+    imul eax, SLOT_BYTES
+    imul r9d, edi, SLOT_BYTES
+    lea rdi, [r8 + rax]
+    ; Ambos índices se guardan complementados: un slot de BSS a cero
+    ; representa un panel vacío con cursor y ancla en -1.
+    mov rax, [cursor_index]
+    not rax
+    stosq
+    lea rsi, [view_state]
+    mov ecx, STATE_BYTES / 8
+    rep movsq
+    lea rsi, [r8 + r9]
+    lodsq
+    not rax
+    mov [cursor_index], rax
+    lea rdi, [view_state]
+    mov ecx, STATE_BYTES / 8
+    rep movsq
+.done:
+    ret
+
+; Al cerrar se descarta el estado visual activo. No hay referencias propias
+; que liberar ni se cambia la selección del modelo.
+views_slot_clear:
+    mov qword [cursor_index], -1
+    lea rdi, [view_state]
+    xor eax, eax
+    mov ecx, STATE_BYTES / 8
+    rep stosq
+    ret
+
 ; const char *item_icon(Item *). La extensión usa el nombre en bytes sin
 ; transformación. Una carpeta especial se reconoce por su nombre visible.
 func item_icon
@@ -216,6 +287,28 @@ func lookup
 ; Geometría. Las divisiones tienen divisor >= 1 incluso con la ventana
 ; minimizada. Se ocultan columnas antes de sacrificar el nombre.
 func layout
+    ; Acotar incluso ajustes leídos de una configuración dañada.
+    mov eax, [pref_zoom]
+    mov ecx, -2
+    cmp eax, ecx
+    cmovl eax, ecx
+    mov ecx, 2
+    cmp eax, ecx
+    cmovg eax, ecx
+    add eax, 2
+    lea r12, [zoom_levels]
+    lea r12, [r12 + rax*8]
+    mov ebx, [pref_density]
+    mov ecx, -1
+    cmp ebx, ecx
+    cmovl ebx, ecx
+    mov ecx, 1
+    cmp ebx, ecx
+    cmovg ebx, ecx
+    movzx eax, byte [r12 + 4]
+    mov [label_px], eax
+    movzx eax, byte [r12 + 5]
+    mov [meta_px], eax
     mov eax, [view_x]
     add eax, PADDING
     mov [body_x], eax
@@ -230,37 +323,110 @@ func layout
     mov dword [size_w], 0
     cmp dword [list_mode], 0
     jne .list
-    mov dword [step_y], STEP_GRID
+    movzx ecx, byte [r12]
+    mov [icon_px], ecx
+    lea edx, [rbx*4 + 11]
+    mov [icon_top], edx
+    lea edx, [rdx + rbx*2 + 5]
+    add edx, ecx
+    mov [label_top], edx
+    ; Reservar dos líneas más márgenes superior e inferior. El valor
+    ; estándar es 141, cuatro filas completas en la ventana inicial.
+    imul edx, ebx, 12
+    add edx, ecx
+    mov ecx, [label_px]
+    lea edx, [rdx + rcx*2 + 37]
+    mov [step_y], edx
+    movzx ecx, byte [r12 + 1]
+    imul edx, ebx, 22
+    add ecx, edx
+    mov edx, 98
+    cmp ecx, edx
+    cmovl ecx, edx
     xor edx, edx
-    mov ecx, COL_MIN
     div ecx
-    test eax, eax
-    jz .grid
+    ; En dos paneles caben dos columnas de 110 px incluso a 245 px.
+    ; Con zoom positivo o densidad espaciosa se prefiere una sola.
+    cmp eax, 2
+    jae .columns
+    mov eax, 1
+    cmp dword [body_w], 214
+    jl .columns
+    cmp dword [icon_px], 76
+    jg .columns
+    test ebx, ebx
+    jg .columns
+    inc eax
+.columns:
     mov [ncols], eax
-.grid:
+    imul eax, 116
+    lea ecx, [rbx*2 + 10]
+    mov edx, 7
+    cmp [body_w], eax
+    cmovl ecx, edx
+    mov [label_left], ecx
     mov ecx, 4
     jmp .vertical
 .list:
-    mov dword [step_y], STEP_LIST
+    movzx eax, byte [r12 + 3]
+    lea eax, [rax + rbx*8]
+    mov [step_y], eax
+    movzx ecx, byte [r12 + 2]
+    mov [icon_px], ecx
+    mov edx, eax
+    sub edx, ecx
+    shr edx, 1
+    mov [icon_top], edx
+    mov edx, eax
+    sub edx, [label_px]
+    sub edx, 4
+    shr edx, 1
+    mov [label_top], edx
+    sub eax, [meta_px]
+    sub eax, 3
+    shr eax, 1
+    mov [meta_top], eax
+    mov eax, [body_w]
     mov edx, [body_x]
     add edx, eax
+    cmp eax, 300
+    jl .narrow
+    mov dword [icon_left], 14
+    add ecx, 26
+    mov [label_left], ecx
     sub edx, 16
-    cmp eax, 510
+    ; Reservar espacio para el nombre antes de añadir tamaño o fecha.
+    mov r13d, [meta_px]
+    sub r13d, 13
+    imul r14d, r13d, 6
+    add r14d, 95
+    imul r15d, r13d, 10
+    add r15d, 160
+    sub eax, ecx
+    sub eax, r14d
+    lea ecx, [r15 + 199]
+    cmp eax, ecx
     jl .size
-    sub edx, 160
+    sub edx, r15d
     mov [date_x], edx
-    mov dword [date_w], 160
+    mov [date_w], r15d
     sub edx, 14
 .size:
-    cmp eax, 320
+    cmp eax, 169
     jl .name
-    sub edx, 95
+    sub edx, r14d
     mov [size_x], edx
-    mov dword [size_w], 95
+    mov [size_w], r14d
     sub edx, 14
+    jmp .name
+.narrow:
+    mov dword [icon_left], 9
+    add ecx, 16
+    mov [label_left], ecx
+    sub edx, 9
 .name:
     sub edx, [body_x]
-    sub edx, 56
+    sub edx, [label_left]
     mov [name_w], edx
     mov ecx, HEADER
 .vertical:
@@ -413,10 +579,77 @@ outside:
     ret
 %undef GEOM
 
+; Hit-test del modelo activo, incluso antes del primer dibujo del panel.
+; A diferencia de views_target, la barra también devuelve -1.
+func views_index_at
+    mov ebx, edi
+    mov r12d, esi
+    mov eax, -1
+    cmp dword [item_count], 0
+    jle .end
+    cmp dword [view_w], 2 * PADDING
+    jle .end
+    cmp dword [view_h], 0
+    jle .end
+    sub esi, [view_y]
+    cmp esi, [view_h]
+    jae .end
+    call layout
+    mov edi, ebx
+    mov esi, r12d
+    call hit
+.end:
+    finish
+
+; Los desplazamientos usan píxeles lógicos de SDL, no números de fila.
+; La restauración forma parte de una transición que repinta el controlador.
+views_get_scroll:
+    mov eax, [scroll_y]
+    ret
+
+views_set_scroll:
+    xor eax, eax
+    test edi, edi
+    cmovs edi, eax
+    mov [scroll_y], edi
+    mov [reflow_ok], eax
+    jmp layout
+
+; Si nadie tiene el foco al ampliar, conservar en pantalla el primer archivo
+; visible. Recalcular su fila también funciona si cambia el número de columnas.
+func preserve_top
+    cmp dword [reflow_ok], 0
+    je .done
+    mov eax, [last_count]
+    cmp eax, [item_count]
+    jne .done
+    mov ebx, [last_rect + 16]       ; alto de fila anterior
+    test ebx, ebx
+    jz .done
+    mov eax, [last_scroll]
+    xor edx, edx
+    div ebx
+    mov r12d, edx
+    imul eax, [last_rect + 20]     ; índice al comienzo de la fila
+    xor edx, edx
+    div dword [ncols]
+    imul eax, [step_y]
+    mov r13d, eax
+    mov eax, r12d
+    imul eax, [step_y]
+    xor edx, edx
+    div ebx
+    add eax, r13d
+    mov [scroll_y], eax
+    call layout
+.done:
+    finish
+
 ; Las marcas de selección viven en Item, nunca en una tabla de índices.
 ; Tras filtrar o refrescar se descartan índices antiguos y se vuelven a
 ; calcular el foco y la cantidad a partir del modelo que está en pantalla.
 func views_reset
+    mov dword [reflow_ok], 0
     test edi, edi
     jz .preserve
     mov dword [scroll_y], 0
@@ -929,9 +1162,10 @@ func draw_header
     xor r9d, r9d
     ccall rect
     mov edi, [body_x]
-    add edi, 14
+    add edi, [icon_left]
     mov esi, [name_w]
-    add esi, 42
+    add esi, [label_left]
+    sub esi, [icon_left]
     lea rdx, [header_name]
     xor ecx, ecx
     call heading
@@ -1002,13 +1236,34 @@ func draw_empty
 func row_data
     mov rbx, rdi
     mov r12d, esi
+    mov r14d, [label_top]
+    mov r15d, [label_px]
+    ; Usar las dos líneas de una fila alta en paneles muy estrechos.
+    ; Si el nombre cabe en una, sigue centrado con respecto al icono.
+    cmp dword [body_w], 300
+    jge .single
+    lea eax, [r15*2 + 16]
+    cmp [step_y], eax
+    jl .single
+    mov rdi, [rbx + Item.label]
+    mov esi, r15d
+    ccall text_width
+    cmp eax, [name_w]
+    jle .single
+    mov r14d, [step_y]
+    shr r14d, 1
+    sub r14d, r15d
+    sub r14d, 4
+    or r15d, TWO_LINES
+.single:
     mov edi, [body_x]
-    add edi, 56
-    lea esi, [r12 + 15]
+    add edi, [label_left]
+    lea esi, [r12 + r14]
     mov edx, [name_w]
     mov rcx, [rbx + Item.label]
     mov r8d, INK
-    mov r9d, 14 | MIDDLE_ELLIPSIS
+    mov r9d, r15d
+    or r9d, MIDDLE_ELLIPSIS
     ccall text
     cmp dword [size_w], 0
     je .end
@@ -1022,10 +1277,12 @@ func row_data
     mov rcx, rax
 .size:
     mov edi, [size_x]
-    lea esi, [r12 + 16]
+    mov esi, [meta_top]
+    add esi, r12d
     mov edx, [size_w]
     mov r8d, MUTED
-    mov r9d, 13 | RIGHT_ALIGN
+    mov r9d, [meta_px]
+    or r9d, RIGHT_ALIGN
     ccall text
     mov rdi, r13
     ccall g_free
@@ -1049,10 +1306,12 @@ func row_data
     lea rcx, [size_dir]
 .date:
     mov edi, [date_x]
-    lea esi, [r12 + 16]
+    mov esi, [meta_top]
+    add esi, r12d
     mov edx, [date_w]
     mov r8d, MUTED
-    mov r9d, 13 | RIGHT_ALIGN
+    mov r9d, [meta_px]
+    or r9d, RIGHT_ALIGN
     ccall text
 .end:
     finish
@@ -1072,8 +1331,13 @@ func draw_cell
 .selected:
     cmp dword [r15 + Item.selected], 0
     je .focus
+    mov r8d, LINE
+    cmp dword [inactive_view], 0
+    jne .ordinary
     mov r8d, SELECTED
 .focus:
+    cmp dword [inactive_view], 0
+    jne .ordinary
     cmp ebx, [cursor_index]
     jne .ordinary
     mov [rsp], r8d
@@ -1102,29 +1366,33 @@ func draw_cell
     cmp dword [list_mode], 0
     jne .row
     mov ebx, r14d
-    sub ebx, THUMB
+    sub ebx, [icon_px]
     sar ebx, 1
     add ebx, r12d
     mov rdi, r15
     mov esi, ebx
-    lea edx, [r13 + 11]
-    mov ecx, THUMB
+    mov edx, [icon_top]
+    add edx, r13d
+    mov ecx, [icon_px]
     ccall preview_draw
     test eax, eax
     jnz .name
     mov rdi, r15
     call item_icon
     mov edi, ebx
-    lea esi, [r13 + 11]
-    mov edx, THUMB
+    mov esi, [icon_top]
+    add esi, r13d
+    mov edx, [icon_px]
     mov rcx, rax
     ccall icon
 .name:
     ; Sin un espacio o guión, un nombre apenas demasiado ancho puede
     ; dejar una sola letra en el último renglón. Centrar una caja algo
     ; más estrecha equilibra ambas líneas sin cortar manualmente UTF-8.
-    add r12d, 10
-    sub r14d, 20
+    mov eax, [label_left]
+    add r12d, eax
+    add eax, eax
+    sub r14d, eax
     mov rdi, [r15 + Item.label]
     ccall strlen
     cmp rax, 9
@@ -1135,7 +1403,7 @@ func draw_cell
     test rax, rax
     jnz .label
     mov rdi, [r15 + Item.label]
-    mov esi, 14
+    mov esi, [label_px]
     ccall text_width
     cmp eax, r14d
     jle .label
@@ -1154,19 +1422,23 @@ func draw_cell
     mov r14d, eax
 .label:
     mov edi, r12d
-    lea esi, [r13 + 92]
+    mov esi, [label_top]
+    add esi, r13d
     mov edx, r14d
     mov rcx, [r15 + Item.label]
     mov r8d, INK
-    mov r9d, 14 | CENTER | TWO_LINES | MIDDLE_ELLIPSIS
+    mov r9d, [label_px]
+    or r9d, CENTER | TWO_LINES | MIDDLE_ELLIPSIS
     ccall text
     jmp .end
 .row:
     mov rdi, r15
     call item_icon
-    lea edi, [r12 + 14]
-    lea esi, [r13 + 9]
-    mov edx, 30
+    mov edi, [icon_left]
+    add edi, r12d
+    mov esi, [icon_top]
+    add esi, r13d
+    mov edx, [icon_px]
     mov rcx, rax
     ccall icon
     mov rdi, r15
@@ -1186,6 +1458,12 @@ func views_draw
     jmp .end
 .frame:
     call layout
+    mov eax, [pref_zoom]
+    cmp eax, [last_prefs]
+    jne .zoom
+    mov eax, [pref_density]
+    cmp eax, [last_prefs + 4]
+    jne .zoom
     ; Reencuadrar al redimensionar, abrir el inspector o cambiar de modo.
     ; Los repintados ordinarios respetan el desplazamiento manual.
     mov rax, [body_w]
@@ -1196,7 +1474,17 @@ func views_draw
     je .snapshot
 .adjust:
     call follow_cursor
+    jmp .snapshot
+.zoom:
+    cmp dword [cursor_index], -1
+    jne .adjust
+    call preserve_top
 .snapshot:
+    mov eax, [pref_zoom]
+    mov [last_prefs], eax
+    mov eax, [pref_density]
+    mov [last_prefs + 4], eax
+    mov dword [reflow_ok], 1
     movdqu xmm0, [body_x]
     movdqu xmm1, [step_y]
     movdqu [last_rect], xmm0

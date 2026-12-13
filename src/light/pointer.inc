@@ -28,6 +28,11 @@ tips:
     tip GRID, "Ver como iconos   Ctrl+1"
     tip LIST, "Ver como lista   Ctrl+2"
     tip MENU_MORE, "Más opciones"
+    tip NEW_TAB, "Nueva pestaña   Ctrl+T"
+    tip NEXT_TAB, "Pestaña siguiente   Ctrl+Tab"
+    tip SPLIT, "Dividir o unir paneles   F3"
+    tip PANE_LEFT, "Activar panel izquierdo"
+    tip PANE_RIGHT, "Activar panel derecho"
     tip MENU_SORT, "Ordenar archivos"
     tip MENU_NEW, "Crear o pegar"
     tip REFRESH, "Actualizar   F5"
@@ -122,6 +127,10 @@ func tick_tip
     finish
 
 func draw_tip
+    cmp dword [appearance_active], 0
+    jne .done
+    cmp dword [conflict_active], 0
+    jne .done
     cmp dword [tip_visible], 0
     je .done
     cmp dword [edit_mode], 0

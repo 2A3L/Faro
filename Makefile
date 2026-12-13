@@ -6,8 +6,9 @@ NASMFLAGS ?= -f elf64 -g -F dwarf -Werror
 PREFIX ?= $(HOME)/.local
 APP_ID := io.github.faroasm.Faro
 HARDEN := -pie -Wl,-z,relro,-z,now,-z,noexecstack
-LIGHT_PKGS := sdl3 wayland-client pangocairo gio-2.0 gdk-pixbuf-2.0
-LIGHT := main wayland paint views model editor menu actions inspector preview sidebar favorites
+LIGHT_PKGS := sdl3 x11 wayland-client pangocairo gio-2.0 gdk-pixbuf-2.0
+LIGHT := main wayland paint views model editor menu actions inspector preview sidebar favorites \
+         appearance transfer undo clipboard drag_x drag_wl
 LIGHT_OBJECTS := $(addprefix build/light/,$(addsuffix .o,$(LIGHT))) build/fs.o
 ICONS := $(sort $(wildcard assets/icons/*.svg assets/ui/*.svg))
 PNG := $(addprefix build/light/icons/,$(notdir $(ICONS:.svg=.png)))
@@ -58,11 +59,19 @@ test-fs: build/fs.o
 	python3 -B tests/fs.py $<
 test-ui: build/faro
 	python3 -B tests/light_ui.py $<
+	python3 -B tests/workspaces.py $<
+	python3 -B tests/foreign_actions.py $<
+	python3 -B tests/appearance.py $<
+test-clipboard: build/light/clipboard.o
+	python3 -B tests/clipboard.py $<
+test-undo: build/light/undo.o build/fs.o
+	python3 -B tests/undo.py $^
 test-light-preview: build/light/preview.o
 	python3 -B tests/light_preview.py $<
 test-light-open: build/faro
 	python3 -B tests/open.py $<
-test: check test-fs test-light-preview test-ui test-light-open
+.PHONY: test-clipboard test-undo
+test: check test-fs test-undo test-clipboard test-light-preview test-ui test-light-open
 test-preview: build/preview.o
 	python3 -B tests/preview.py $<
 test-open: build/faro-gtk

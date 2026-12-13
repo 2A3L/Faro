@@ -4,7 +4,8 @@
 %include "light.inc"
 global rect, text, text_width, push_clip, pop_clip
 global icon, icon_surface, paint_finish
-extern cr
+global paint_rgb, paint_color
+extern cr, pref_theme, pref_accent
 
 %ifndef MIDDLE_ELLIPSIS
 %define MIDDLE_ELLIPSIS 4096
@@ -20,6 +21,44 @@ pi_2:       dq 1.5707963267948966
 pi:         dq 3.141592653589793
 three_pi_2: dq 4.71238898038469
 family:     db "Adwaita Sans, Noto Sans, Sans",0
+
+; La paleta original también sirve de identificador para los llamadores.
+; La vista previa de imágenes y los iconos de archivos conservan sus colores.
+align 4
+light_colors:
+    dd BG,       0xfafcfd
+    dd SIDE,     0xeef3f7
+    dd BAR,      0xf4f8fa
+    dd PANEL,    0xffffff
+    dd LINE,     0xc6d2db
+    dd INK,      0x152a38
+    dd MUTED,    0x485f70
+    dd HOVER,    0xdce8ef
+    dd ALERT,    0xb7293a
+    dd 0xb7cadc, 0x415c70        ; pictogramas
+    dd 0xcbd7e4, 0x324b5d        ; lugares
+    dd 0x526579, 0x8299ab        ; desplazamiento
+    dd 0x46576d, 0x7a90a0
+    dd 0x0b1017, 0xc7d3dc        ; sombra de menú
+    dd 0x3d5166, 0x99afbf
+    dd 0x8091a4, 0x667e8f
+    dd 0x425469, 0x99afbf
+    dd 0x354760, 0xd1dfe9        ; diálogo
+    dd 0xffb1ab, 0x9e2432
+    dd 0x37495c, 0x96aab8
+    dd 0x401317, 0xffffff
+light_end:
+; Cada fila contiene acento, selección, hover, texto inverso y selección
+; del editor. Los cuatro acentos se pueden elegir en ambos temas.
+accents:
+    dd ACCENT,   SELECTED, 0x8beed5, DARKINK,  0x1c625c
+    dd 0x7ac1ff, 0x173958, 0x98ceff, 0x10233a, 0x235684
+    dd 0xc3adff, 0x3b3159, 0xd4c5ff, 0x23193e, 0x574788
+    dd 0xffa58f, 0x50322f, 0xffbfae, 0x39190f, 0x80443d
+    dd 0x006958, 0xc9efe3, 0x005848, 0xffffff, 0x9bdacf
+    dd 0x165b9e, 0xd5eaff, 0x104b85, 0xffffff, 0xa6d2ff
+    dd 0x7344ac, 0xe9defe, 0x5c3194, 0xffffff, 0xd4b7f7
+    dd 0xa33c27, 0xffded5, 0x8e311e, 0xffffff, 0xffbba9
 
 section .bss
 alignb 8
@@ -45,8 +84,69 @@ icons:
     dq 0
 
 section .text
+; int paint_rgb(int rgb). Los colores literales del muestrario llevan el
+; bit 24 para poder mostrar también el tema no seleccionado.
+paint_rgb:
+    mov eax,edi
+    and eax,0xffffff
+    cmp edi,eax
+    jne .done
+    mov ecx,[pref_theme]
+    shl ecx,2
+    add ecx,[pref_accent]
+    jz .done
+    cmp ecx,7
+    ja .done
+    imul ecx,20
+    lea rdx,[accents]
+    add rdx,rcx
+    cmp eax,ACCENT
+    je .accent
+    cmp eax,SELECTED
+    je .selected
+    cmp eax,0x8beed5
+    je .hover
+    cmp eax,0x8deed6
+    je .hover
+    cmp eax,DARKINK
+    je .inverse
+    cmp eax,0x1c625c
+    je .editor
+    cmp dword [pref_theme],0
+    je .done
+    lea rdx,[light_colors]
+    lea rcx,[light_end]
+.lookup:
+    cmp [rdx],eax
+    je .selected
+    add rdx,8
+    cmp rdx,rcx
+    jb .lookup
+.done:
+    ret
+.accent:
+    mov eax,[rdx]
+    ret
+.selected:
+    mov eax,[rdx+4]
+    ret
+.hover:
+    mov eax,[rdx+8]
+    ret
+.inverse:
+    mov eax,[rdx+12]
+    ret
+.editor:
+    mov eax,[rdx+16]
+    ret
+
 ; EDI = 0xRRGGBB. Conversión a los tres double de cairo_set_source_rgb.
+paint_color:
 source:
+    sub rsp,8
+    call paint_rgb
+    add rsp,8
+    mov edi,eax
     movzx eax,dil
     cvtsi2sd xmm2,eax
     shr edi,8
@@ -470,6 +570,10 @@ func icon
     call icon_surface
     test rax,rax
     jz .done
+    ; Solo los pictogramas ui-* son monocromos. Su máscara alfa permite
+    ; cambiar el contraste sin duplicar ni modificar la caché del PNG.
+    mov rcx,[rdx-32]
+    mov [rsp],rcx
     mov rdi,rax
     mov rsi,rdx
     mov edx,r14d
@@ -490,6 +594,31 @@ func icon
     divsd xmm0,xmm1
     movapd xmm1,xmm0
     ccall cairo_scale
+    mov rcx,[rsp]
+    cmp byte [rcx],'u'
+    jne .file
+    cmp word [rcx+1],'i-'
+    jne .file
+    mov edi,0xb7cadc
+    cmp dword [rcx+3],'plus'
+    jne .star
+    mov edi,DARKINK
+    jmp .mask
+.star:
+    cmp dword [rcx+3],'star'
+    jne .mask
+    cmp byte [rcx+7],'r'
+    jne .mask
+    mov edi,ACCENT
+.mask:
+    call source
+    mov rdi,[cr]
+    mov rsi,rbx
+    xorpd xmm0,xmm0
+    xorpd xmm1,xmm1
+    ccall cairo_mask_surface
+    jmp .restore
+.file:
     mov rdi,[cr]
     mov rsi,rbx
     xorpd xmm0,xmm0
@@ -505,6 +634,7 @@ func icon
     ccall cairo_rectangle
     mov rdi,[cr]
     ccall cairo_fill
+.restore:
     call pop_clip
 .done:
     finish

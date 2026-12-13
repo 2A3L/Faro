@@ -16,7 +16,7 @@ extern pango_font_description_from_string, pango_font_description_free
 extern pango_layout_set_font_description, pango_layout_set_width
 extern pango_layout_set_wrap, pango_layout_set_text, pango_layout_set_spacing
 extern pango_layout_get_pixel_size
-extern cairo_save, cairo_restore, cairo_move_to, cairo_set_source_rgb
+extern cairo_save, cairo_restore, cairo_move_to, paint_color
 extern g_date_time_new_from_unix_local, g_date_time_format, g_date_time_unref
 extern g_format_size, strcmp, strlen, strrchr
 
@@ -74,9 +74,6 @@ key_copy:    db "Ctrl Mayús C",0
 key_go:      db "Ctrl L",0
 sample_font: db "Monospace 12px",0
 align 8
-sample_r:    dq 0.90
-sample_g:    dq 0.95
-sample_b:    dq 0.96
 ctrl_chars:  db 9,10,13,0
 
 ; Claves devueltas por item_icon. No se adivina el tipo leyendo el archivo.
@@ -591,11 +588,8 @@ func draw_sample
     call rect wrt ..plt
     mov rdi, [cr]
     call cairo_save wrt ..plt
-    mov rdi, [cr]
-    movsd xmm0, [sample_r]
-    movsd xmm1, [sample_g]
-    movsd xmm2, [sample_b]
-    call cairo_set_source_rgb wrt ..plt
+    mov edi, INK
+    call paint_color
     mov rdi, [cr]
     add r12d, 11
     add r15d, 10

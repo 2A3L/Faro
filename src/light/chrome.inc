@@ -313,6 +313,7 @@ func tool_button
     finish
 
 func geometry
+    call split_state
     xor ebx, ebx
     mov eax, [win_w]
     cmp dword [side_hidden], 1
@@ -329,6 +330,23 @@ func geometry
 .wide:
     mov ebx, 220
 .inspector:
+    cmp dword [split_active], 0
+    je .side_ok
+    cmp dword [side_hidden], 2
+    jne .auto_side
+    cmp dword [inspecting], 0
+    je .side_ok
+.auto_side:
+    mov ecx, eax
+    sub ecx, ebx
+    cmp dword [inspecting], 0
+    je .test_width
+    sub ecx, 262
+.test_width:
+    cmp ecx, 580
+    jge .side_ok
+    xor ebx, ebx
+.side_ok:
     mov [side_w], ebx
     mov [view_x], ebx
     sub eax, ebx
@@ -374,7 +392,7 @@ func render_ui
 .header:
     call draw_toolbar
     call draw_tools
-    call views_draw
+    call draw_workspace
     cmp dword [inspector_w], 0
     je .footer
     call inspector_draw
@@ -393,10 +411,18 @@ func render_ui
     call edit_draw
 .overlay:
     call menu_draw
+    cmp dword [menu_kind], 0
+    jne .dialogs
     call draw_tip
+    call draw_drag
+    cmp dword [conflict_active], 0
+    jne .dialogs
     cmp qword [notice], 0
-    je .done
+    je .dialogs
     call draw_notice
+.dialogs:
+    call appearance_draw
+    call transfer_draw
 .done:
     finish
 
@@ -638,6 +664,13 @@ func draw_tools
     sub edx, edi
     sub edx, 14
     mov rcx, [crumb_labels]
+    cmp dword [split_active], 0
+    je .scale
+    lea rcx, [split_title]
+    cmp edx, 184
+    jae .scale
+    lea rcx, [short_title]
+.scale:
     mov r8d, INK
     mov r9d, 26|BOLD|4096
     cmp edx, 240
@@ -663,6 +696,10 @@ func draw_footer
     button REFRESH,r14d,r12d,ui_refresh
     sub r14d, 38
     button 8,r14d,r12d,ui_clipboard
+    sub r14d, 38
+    button SPLIT,r14d,r12d,ui_split,[split_active]
+    sub r14d, 38
+    button NEW_TAB,r14d,r12d,ui_tab
     lea rcx, [working]
     cmp dword [action_busy], 0
     jne .show
@@ -706,7 +743,7 @@ func draw_footer
 .show:
     lea edi, [rbx+23]
     lea esi, [r12+9]
-    lea edx, [r13-124]
+    lea edx, [r13-196]
     mov r8d, MUTED
     mov r9d, 13
     call text
@@ -735,6 +772,10 @@ func draw_notice
     mov r12d, [win_h]
     sub r12d, r14d
     sub r12d, 53
+    cmp dword [progress_shown], 0
+    je .level
+    sub r12d, 154
+.level:
     mov r15d, ACCENT
     cmp dword [notice_error], 0
     je .paint

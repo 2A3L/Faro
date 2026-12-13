@@ -24,6 +24,10 @@ func window_controls
 ; para redimensionar. Las zonas con un botón no inician el arrastre.
 func window_hit
     xor eax, eax
+    cmp dword [appearance_active], 0
+    jne .done
+    cmp dword [conflict_active], 0
+    jne .done
     cmp dword [menu_kind], 0
     jne .done
     mov ebx, [edit_mode]

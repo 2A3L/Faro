@@ -24,6 +24,9 @@ func process_event
     route 0x402, .release
     route 0x403, .wheel
     route 0x1000, .drop
+    route 0x1002, .drop
+    route 0x1003, .drop
+    route 0x1004, .drop
     cmp ebx, 0x202
     jb .done
     cmp ebx, 0x21a
@@ -34,27 +37,29 @@ func process_event
     call dispatch
     jmp .done
 .drop:
-    ; Soltar una carpeta en la ventana navega a ella. Nunca copia ni mueve.
-    cmp dword [edit_mode], 0
-    jne .done
-    mov rdi, [event+40]
-    test rdi, rdi
-    jz .done
-    mov esi, 4
-    ccall g_file_test
-    test eax, eax
-    jz .done
-    call menu_close
-    mov rdi, [event+40]
-    call navigate
+    call receive_drop
     jmp .done
 .leave:
+    call drag_leave
     mov dword [mouse_x], -1
     mov dword [mouse_y], -1
     call pointer_motion
     jmp .dirty
 .motion:
+    test byte [event+24], 1
+    jnz .pointer_in
+    ccall SDL_GetMouseFocus
+    cmp rax, [fm_window]
+    jne .done
+.pointer_in:
     call mouse_position
+    cmp dword [conflict_active], 0
+    jne .dirty
+    cmp dword [appearance_active], 0
+    jne .dirty
+    call file_motion
+    test eax, eax
+    jnz .dirty
     mov edi, [mouse_x]
     mov esi, [mouse_y]
     cmp dword [menu_kind], 0
@@ -82,6 +87,25 @@ func process_event
     movzx ebx, byte [event+24]
     mov edi, [mouse_x]
     mov esi, [mouse_y]
+    cmp ebx, 1
+    jne .no_left
+    call transfer_click
+    test eax, eax
+    jnz .dirty
+    cmp dword [appearance_active], 0
+    je .mouse
+    mov edi, [mouse_x]
+    mov esi, [mouse_y]
+    call appearance_click
+    jmp .dirty
+.no_left:
+    cmp dword [conflict_active], 0
+    jne .done
+    cmp dword [appearance_active], 0
+    jne .done
+.mouse:
+    mov edi, [mouse_x]
+    mov esi, [mouse_y]
     cmp dword [menu_kind], 0
     je .editor
     cmp ebx, 1
@@ -92,6 +116,18 @@ func process_event
     call menu_close
     jmp .dirty
 .editor:
+    mov eax, [edit_mode]
+    test eax, eax
+    jz .switch
+    cmp eax, ADDRESS
+    jb .editing
+.switch:
+    cmp ebx, 3
+    ja .editing
+    call mouse_pane_focus
+.editing:
+    mov edi, [mouse_x]
+    mov esi, [mouse_y]
     cmp ebx, 1
     jne .not_left
     call edit_click
@@ -117,6 +153,8 @@ func process_event
     cmp eax, ADDRESS
     jb .done
 .aux:
+    cmp ebx, 2
+    je .middle
     cmp ebx, 4
     je .back
     cmp ebx, 5
@@ -124,6 +162,12 @@ func process_event
     cmp ebx, 3
     jne .done
 .view:
+    cmp ebx, 1
+    jne .selection
+    call file_press
+    test eax, eax
+    jnz .dirty
+.selection:
     ccall SDL_GetModState
     movzx r8d, ax
     mov edi, [mouse_x]
@@ -136,6 +180,26 @@ func process_event
 .click:
     call views_click
     jmp .dirty
+.middle:
+    mov edi, [mouse_x]
+    mov esi, [mouse_y]
+    call hit_test
+    cmp eax, TAB_BASE
+    jb .middle_folder
+    cmp eax, CLOSE_BASE
+    jae .done
+    lea edi, [rax-TAB_BASE]
+    call tab_close
+    jmp .dirty
+.middle_folder:
+    mov edi, [mouse_x]
+    mov esi, [mouse_y]
+    call views_index_at
+    cmp eax, [item_count]
+    jae .done
+    mov edi, eax
+    call tab_from_index
+    jmp .dirty
 .back:
     mov edi, BACK
     call dispatch
@@ -145,12 +209,18 @@ func process_event
     call dispatch
     jmp .dirty
 .release:
+    cmp byte [event+24], 1
+    jne .done
+    call mouse_position
+    call file_release
     mov dword [dragging], 0
     call edit_release
     call views_release
     jmp .done
 .wheel:
     call cancel_tip
+    cmp dword [conflict_active], 0
+    jne .done
     mov dword [focus_hit], 0
     cmp dword [menu_kind], 0
     jne .done
@@ -160,6 +230,25 @@ func process_event
     cmp eax, ADDRESS
     jb .done
 .scroll:
+    ccall SDL_GetModState
+    test eax, MOD_CTRL
+    jz .wheel_position
+    xorps xmm1, xmm1
+    ucomiss xmm1, [event+28]
+    je .done
+    mov edi, 1
+    jb .zoom_dir
+    neg edi
+.zoom_dir:
+    cmp dword [event+32], 0
+    je .zoom
+    neg edi
+.zoom:
+    call appearance_zoom
+    jmp .dirty
+.wheel_position:
+    cmp dword [appearance_active], 0
+    jne .done
     movss xmm0, [event+28]
     mulss xmm0, [wheel_scale]
     cvtss2si edi, xmm0
@@ -170,13 +259,8 @@ func process_event
     cvttss2si eax, [event+36]
     cmp eax, [side_w]
     jb .side
-    sub eax, [view_x]
-    cmp eax, [view_w]
-    jae .inspect_scroll
-    call views_scroll
-    jmp .dirty
-.inspect_scroll:
-    call inspector_scroll
+    mov esi, eax
+    call workspace_scroll
     jmp .dirty
 .side:
     call sidebar_scroll
@@ -188,6 +272,10 @@ func process_event
     call key_input
     jmp .done
 .text:
+    cmp dword [appearance_active], 0
+    jne .done
+    cmp dword [conflict_active], 0
+    jne .done
     cmp dword [edit_mode], 0
     je .done
     cmp dword [menu_kind], 0
@@ -210,6 +298,40 @@ mouse_position:
 func key_input
     mov ebx, edi
     mov r12d, esi
+    cmp dword [conflict_active], 0
+    jne .transfer
+    cmp dword [appearance_active], 0
+    jne .appearance
+    cmp dword [menu_kind], 0
+    jne .menus
+.transfer:
+    call transfer_key
+    test eax, eax
+    jnz .done
+    mov edi, ebx
+    mov esi, r12d
+    cmp dword [appearance_active], 0
+    je .menus
+.appearance:
+    call appearance_key
+    jmp .done
+.menus:
+    cmp dword [external_drag], 0
+    je .internal
+    cmp ebx, 27
+    jne .internal
+    call drag_x_close
+    mov dword [external_drag], 0
+    jmp .done
+.internal:
+    cmp dword [file_armed], 0
+    je .test_menu
+    call file_cancel
+    cmp ebx, 27
+    je .done
+    mov edi, ebx
+    mov esi, r12d
+.test_menu:
     cmp dword [menu_kind], 0
     je .editor
     call menu_key
@@ -217,6 +339,13 @@ func key_input
 .editor:
     cmp dword [edit_mode], 0
     je .normal
+    cmp dword [edit_mode], ADDRESS
+    jb .field_key
+    cmp ebx, 9
+    jne .field_key
+    test r12d, MOD_CTRL
+    jnz .ctrl
+.field_key:
     call edit_key
     test eax, eax
     jnz .done
@@ -241,8 +370,10 @@ func key_input
     key 27, DISMISS
     key 0x4000003a, HELP
     key 0x4000003b, 3
+    key 0x4000003c, SPLIT
     key 0x4000003d, INSPECT
     key 0x4000003e, REFRESH
+    key 0x4000003f, OTHER_PANE
     key 0x40000042, SIDEBAR
     key 0x40000065, MENU_ITEM
     key 127, 6
@@ -270,11 +401,45 @@ func key_input
     key 13, INSPECT
     jmp .done
 .ctrl:
+    test r12d, MOD_SHIFT
+    jz .ordinary
+    cmp ebx, 'z'
+    je .done                         ; Rehacer no equivale a otro Deshacer
+    key 'f', RECURSIVE
+    key 9, PREV_TAB
+.ordinary:
+    key 9, NEXT_TAB
+    key 't', NEW_TAB
+    key 'z', UNDO
+    key ',', APPEARANCE
+    cmp ebx, '+'
+    je .larger
+    cmp ebx, '='
+    je .larger
+    cmp ebx, 0x40000057
+    je .larger
+    cmp ebx, '-'
+    je .smaller
+    cmp ebx, 0x40000056
+    je .smaller
+    cmp ebx, '0'
+    jne .more
+    xor edi, edi
+    jmp .size
+.larger:
+    mov edi, 1
+    jmp .size
+.smaller:
+    mov edi, -1
+.size:
+    call appearance_zoom
+    jmp .done
+.more:
     key 'l', ADDRESS
     key 'd', FAVORITE
     key 'f', FILTER
     key 'q', QUIT
-    key 'w', QUIT
+    key 'w', CLOSE_TAB
     key '1', GRID
     key '2', LIST
     key 'h', SHOW_HIDDEN
@@ -314,6 +479,9 @@ func dispatch
     route FORWARD, .forward
     route ADDRESS, .address
     route FILTER, .filter
+    route RECURSIVE, .filter
+    route APPEARANCE, .appearance
+    route UNDO, .undo
     route SHOW_HIDDEN, .hidden
     route REFRESH, .refresh
     route SIDEBAR, .sidebar
@@ -328,6 +496,27 @@ func dispatch
     route MINIMIZE, .minimize
     route MAXIMIZE, .maximize
     route FAVORITE, .favorite
+    cmp ebx, NEW_TAB
+    jb .old
+    cmp ebx, PANE_RIGHT
+    ja .out
+    mov edi, ebx
+    call workspace_dispatch
+    jmp .out
+.appearance:
+    cmp dword [edit_mode], ADDRESS
+    jne .keep_filter
+    call edit_end
+.keep_filter:
+    call dismiss_notice
+    call appearance_open
+    jmp .out
+.undo:
+    cmp dword [action_busy], 0
+    jne .out
+    call undo_request
+    jmp .out
+.old:
     cmp ebx, SORT_NAME
     jb .out
     cmp ebx, SORT_ZA
@@ -387,6 +576,13 @@ func dispatch
     mov edi, FILTER
     lea rsi, [empty]
     call edit_start
+    xor edi, edi
+    cmp ebx, RECURSIVE
+    sete dil
+    cmp edi, [recursive_mode]
+    je .out
+    mov dword [hard_reset], 1
+    call model_recursive
     jmp .out
 .hidden:
     xor dword [hidden], 1
@@ -403,8 +599,14 @@ func dispatch
     jne .out
     ; Si ambos paneles no caben, mostrar el solicitado.
     mov dword [side_hidden], 2
+    cmp dword [split_active], 0
+    je .single_side
+    cmp dword [win_w], 1062
+    jb .hide_inspector
+.single_side:
     cmp dword [win_w], 968
     jae .out
+.hide_inspector:
     mov dword [inspecting], 0
     jmp .out
 .inspector:

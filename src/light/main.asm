@@ -22,17 +22,24 @@ extern menu_draw, popup_menu, menu_click, menu_motion, menu_close, menu_key, men
 extern edit_drag, edit_release
 extern edit_mode, edit_text, edit_draw, edit_start, edit_end, edit_key, edit_click, edit_insert
 extern do_action, action_busy, g_free
+extern appearance_init, appearance_open, appearance_draw, appearance_key, appearance_click
+extern appearance_zoom, appearance_active, appearance_target
+extern transfer_tick, transfer_draw, transfer_click, transfer_key, conflict_active, progress_shown
+extern undo_clear, undo_request, clipboard_close, action_import
+extern drag_x_start, drag_x_close, drag_x_tick
+extern drag_wl_init, drag_wl_start, drag_wl_close, drag_wl_tick
 
 section .rodata
 app_name: db "Faro",0
 app_id: db "io.github.faroasm.Faro",0
-version: db "2.0",0
+version: db "2.1",0
 key_decor: db "SDL_VIDEO_WAYLAND_ALLOW_LIBDECOR",0
 wl_name: db "wayland",0
 key_fb: db "SDL_FRAMEBUFFER_ACCELERATION",0
 key_scr: db "SDL_VIDEO_ALLOW_SCREENSAVER",0
 key_app: db "SDL_APP_ID",0
 key_wm: db "SDL_VIDEO_X11_NET_WM_BYPASS_COMPOSITOR",0
+key_click: db "SDL_MOUSE_FOCUS_CLICKTHROUGH",0
 key_zero: db "0",0
 key_one: db "1",0
 err_sdl: db "Faro no pudo abrir la ventana o su superficie. %s",10,0
@@ -122,6 +129,9 @@ func main
     lea rdi, [key_scr]
     lea rsi, [key_one]
     ccall SDL_SetHint
+    lea rdi, [key_click]
+    lea rsi, [key_one]
+    ccall SDL_SetHint
     mov edi, 0x20                  ; SDL_INIT_VIDEO
     ccall SDL_Init
     test al, al
@@ -148,6 +158,7 @@ func main
     test eax, eax
     jz .failed
     mov dword [wl_native], 1
+    call drag_wl_init
     cmp dword [wl_needs_controls], 0
     je .platform_ready
     mov rdi, [fm_window]
@@ -163,6 +174,7 @@ func main
     mov [hand_cursor], rax
     mov dword [mouse_x], -1
     mov dword [mouse_y], -1
+    call appearance_init
     call init_navigation
     call queue_update
 .loop:
@@ -188,6 +200,8 @@ func main
     dec ebx
     jnz .context
 .check:
+    call transfer_tick
+    call drag_tick
     cmp dword [quitting], 0
     jne .close
     cmp qword [notice], 0
@@ -213,8 +227,12 @@ func main
     mov esi, 12
     jmp .sleep
 .jobs:
+    cmp dword [external_drag], 0
+    jne .active
     cmp dword [loading], 0
     jne .active
+    cmp dword [conflict_active], 0
+    jne .sleep
     cmp dword [action_busy], 0
     jne .active
     cmp dword [previews_active], 0
@@ -239,9 +257,11 @@ func main
     call edit_end
     cmp dword [edit_mode], 0
     jne .end_edit
-    call model_shutdown
+    call drop_shutdown
+    call clipboard_close
+    call undo_clear
+    call workspaces_close
     call preview_shutdown
-    call release_nav
     call dismiss_notice
     call paint_finish
     mov rdi, [hand_cursor]
@@ -429,5 +449,7 @@ func notify_user
 %include "chrome.inc"
 %include "window.inc"
 %include "pointer.inc"
+%include "workspaces.inc"
+%include "drop.inc"
 
 section .note.GNU-stack noalloc noexec nowrite progbits
