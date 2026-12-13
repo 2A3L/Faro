@@ -6,7 +6,7 @@ El programa dibuja las filas visibles y reutiliza los iconos. La lectura y orden
 
 ## Abrir
 
-Busca **Faro** en el menú de aplicaciones. Abre una carpeta con doble clic o selecciona un elemento y pulsa **Intro**. Un archivo se entrega a la aplicación asociada a su tipo en el escritorio. El botón derecho sobre un elemento abre sus acciones.
+Busca **Faro** en el menú de aplicaciones. Abre una carpeta con doble clic o selecciona un elemento y pulsa **Intro**. Un archivo se entrega a la aplicación asociada a su tipo en el escritorio. El botón derecho sobre un elemento abre sus acciones. **Abrir con Code** envía los archivos y carpetas seleccionados a `code`. Para una sola carpeta, **Abrir terminal aquí** inicia Konsole en ella. Al pulsar el botón derecho sobre el fondo, ambas opciones usan la carpeta actual del panel. Ahí también puedes mostrar archivos ocultos y actualizar la vista.
 
 También puedes iniciar Faro desde una terminal. Sin argumentos abre tu carpeta personal. Si recibe un archivo, muestra la carpeta que lo contiene.
 

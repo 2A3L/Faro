@@ -560,6 +560,88 @@ func key_input
 .done:
     finish
 
+section .rodata
+code_bin: db "code",0
+term_bin: db "konsole",0
+workdir_arg: db "--workdir",0
+code_error: db "No se pudo iniciar Code. Comprueba que esté instalado.",0
+term_error: db "No se pudo iniciar Konsole. Comprueba que esté instalado.",0
+folder_error: db "Actualiza la carpeta antes de abrirla.",0
+
+section .text
+; El fondo siempre usa la carpeta del panel, incluso si queda una selección.
+func external_open
+    cmp ebx, CODE_HERE
+    jb .selection
+    ccall model_directory_valid
+    test eax, eax
+    jnz .here
+    lea rdi, [folder_error]
+    mov esi, 1
+    call notify_user
+    jmp .done
+.here:
+    mov rdi, [rel g_free wrt ..got]
+    ccall g_ptr_array_new_with_free_func
+    mov r12, rax
+    mov rdi, [fm_path]
+    ccall g_strdup
+    mov rdi, r12
+    mov rsi, rax
+    ccall g_ptr_array_add
+    jmp .choose
+.selection:
+    call model_paths
+    mov r12, rax
+    cmp dword [r12+8], 0
+    je .release
+.choose:
+    cmp ebx, TERM_ITEM
+    je .terminal
+    cmp ebx, TERM_HERE
+    je .terminal
+    lea r13, [code_error]
+    lea rdi, [code_bin]
+    jmp .program
+.terminal:
+    cmp dword [r12+8], 1
+    jne .release
+    lea r13, [term_error]
+    lea rdi, [workdir_arg]
+    call prepend_arg
+    lea rdi, [term_bin]
+.program:
+    call prepend_arg
+    mov rdi, r12
+    xor esi, esi
+    ccall g_ptr_array_add
+    mov rdi, [r12]
+    xor esi, esi
+    xor edx, edx
+    ccall g_subprocess_newv
+    test rax, rax
+    jz .failed
+    mov rdi, rax
+    ccall g_object_unref
+    jmp .release
+.failed:
+    mov rdi, r13
+    mov esi, 1
+    call notify_user
+.release:
+    mov rdi, r12
+    ccall g_ptr_array_unref
+.done:
+    finish
+
+func prepend_arg
+    ccall g_strdup
+    mov rdx, rax
+    xor esi, esi
+    mov rdi, r12
+    ccall g_ptr_array_insert
+    finish
+
 func dispatch
     mov ebx, edi
     mov dword [focus_hit], 0
@@ -594,12 +676,19 @@ func dispatch
     route FAVORITE, .favorite
     route ADD_SHORTCUT, .shortcut
     route ACTIVITY, .activity
+    route CODE_ITEM, .external
+    route TERM_ITEM, .external
+    route CODE_HERE, .external
+    route TERM_HERE, .external
     cmp ebx, NEW_TAB
     jb .old
     cmp ebx, PANE_RIGHT
     ja .out
     mov edi, ebx
     call workspace_dispatch
+    jmp .out
+.external:
+    call external_open
     jmp .out
 .activity:
     call activity_open

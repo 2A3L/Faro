@@ -60,6 +60,10 @@ endstruc
 %define PANE_RIGHT  78
 %define ADD_SHORTCUT 79
 %define ACTIVITY 80
+%define CODE_ITEM 81
+%define TERM_ITEM 82
+%define CODE_HERE 83
+%define TERM_HERE 84
 %define SIDE_BASE   100
 %define FAV_REMOVE  300
 %define MOD_SHIFT   0x0003

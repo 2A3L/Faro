@@ -57,6 +57,10 @@ new_rows:
     row 2, "Nuevo archivo", "Ctrl+N", "ui-file"
     row NEW_TAB, "Nueva pestaña", "Ctrl+T", "ui-tab"
     row 7, "Pegar", "Ctrl+V", "ui-paste", 1
+    row CODE_HERE, "Abrir con Code", "", "ui-code", 1
+    row TERM_HERE, "Abrir terminal aquí", "", "ui-terminal"
+    row SHOW_HIDDEN, "Mostrar ocultos", "Ctrl+H", "ui-eye", 1
+    row REFRESH, "Actualizar", "F5", "ui-refresh"
 new_n equ ($-new_rows)/Row_size
 sort_rows:
     row SORT_NAME, "Nombre", "", ""
@@ -84,6 +88,8 @@ item_rows:
     row OPEN, "Abrir", "Intro", "ui-right"
     row TAB_ITEM, "Abrir en otra pestaña", "Clic central", "ui-tab"
     row ADD_SHORTCUT, "Agregar a accesos directos", "", "ui-shortcut"
+    row CODE_ITEM, "Abrir con Code", "", "ui-code", 1
+    row TERM_ITEM, "Abrir terminal aquí", "", "ui-terminal"
     row 4, "Copiar", "Ctrl+C", "ui-copy", 1
     row 5, "Cortar", "Ctrl+X", "ui-cut"
     row 7, "Pegar", "Ctrl+V", "ui-paste"
@@ -296,6 +302,8 @@ command:
     jne .ok
     cmp eax,7
     je .ok
+    cmp eax,TERM_ITEM
+    je .folder
     cmp eax,TAB_ITEM
     je .folder
     cmp dword [selection_count],1
