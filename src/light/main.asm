@@ -9,11 +9,13 @@ global list_mode, inspecting, hidden, sort_kind, descending
 global queue_update, notify_user, dispatch, model_changed, refresh_view
 global open_index, navigate, submit_filter, submit_address, bind_hit, hit_test
 
+extern shortcuts_add, shortcuts_path
 extern model_item_path, wl_needs_controls, inspector_scroll, inspector_reset, views_target, previews_active
 extern wl_init, wl_acquire, wl_present, wl_shutdown
 extern rect, icon, text, text_width, paint_finish, icon_surface, push_clip, pop_clip
 extern model_load, model_refresh, model_hidden, model_sort, model_shutdown, model_paths
 extern items, item_count, loading, selection_count, cursor_index
+extern marquee_press, marquee_update, marquee_release, marquee_cancel, marquee_tick, marquee_state
 extern views_click, views_draw, views_reset, views_scroll, views_drag, views_release
 extern views_key, views_select, inspector_draw, preview_reset, preview_shutdown
 extern sidebar_reveal, sidebar_init, sidebar_draw, sidebar_update, sidebar_click, sidebar_scroll
@@ -32,7 +34,7 @@ extern drag_wl_init, drag_wl_start, drag_wl_close, drag_wl_tick
 section .rodata
 app_name: db "Faro",0
 app_id: db "io.github.faroasm.Faro",0
-version: db "2.1",0
+version: db "2.2",0
 key_decor: db "SDL_VIDEO_WAYLAND_ALLOW_LIBDECOR",0
 wl_name: db "wayland",0
 key_fb: db "SDL_FRAMEBUFFER_ACCELERATION",0
@@ -202,6 +204,15 @@ func main
 .check:
     call transfer_tick
     call drag_tick
+    cmp dword [marquee_state], 2
+    jne .check_quit
+    cmp dword [conflict_active], 0
+    je .edge
+    call marquee_cancel
+    jmp .check_quit
+.edge:
+    call marquee_tick
+.check_quit:
     cmp dword [quitting], 0
     jne .close
     cmp qword [notice], 0
@@ -222,6 +233,10 @@ func main
     ; SDL despierta al recibir entrada. Mientras se enumera, se comprueba el
     ; contexto de GLib con mayor frecuencia para evitar latencia de entrega.
     mov esi, 100
+    cmp dword [marquee_state], 2
+    jne .idle
+    mov esi, 16
+.idle:
     cmp dword [dirty], 0
     je .jobs
     mov esi, 12
@@ -257,6 +272,7 @@ func main
     call edit_end
     cmp dword [edit_mode], 0
     jne .end_edit
+    call marquee_cancel
     call drop_shutdown
     call clipboard_close
     call undo_clear

@@ -58,6 +58,7 @@ endstruc
 %define CLOSE_BASE  69
 %define PANE_LEFT   77
 %define PANE_RIGHT  78
+%define ADD_SHORTCUT 79
 %define SIDE_BASE   100
 %define FAV_REMOVE  300
 %define MOD_SHIFT   0x0003

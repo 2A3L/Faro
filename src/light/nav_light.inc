@@ -122,6 +122,11 @@ func build_crumbs
     mov edx, ' '
     ccall g_strdelimit
     mov [r13+rbx*8], rax
+    mov rdi, [r12+rbx*8]
+    mov rsi, [shortcuts_path]
+    ccall g_strcmp0
+    test eax, eax
+    jz .done
     cmp ebx, 2
     je .done
     mov rdi, [r12+rbx*8]
@@ -353,6 +358,34 @@ func open_selection
 .out:
     finish
 
+; Activar un acceso abre el original, incluso en una pestaña nueva.
+; Las acciones como F2 y Supr siguen trabajando con la ruta del enlace.
+func activation_path
+    call model_item_path
+    test rax, rax
+    jz .done
+    mov rbx, rax
+    mov rdi, [fm_path]
+    mov rsi, [shortcuts_path]
+    ccall g_strcmp0
+    test eax, eax
+    jne .return
+    mov rdi, rbx
+    xor esi, esi
+    ccall realpath
+    mov rdi, rbx
+    mov rbx, rax
+    ccall g_free
+    test rbx, rbx
+    jnz .return
+    lea rdi, [missing_item]
+    mov esi, 1
+    call notify_user
+.return:
+    mov rax, rbx
+.done:
+    finish
+
 ; Pasar una URI a GIO evita toda interpretación del nombre por un intérprete.
 func open_index
     cmp edi, [item_count]
@@ -361,7 +394,7 @@ func open_index
     mov rax, [items]
     mov r12, [rax+rbx*8]
     mov rdi, r12
-    call model_item_path
+    call activation_path
     test rax, rax
     jz .done
     mov rbx, rax

@@ -17,6 +17,8 @@ func process_event
     route 0x100, .close
     route 0x210, .close
     route 0x20d, .leave
+    route 0x206, .cancel_box        ; redimensionar
+    route 0x20f, .cancel_box        ; perder foco de teclado
     route 0x300, .key
     route 0x303, .text
     route 0x400, .motion
@@ -32,6 +34,9 @@ func process_event
     cmp ebx, 0x21a
     jbe .dirty
     jmp .done
+.cancel_box:
+    call marquee_cancel
+    jmp .dirty
 .close:
     mov edi, QUIT
     call dispatch
@@ -40,6 +45,8 @@ func process_event
     call receive_drop
     jmp .done
 .leave:
+    cmp dword [marquee_state], 0
+    jne .done
     call drag_leave
     mov dword [mouse_x], -1
     mov dword [mouse_y], -1
@@ -57,6 +64,13 @@ func process_event
     jne .dirty
     cmp dword [appearance_active], 0
     jne .dirty
+    cmp dword [marquee_state], 0
+    je .drag_file
+    test byte [event+24], 1
+    jz .cancel_box
+    call marquee_update
+    jmp .done
+.drag_file:
     call file_motion
     test eax, eax
     jnz .dirty
@@ -81,6 +95,7 @@ func process_event
     call pointer_motion
     jmp .done
 .press:
+    call marquee_cancel
     call cancel_tip
     mov dword [focus_hit], 0
     call mouse_position
@@ -164,6 +179,22 @@ func process_event
 .view:
     cmp ebx, 1
     jne .selection
+    ; Un clic en el fondo puede iniciar la selección rectangular.
+    cmp byte [event+26], 1
+    je .try_box
+    cmp dword [after_drag], 0
+    je .try_file
+    mov byte [event+26], 1
+.try_box:
+    ccall SDL_GetModState
+    movzx edi, ax
+    call marquee_press
+    test eax, eax
+    jz .try_file
+    call file_cancel
+    mov dword [after_drag], 0
+    jmp .done
+.try_file:
     call file_press
     test eax, eax
     jnz .dirty
@@ -212,7 +243,14 @@ func process_event
     cmp byte [event+24], 1
     jne .done
     call mouse_position
+    cmp dword [marquee_state], 0
+    je .release_file
+    call marquee_release
+    mov [after_drag], eax
+    jmp .release_view
+.release_file:
     call file_release
+.release_view:
     mov dword [dragging], 0
     call edit_release
     call views_release
@@ -231,6 +269,8 @@ func process_event
     jb .done
 .scroll:
     ccall SDL_GetModState
+    cmp dword [marquee_state], 0
+    jne .wheel_position
     test eax, MOD_CTRL
     jz .wheel_position
     xorps xmm1, xmm1
@@ -256,6 +296,12 @@ func process_event
     je .where
     neg edi
 .where:
+    cmp dword [marquee_state], 0
+    je .ordinary_wheel
+    call views_scroll
+    call marquee_update
+    jmp .dirty
+.ordinary_wheel:
     cvttss2si eax, [event+36]
     cmp eax, [side_w]
     jb .side
@@ -266,6 +312,12 @@ func process_event
     call sidebar_scroll
     jmp .dirty
 .key:
+    cmp dword [marquee_state], 0
+    je .key_ready
+    cmp dword [event+28], 27
+    je .cancel_box
+    jmp .done
+.key_ready:
     call cancel_tip
     mov edi, [event+28]
     movzx esi, word [event+32]
@@ -496,12 +548,16 @@ func dispatch
     route MINIMIZE, .minimize
     route MAXIMIZE, .maximize
     route FAVORITE, .favorite
+    route ADD_SHORTCUT, .shortcut
     cmp ebx, NEW_TAB
     jb .old
     cmp ebx, PANE_RIGHT
     ja .out
     mov edi, ebx
     call workspace_dispatch
+    jmp .out
+.shortcut:
+    call shortcuts_add
     jmp .out
 .appearance:
     cmp dword [edit_mode], ADDRESS

@@ -10,6 +10,7 @@ global views_index_at, views_get_scroll, views_set_scroll
 global views_slot_set, views_slot_clear
 extern items, item_count, loading, list_mode, view_x, view_y, view_w, view_h
 extern mouse_x, mouse_y, menu_kind, sort_kind, descending, edit_mode, edit_text
+extern fm_path, shortcuts_path
 extern pref_density, pref_zoom, inactive_view
 
 %define SLOT_COUNT  16
@@ -100,6 +101,9 @@ arr_down:       db "↓",0
 size_dir:       db "—",0
 date_fmt:       db "%d %b %Y, %H:%M",0
 word_break:     db " -",0
+ic_folder_link: db "folder-link",0
+links_title:    db "Aún no hay accesos directos",0
+links_hint:     db "Haz clic derecho en un archivo o carpeta y elige «Agregar a accesos directos».",0
 empty_title:    db "La carpeta está vacía",0
 empty_hint:     db "Pulsa Ctrl+Mayús+N para crear una carpeta",0
 empty_search:   db "Sin coincidencias",0
@@ -250,6 +254,9 @@ func item_icon
     jmp .end
 .link:
     lea rax, [ic_link]
+    cmp dword [rbx + Item.dir], 0
+    je .end
+    lea rax, [ic_folder_link]
 .end:
     finish
 
@@ -649,6 +656,9 @@ func preserve_top
 ; Tras filtrar o refrescar se descartan índices antiguos y se vuelven a
 ; calcular el foco y la cantidad a partir del modelo que está en pantalla.
 func views_reset
+    mov ebx, edi
+    call marquee_forget
+    mov edi, ebx
     mov dword [reflow_ok], 0
     test edi, edi
     jz .preserve
@@ -1185,6 +1195,14 @@ func draw_empty
     lea rbx, [ic_folder]
     lea r12, [empty_title]
     lea r13, [empty_hint]
+    mov rdi, [fm_path]
+    mov rsi, [shortcuts_path]
+    ccall g_strcmp0
+    test eax, eax
+    jnz .loading
+    lea r12, [links_title]
+    lea r13, [links_hint]
+.loading:
     cmp dword [loading], 0
     je .filter
     lea r12, [loading_title]
@@ -1520,6 +1538,8 @@ func views_draw
     jmp .scrollbar
 .hover:
     mov eax, -1
+    cmp dword [marquee_state], 2
+    je .save
     cmp dword [menu_kind], 0
     jne .save
     mov ecx, [edit_mode]
@@ -1570,6 +1590,7 @@ func views_draw
     jmp .row
 .scrollbar:
     ccall pop_clip
+    call marquee_draw
     mov ecx, [thumb_h]
     test ecx, ecx
     jz .restore
@@ -1601,5 +1622,7 @@ func views_draw
     ccall pop_clip
 .end:
     finish
+
+%include "marquee.inc"
 
 section .note.GNU-stack noalloc noexec nowrite progbits

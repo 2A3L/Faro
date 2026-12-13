@@ -7,7 +7,7 @@ PREFIX ?= $(HOME)/.local
 APP_ID := io.github.faroasm.Faro
 HARDEN := -pie -Wl,-z,relro,-z,now,-z,noexecstack
 LIGHT_PKGS := sdl3 x11 wayland-client pangocairo gio-2.0 gdk-pixbuf-2.0
-LIGHT := main wayland paint views model editor menu actions inspector preview sidebar favorites \
+LIGHT := main wayland paint views model editor menu actions inspector preview sidebar shortcuts favorites \
          appearance transfer undo clipboard drag_x drag_wl
 LIGHT_OBJECTS := $(addprefix build/light/,$(addsuffix .o,$(LIGHT))) build/fs.o
 ICONS := $(sort $(wildcard assets/icons/*.svg assets/ui/*.svg))
@@ -60,6 +60,8 @@ test-fs: build/fs.o
 test-ui: build/faro
 	python3 -B tests/light_ui.py $<
 	python3 -B tests/workspaces.py $<
+	python3 -B tests/shortcuts.py $<
+	python3 -B tests/marquee.py $<
 	python3 -B tests/foreign_actions.py $<
 	python3 -B tests/appearance.py $<
 test-clipboard: build/light/clipboard.o

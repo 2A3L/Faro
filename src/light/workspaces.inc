@@ -260,7 +260,7 @@ func tab_from_index
     mov rdi, [rax+rdi*8]
     cmp dword [rdi+Item.dir], 0
     je .bad
-    call model_item_path
+    call activation_path
     test rax, rax
     jz .done
     mov rbx, rax

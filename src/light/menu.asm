@@ -83,6 +83,7 @@ more_n equ ($-more_rows)/Row_size
 item_rows:
     row OPEN, "Abrir", "Intro", "ui-right"
     row TAB_ITEM, "Abrir en otra pestaña", "Clic central", "ui-tab"
+    row ADD_SHORTCUT, "Agregar a accesos directos", "", "ui-shortcut"
     row 4, "Copiar", "Ctrl+C", "ui-copy", 1
     row 5, "Cortar", "Ctrl+X", "ui-cut"
     row 7, "Pegar", "Ctrl+V", "ui-paste"
@@ -191,7 +192,7 @@ pages:
         "Puedes omitir las tildes. Por ejemplo, «musica» encuentra «Música»."
     page "Archivos", "OPERACIONES", "PORTAPAPELES Y SELECCIÓN", files, "ui-transfer", \
         "Arrastra archivos al otro panel o desde otra aplicación para copiarlos.", \
-        "También puedes copiar, cortar y pegar con el portapapeles del escritorio."
+        "Arrastra desde un hueco para seleccionar. Usa Ctrl para sumar elementos."
     page "Vista", "ASPECTO Y PANELES", "CONTROLES Y AYUDA", appearance, "ui-appearance", \
         "Elige color y densidad en Apariencia. Ajusta los iconos con Ctrl y la rueda.", \
         "Para ordenar la carpeta, pulsa Nombre, Fecha o Tamaño."
@@ -739,8 +740,11 @@ func menu_draw
     lea edi,[r12+46]
     mov esi,[rsp+4]
     lea edx,[r14-164]
+    cmp dword [rbx+Row.cmd],ADD_SHORTCUT
+    je .wide
     cmp dword [menu_kind],MENU_SORT
     jne .normal
+.wide:
     lea edx,[r14-64]
 .normal:
     mov rcx,[rbx+Row.name]

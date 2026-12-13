@@ -46,6 +46,26 @@ def tabs(app, base):
           "Se mezclaron los destinos entre pestañas")
 
 
+def tab_button(app, base):
+    other = base / "otra"
+    other.mkdir()
+    for width, height, x, details in [(1170, 744, 710, False), (640, 420, 220, False),
+                                       (640, 420, 130, True)]:
+        xdo("windowsize", app.wid, width, height, "windowmove", app.wid, 0, 0)
+        app.wait(lambda: app.geometry() == (0, 0, width, height), "Ajustar ventana")
+        if details:
+            app.key("F4")
+        time.sleep(.12)
+        xdo("mousemove", x, 100, "click", 1)
+        app.go(other)
+        app.key("ctrl+Tab")
+        app.at(base)
+        app.key("ctrl+Tab")
+        app.at(other)
+        app.key("ctrl+w")
+        app.at(base)
+
+
 def split(app, src, dst):
     app.go(src)
     app.key("F3")
@@ -378,6 +398,7 @@ def run(binary):
     failures = []
     for test, label in [
         (tabs, "Duplicar, alternar y cerrar pestañas"),
+        (tab_button, "Botón Nueva pestaña normal, compacto y con detalles"),
         (panels, "Paneles, copiar y deshacer con validación de identidad"),
         (drag_and_drop, "Arrastrar entre paneles y a una subcarpeta, deshacer y detectar sustituciones"),
         (collision, "Cancelar, omitir y conservar ambas versiones"),

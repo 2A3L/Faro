@@ -15,7 +15,9 @@ extern g_cancellable_new, g_cancellable_cancel, g_file_query_filesystem_info_asy
 extern g_file_query_filesystem_info_finish, g_file_info_get_attribute_uint64
 extern g_file_info_has_attribute, g_format_size, g_strdup_printf
 
-%define FAVORITES_START 8
+extern shortcuts_init, shortcuts_path, shortcuts_open
+%define SHORTCUTS 8
+%define FAVORITES_START 9
 %define VOLUMES_START   (FAVORITES_START + 64)
 %define ROW_LIMIT       (FAV_REMOVE - SIDE_BASE)
 %define TOP             62
@@ -31,6 +33,8 @@ root:          db '/',0
 heading_places: db 'LUGARES',0
 heading_favs:   db 'FAVORITOS',0
 heading_drives: db 'EQUIPO',0
+title_links:   db "Accesos directos",0
+ic_links:      db "ui-shortcut",0
 title_home:    db 'Inicio',0
 title_desktop: db 'Escritorio',0
 title_down:    db 'Descargas',0
@@ -63,7 +67,7 @@ unavailable:   db 'Espacio no disponible',0
 
 section .data.rel.ro
 titles: dq title_home, title_desktop, title_down, title_docs, title_pics, title_music, title_video, title_root
-icons:  dq ic_home, ic_desktop, ic_down, ic_docs, ic_pics, ic_music, ic_video, ic_disk
+icons:  dq ic_home, ic_desktop, ic_down, ic_docs, ic_pics, ic_music, ic_video, ic_disk, ic_links
 
 section .bss
 alignb 8
@@ -98,7 +102,12 @@ func sidebar_init
     mov [r12], rax
     lea rax, [root]
     mov [r12+7*8], rax
-    mov dword [n_places], 1
+    call shortcuts_init wrt ..plt
+    mov rax, [shortcuts_path]
+    mov [r12+8*SHORTCUTS], rax
+    lea rax, [title_links]
+    mov [r13+8*SHORTCUTS], rax
+    mov dword [n_places], 2
     xor ebx, ebx
 .place:
     mov rax, [r14+rbx*8]
@@ -426,6 +435,11 @@ func sidebar_click
     cmp dword [mount_dirty], 0
     jne .done                      ; montaje cambiado antes del siguiente dibujo
 .open:
+    cmp ebx, SHORTCUTS
+    jne .ordinary
+    call shortcuts_open wrt ..plt
+    jmp .done
+.ordinary:
     mov rdi, [r12+rbx*8]
     test rdi, rdi
     jz .done
@@ -519,7 +533,11 @@ func sidebar_draw
     mov [row_y], eax
     lea rdi, [heading_places]
     call heading
-    xor ebx, ebx
+    xor edi, edi
+    call draw_row
+    mov edi, SHORTCUTS
+    call draw_row
+    mov ebx, 1
     lea r12, [paths]
 .place:
     cmp qword [r12+rbx*8], 0

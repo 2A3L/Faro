@@ -1,4 +1,4 @@
-# Faro 2.1
+# Faro 2.2
 
 Explorador de archivos para Linux x86-64 escrito en ensamblador NASM. La interfaz ligera de Faro utiliza SDL3 para la ventana y la entrada, Cairo para el dibujo y Pango para el texto. Funciona en Wayland nativo mediante memoria compartida y en X11 con una superficie de CPU. GIO se ocupa de las asociaciones de archivos, los volúmenes y la papelera.
 
@@ -15,7 +15,19 @@ faro
 faro ~/Descargas
 ```
 
+### Accesos directos
+
+En **Lugares → Accesos directos** se reúnen los enlaces creados en Faro. Selecciona una carpeta o varios elementos, pulsa el botón derecho y elige **Agregar a accesos directos**. Para abrir una carpeta en otra pestaña también puedes usar el clic central.
+
+Los enlaces se guardan en `$XDG_DATA_HOME/faro/Accesos directos`, normalmente `~/.local/share/faro/Accesos directos`. No hace falta copiar los archivos. Si dos nombres coinciden, Faro añade un número al nuevo enlace. **F2** cambia el nombre del acceso y **Supr** permite enviarlo a la papelera. El original se conserva. Si mueves el original, quita el acceso antiguo y vuelve a agregarlo en su ubicación nueva. La estrella de Favoritos sigue fijando carpetas individuales en el panel lateral.
+
+### Selección con el ratón
+
+Arrastra desde el fondo o desde el espacio libre entre elementos para dibujar un rectángulo. En lista también puedes empezar a la derecha de los nombres. Mantén **Ctrl** para sumar a la selección o empezar sobre un icono. Acerca el puntero al borde superior o inferior para desplazar la vista. **Esc** recupera la selección anterior. Si quieres copiar arrastrando, empieza sobre el icono o el nombre del archivo.
+
 ### Trabajar con dos carpetas
+
+Usa **Nueva pestaña** junto a **Nuevo** para duplicar la ubicación activa. En ventanas pequeñas el botón se abrevia a **Pestaña** o al icono de pestaña con un signo más.
 
 1. Abre la carpeta de origen y pulsa **F3** para dividir la pestaña. En el segundo panel usa **Ctrl + L** para ir al destino.
 2. Con **F6** regresa al origen. Selecciona los archivos y arrástralos al otro panel. También puedes usar **Ctrl + C**, **F6** y **Ctrl + V**.
@@ -127,6 +139,8 @@ La variante anterior requiere GTK 4.12 o superior y `glib-compile-resources`. En
 | `tests/light_preview.py` | Píxeles, proporciones, rotación EXIF, UTF-8, invalidación, caché y cola de miniaturas. |
 | `tests/light_ui.py` | Ventanas reales en Xvfb, primer elemento de 10.000, selección, cambios externos, historial, favoritos, operaciones y filtros. |
 | `tests/workspaces.py` | Pestañas, paneles, arrastre, colisiones, foco de edición, búsqueda concurrente y apertura de homónimos. |
+| `tests/shortcuts.py` | Enlaces después de reiniciar, doble clic y clic central, colisiones, nombres especiales, cambios de carpeta y conservación de originales. |
+| `tests/marquee.py` | Borde visible al arrastrar, conjunto copiado, cancelación, rueda y aislamiento de paneles. |
 | `tests/undo.py` | Identidades, recibos, sustituciones, cambios en descendientes, reintentos y límites de historial. |
 | `tests/clipboard.py` y `tests/foreign_actions.py` | MIME de escritorio, 9.000 rutas, contenido ajeno y transferencia entre dos procesos. |
 | `tests/appearance.py` | Temas, densidad, zoom, configuración dañada, reinicio y cancelación. |
@@ -134,7 +148,7 @@ La variante anterior requiere GTK 4.12 o superior y `glib-compile-resources`. En
 
 ### Medir el consumo y la respuesta
 
-[Mediciones de Faro 2.1 y de la migración](docs/rendimiento.md).
+[Comparación con Dolphin](docs/dolphin.md) · [Mediciones de Faro 2.1 y de la migración](docs/rendimiento.md).
 
 Se necesita Tesseract con español. `make bench` mide el cliente ligero. Para comparar con GTK y con su variante sin GL/Vulkan, ejecuta ambas compilaciones y alterna el orden de las seis rondas.
 
@@ -147,6 +161,8 @@ Cada proceso usa un perfil nuevo en Xvfb, la misma ventana de 1170 × 744 y carp
 
 ## Código
 
+- [shortcuts.asm](src/light/shortcuts.asm) crea los enlaces sin reemplazar archivos existentes.
+- [marquee.inc](src/light/marquee.inc) calcula y pinta la selección rectangular, con desplazamiento al llegar a los bordes y cancelación con **Esc**.
 - [workspaces.inc](src/light/workspaces.inc) coordina las pestañas y los paneles con el modelo y la vista de cada ubicación.
 - [search.inc](src/light/search.inc) enumera subcarpetas y comprueba la identidad de cada padre.
 - [drop.inc](src/light/drop.inc), [drag_wl.asm](src/light/drag_wl.asm), [drag_x.asm](src/light/drag_x.asm) y [clipboard.asm](src/light/clipboard.asm) intercambian archivos con el escritorio.

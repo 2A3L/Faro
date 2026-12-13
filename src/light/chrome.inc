@@ -29,6 +29,8 @@ ui_plus: db "ui-plus",0
 ui_clipboard: db "ui-clipboard",0
 ui_close: db "ui-close",0
 label_new: db "Nuevo",0
+label_tab: db "Nueva pestaña",0
+label_tab_short: db "Pestaña",0
 name_sort: db "Nombre",0
 date_sort: db "Fecha",0
 size_sort: db "Tamaño",0
@@ -653,9 +655,51 @@ func draw_tools
 .plus:
     symbol r12d,90,20,ui_plus
     cmp r14d, 42
-    je .title
+    je .tab
     add r12d, 24
     label r12d,90,64,label_new,DARKINK,15|BOLD
+.tab:
+    ; El botón para duplicar la ubicación debe descubrirse antes de que
+    ; exista una tira de pestañas. Reservar también espacio para el título.
+    mov eax, ebx
+    sub eax, [view_x]
+    mov r13d, 162
+    cmp eax, 334
+    jge .tab_layout
+    mov r13d, 112
+    cmp eax, 256
+    jge .tab_layout
+    mov r13d, 42
+.tab_layout:
+    sub ebx, 10
+    sub ebx, r13d
+    mov edi, ebx
+    mov esi, 80
+    mov edx, r13d
+    mov ecx, 40
+    call hover
+    mov r15d, PANEL
+    test eax, eax
+    jz .tab_paint
+    mov r15d, HOVER
+.tab_paint:
+    fill ebx,80,r13d,40,r15d,9
+    bind NEW_TAB,ebx,80,r13d,40
+    lea r12d, [rbx+9]
+    symbol r12d,88,24,ui_tab
+    cmp r13d, 42
+    je .title
+    lea edi, [rbx+39]
+    mov esi, 90
+    lea edx, [r13-46]
+    lea rcx, [label_tab]
+    cmp r13d, 112
+    jne .tab_label
+    lea rcx, [label_tab_short]
+.tab_label:
+    mov r8d, INK
+    mov r9d, 14|BOLD
+    call text
 .title:
     mov edi, [view_x]
     add edi, 24
@@ -698,8 +742,6 @@ func draw_footer
     button 8,r14d,r12d,ui_clipboard
     sub r14d, 38
     button SPLIT,r14d,r12d,ui_split,[split_active]
-    sub r14d, 38
-    button NEW_TAB,r14d,r12d,ui_tab
     lea rcx, [working]
     cmp dword [action_busy], 0
     jne .show
@@ -743,7 +785,7 @@ func draw_footer
 .show:
     lea edi, [rbx+23]
     lea esi, [r12+9]
-    lea edx, [r13-196]
+    lea edx, [r13-158]
     mov r8d, MUTED
     mov r9d, 13
     call text
