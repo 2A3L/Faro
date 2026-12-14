@@ -64,6 +64,8 @@ endstruc
 %define TERM_ITEM 82
 %define CODE_HERE 83
 %define TERM_HERE 84
+%define RECENT_FOLDERS 85
+%define VISIT_RECENT 3
 %define SIDE_BASE   100
 %define FAV_REMOVE  300
 %define MOD_SHIFT   0x0003

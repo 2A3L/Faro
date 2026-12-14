@@ -6,7 +6,8 @@ extern visits_refresh, visits_clear, visits_discard, visits_set_cap, visits_set_
 %define A_WEEK 502
 %define A_ALL 503
 %define A_LOG 504
-%define A_CAP 505
+%define A_RECENT (A_WEEK + VISIT_RECENT)
+%define A_CAP 511
 %define A_PAUSE 506
 %define A_CLEAR 507
 %define A_OK 508
@@ -16,6 +17,7 @@ extern visits_refresh, visits_clear, visits_discard, visits_set_cap, visits_set_
 %define A_STEP 56
 
 section .rodata
+act_recent: db "Recientes",0
 act_title: db "Visitas",0
 act_close: db "Cerrar",0
 act_week: db "Últimos 7 días",0
@@ -83,7 +85,6 @@ func activity_open
     jne .ready
     call edit_end
 .ready:
-    mov dword [act_mode], 0
     mov dword [act_active], 1
     call act_reload
     finish
@@ -262,19 +263,25 @@ func activity_draw
     jne .week
     mov ebx, ACCENT
 .week:
-    act_btn A_WEEK,r12+20,r13+62,138,act_week,ebx
+    act_btn A_WEEK,r12+20,r13+62,126,act_week,ebx
     mov ebx, MUTED
     cmp dword [act_mode], 1
     jne .all
     mov ebx, ACCENT
 .all:
-    act_btn A_ALL,r12+164,r13+62,124,act_all,ebx
+    act_btn A_ALL,r12+152,r13+62,110,act_all,ebx
     mov ebx, MUTED
     cmp dword [act_mode], 2
     jne .hist
     mov ebx, ACCENT
 .hist:
-    act_btn A_LOG,r12+294,r13+62,102,act_log,ebx
+    act_btn A_LOG,r12+268,r13+62,90,act_log,ebx
+    mov ebx, MUTED
+    cmp dword [act_mode], VISIT_RECENT
+    jne .recent
+    mov ebx, ACCENT
+.recent:
+    act_btn A_RECENT,r12+364,r13+62,98,act_recent,ebx
     mov ecx, [act_index]
     mov r8d, [visits_count]
     test r8d, r8d
@@ -285,9 +292,9 @@ func activity_draw
     lea rdx, [act_counter]
     xor eax, eax
     ccall g_snprintf
-    lea edi, [r12+r14-205]
+    lea edi, [r12+468]
     lea esi, [r13+70]
-    mov edx, 180
+    lea edx, [r14-490]
     lea rcx, [act_buf]
     mov r8d, MUTED
     mov r9d, RIGHT_ALIGN|13
@@ -725,15 +732,15 @@ func activity_event
 .next:
     mov eax, [act_mode]
     inc eax
-    cmp eax, 3
-    jb .mode
+    cmp eax, VISIT_RECENT
+    jbe .mode
     xor eax, eax
     jmp .mode
 .prev:
     mov eax, [act_mode]
     dec eax
     jns .mode
-    mov eax, 2
+    mov eax, VISIT_RECENT
 .mode:
     mov [act_mode], eax
 .reload:
@@ -810,7 +817,7 @@ func activity_event
     cmp eax, A_ROWS
     jae .row
     sub eax, A_WEEK
-    cmp eax, 2
+    cmp eax, VISIT_RECENT
     jbe .mode
     jmp .done
 .row:

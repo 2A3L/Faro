@@ -69,7 +69,10 @@ class Visits(unittest.TestCase):
         self.assertEqual(api.stored.value, 8)
         self.assertEqual(len(self.snapshot(1)), 6)
         self.assertEqual(self.snapshot(2)[-1], (b"/old", 1, now - 9*86400))
-        self.assertEqual(api.refresh(3), 0)
+        self.assertEqual(self.snapshot(3), [
+            (b"/A", 3, now - 2), (b"/C", 1, now - 8), (b"/Z", 1, now - 8),
+            (b"/B", 1, now - 10), (b"/edge", 1, now - 604800), (b"/old", 1, now - 9*86400)])
+        self.assertEqual(api.refresh(4), 0)
         self.assertEqual(api.count.value, 0)
         self.assertFalse(api.rows)
 

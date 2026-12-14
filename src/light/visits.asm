@@ -49,6 +49,8 @@ weekly:
     db 'SELECT path,count(*),max(at) FROM visits WHERE at>unixepoch()-604800 AND at<=unixepoch() '
     db 'GROUP BY path ORDER BY 2 DESC,3 DESC,1',0
 overall: db 'SELECT path,count(*),max(at) FROM visits GROUP BY path ORDER BY 2 DESC,3 DESC,1',0
+; Con un único max(), SQLite toma at de la fila con ese id, incluso si el reloj retrocede.
+recent: db 'SELECT path,count(*),at FROM visits GROUP BY path ORDER BY max(id) DESC',0
 history: db 'SELECT path,1,at FROM visits ORDER BY id DESC',0
 pause_sql: db 'UPDATE prefs SET paused=?1 WHERE id=1',0
 cap_sql: db 'UPDATE prefs SET cap=?1 WHERE id=1',0
@@ -453,12 +455,12 @@ func visits_release
     call close_db
     finish
 
-; 0 frecuencias de los últimos siete días, 1 todas, 2 eventos. Se lee
+; 0 frecuencias de los últimos siete días, 1 todas, 2 eventos, 3 recientes. Se lee
 ; en una sola instantánea incluso si otro proceso añade o quita entradas.
 func visits_refresh
     mov ebx, edi
     call visits_discard
-    cmp ebx, 2
+    cmp ebx, VISIT_RECENT
     ja .fail
     call ensure_db
     test eax, eax
@@ -487,6 +489,9 @@ func visits_refresh
     jz .prepare
     lea rdi, [overall]
     cmp ebx, 1
+    je .prepare
+    lea rdi, [recent]
+    cmp ebx, VISIT_RECENT
     je .prepare
     lea rdi, [history]
 .prepare:

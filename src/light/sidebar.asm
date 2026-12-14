@@ -18,8 +18,9 @@ extern g_file_info_has_attribute, g_format_size, g_strdup_printf
 extern shortcuts_init, shortcuts_path, shortcuts_open
 %define SHORTCUTS 8
 extern dispatch
-%define RECENT 9
-%define FAVORITES_START 10
+%define VISITS 9
+%define RECENT 10
+%define FAVORITES_START 11
 %define VOLUMES_START   (FAVORITES_START + 64)
 %define ROW_LIMIT       (FAV_REMOVE - SIDE_BASE)
 %define TOP             62
@@ -35,8 +36,10 @@ root:          db '/',0
 heading_places: db 'LUGARES',0
 heading_favs:   db 'FAVORITOS',0
 heading_drives: db 'EQUIPO',0
-title_recent:  db "Visitas",0
-ic_recent:     db "ui-visits",0
+title_visits:  db "Visitas",0
+ic_visits:     db "ui-visits",0
+title_recent:  db "Recientes",0
+ic_recent:     db "ui-recent",0
 title_links:   db "Accesos directos",0
 ic_links:      db "ui-shortcut",0
 title_home:    db 'Inicio',0
@@ -71,7 +74,7 @@ unavailable:   db 'Espacio no disponible',0
 
 section .data.rel.ro
 titles: dq title_home, title_desktop, title_down, title_docs, title_pics, title_music, title_video, title_root
-icons:  dq ic_home, ic_desktop, ic_down, ic_docs, ic_pics, ic_music, ic_video, ic_disk, ic_links, ic_recent
+icons:  dq ic_home, ic_desktop, ic_down, ic_docs, ic_pics, ic_music, ic_video, ic_disk, ic_links, ic_visits, ic_recent
 
 section .bss
 alignb 8
@@ -111,9 +114,11 @@ func sidebar_init
     mov [r12+8*SHORTCUTS], rax
     lea rax, [title_links]
     mov [r13+8*SHORTCUTS], rax
+    lea rax, [title_visits]
+    mov [r13+8*VISITS], rax
     lea rax, [title_recent]
     mov [r13+8*RECENT], rax
-    mov dword [n_places], 3
+    mov dword [n_places], 4
     xor ebx, ebx
 .place:
     mov rax, [r14+rbx*8]
@@ -441,9 +446,13 @@ func sidebar_click
     cmp dword [mount_dirty], 0
     jne .done                      ; montaje cambiado antes del siguiente dibujo
 .open:
+    mov edi, RECENT_FOLDERS
     cmp ebx, RECENT
+    je .activity
+    cmp ebx, VISITS
     jne .link
     mov edi, ACTIVITY
+.activity:
     call dispatch wrt ..plt
     jmp .done
 .link:
@@ -550,6 +559,8 @@ func sidebar_draw
     mov edi, SHORTCUTS
     call draw_row
     mov edi, RECENT
+    call draw_row
+    mov edi, VISITS
     call draw_row
     mov ebx, 1
     lea r12, [paths]

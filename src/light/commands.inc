@@ -676,6 +676,7 @@ func dispatch
     route FAVORITE, .favorite
     route ADD_SHORTCUT, .shortcut
     route ACTIVITY, .activity
+    route RECENT_FOLDERS, .activity
     route CODE_ITEM, .external
     route TERM_ITEM, .external
     route CODE_HERE, .external
@@ -691,6 +692,11 @@ func dispatch
     call external_open
     jmp .out
 .activity:
+    mov dword [act_mode], 0
+    cmp ebx, RECENT_FOLDERS
+    jne .show_activity
+    mov dword [act_mode], VISIT_RECENT
+.show_activity:
     call activity_open
     jmp .out
 .shortcut:
