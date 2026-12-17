@@ -43,9 +43,8 @@ title_recent:  db "Recientes",0
 ic_recent:     db "ui-recent",0
 title_trash:   db "Papelera",0
 ic_trash:      db "ui-trash",0
-dolphin_bin:   db "dolphin",0
-trash_uri:     db "trash:/",0
-trash_error:   db "No se pudo iniciar Dolphin para abrir la papelera.",0
+trash_folder:  db "Trash/files",0
+trash_error:   db "No se pudo abrir la papelera local.",0
 title_links:   db "Accesos directos",0
 ic_links:      db "ui-shortcut",0
 title_home:    db 'Inicio',0
@@ -126,6 +125,13 @@ func sidebar_init
     mov [r13+8*RECENT], rax
     lea rax, [title_trash]
     mov [r13+8*TRASH], rax
+    ccall g_get_user_data_dir
+    mov rdi, rax
+    lea rsi, [trash_folder]
+    xor edx, edx
+    xor eax, eax
+    ccall g_build_filename
+    mov [r12+8*TRASH], rax
     mov dword [n_places], 5
     xor ebx, ebx
 .place:
@@ -456,19 +462,11 @@ func sidebar_click
 .open:
     cmp ebx, TRASH
     jne .history
-    xor edi, edi
-    xor esi, esi
-    lea rdx, [dolphin_bin]
-    lea rcx, [trash_uri]
-    xor r8d, r8d
-    xor eax, eax
-    ccall g_subprocess_new
-    test rax, rax
-    jz .trash_failed
-    mov rdi, rax
-    call g_object_unref wrt ..plt
-    jmp .done
-.trash_failed:
+    mov rdi, [r12+8*TRASH]
+    mov esi, 0700o
+    ccall g_mkdir_with_parents
+    test eax, eax
+    jz .ordinary
     lea rdi, [trash_error]
     mov esi, 1
     ccall notify_user

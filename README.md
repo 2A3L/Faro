@@ -22,7 +22,7 @@ Pulsa **Ctrl + J** o elige **Visitas** en la barra lateral. Con las flechas izqu
 - **Últimos 7 días** agrupa las visitas de las últimas 168 horas por carpeta.
 - **Por carpeta** cuenta todas las visitas guardadas, sin límite de antigüedad.
 - **Historial** muestra cada entrada con su ruta y su hora local, de la más reciente a la más antigua.
-- **Lugares → Papelera** abre la papelera de KDE en Dolphin para consultar, restaurar o eliminar elementos.
+- **Lugares → Papelera** abre dentro de Faro la carpeta local `$XDG_DATA_HOME/Trash/files` (normalmente `~/.local/share/Trash/files`). No reúne las papeleras de otros discos ni restaura automáticamente a la ubicación original.
 - **Recientes** también se abre desde **Lugares → Recientes**, debajo de **Accesos directos**. Muestra cada carpeta una vez, en orden de última visita. Comparte el límite, la pausa y el borrado con Visitas.
 
 Haz clic en una fila o selecciónala con las flechas y pulsa **Intro** para ir a esa carpeta. También puedes usar la rueda, la barra de desplazamiento, Inicio, Fin, Re Pág y Av Pág. **F5** vuelve a leer el historial. **Esc** cierra el cuadro.

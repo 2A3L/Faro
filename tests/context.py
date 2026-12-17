@@ -32,16 +32,13 @@ with (Path.home() / 'recibos').open('a') as log:
     second.touch()
     expected = []
 
-    def expect(*args):
+    def choose(row, *args, y=194):
+        click(app, 290, y, 3)
+        click(app, 390, y + 7 + 36 * (row - 1) + 18)
         expected.append(list(map(str, args)))
         app.wait(lambda: receipt.read_text().count("\n") >= len(expected), str(args))
         actual = [json.loads(line) for line in receipt.read_text().splitlines()]
         check(actual == expected, f"Argumentos incorrectos: {actual} != {expected}")
-
-    def choose(row, *args, y=194):
-        click(app, 290, y, 3)
-        click(app, 390, y + 7 + 36 * (row - 1) + 18)
-        expect(*args)
 
     with launch(binary, folder.parent, sha256(binary.read_bytes()).digest()) as app:
         app.focus()
@@ -54,12 +51,19 @@ with (Path.home() / 'recibos').open('a') as log:
         choose(4, "code", first, second)
         choose(5, "code", folder, y=350)
         choose(6, "konsole", "--workdir", folder, y=350)
+        trash = root / "data/Trash/files"
+        check(not trash.exists(), "La Papelera debe empezar sin crear")
         click(app, 107, 284)
-        expect("dolphin", "trash:/")
-        app.at(folder)
+        app.at(trash)
+        child = trash / "Carpeta descartada"
+        child.mkdir()
+        app.key("F5", "Home", "Return")
+        app.at(child)
+    check([json.loads(line) for line in receipt.read_text().splitlines()] == expected,
+          "La Papelera lanzó una aplicación externa")
     check(not (root / "fallo").exists(), "Se interpretó el nombre como orden")
     print("OK  Code y Konsole desde selección y fondo, rutas literales y selección múltiple")
-    print("OK  Papelera abre trash:/ en Dolphin y conserva la carpeta de Faro")
+    print("OK  Faro crea la Papelera local y navega por su contenido sin lanzar Dolphin")
 
 
 if __name__ == "__main__":
