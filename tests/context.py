@@ -1,4 +1,4 @@
-"""Comprueba los argumentos del menú contextual sin abrir aplicaciones personales."""
+"""Comprueba el menú contextual y la Papelera sin abrir aplicaciones personales."""
 from hashlib import sha256
 import json
 import os
@@ -15,7 +15,7 @@ def run(binary):
           and Path(os.environ["XAUTHORITY"]).is_relative_to(root), "Se requiere Xvfb aislado")
     receipt = Path.home() / "recibos"
     receipt.touch()
-    for name in ("code", "konsole"):
+    for name in ("code", "konsole", "dolphin"):
         receiver = root / name
         receiver.write_text(f"""#!{sys.executable}
 import json, sys
@@ -32,13 +32,16 @@ with (Path.home() / 'recibos').open('a') as log:
     second.touch()
     expected = []
 
-    def choose(row, *args, y=194):
-        click(app, 290, y, 3)
-        click(app, 390, y + 7 + 36 * (row - 1) + 18)
+    def expect(*args):
         expected.append(list(map(str, args)))
         app.wait(lambda: receipt.read_text().count("\n") >= len(expected), str(args))
         actual = [json.loads(line) for line in receipt.read_text().splitlines()]
         check(actual == expected, f"Argumentos incorrectos: {actual} != {expected}")
+
+    def choose(row, *args, y=194):
+        click(app, 290, y, 3)
+        click(app, 390, y + 7 + 36 * (row - 1) + 18)
+        expect(*args)
 
     with launch(binary, folder.parent, sha256(binary.read_bytes()).digest()) as app:
         app.focus()
@@ -51,8 +54,12 @@ with (Path.home() / 'recibos').open('a') as log:
         choose(4, "code", first, second)
         choose(5, "code", folder, y=350)
         choose(6, "konsole", "--workdir", folder, y=350)
+        click(app, 107, 284)
+        expect("dolphin", "trash:/")
+        app.at(folder)
     check(not (root / "fallo").exists(), "Se interpretó el nombre como orden")
     print("OK  Code y Konsole desde selección y fondo, rutas literales y selección múltiple")
+    print("OK  Papelera abre trash:/ en Dolphin y conserva la carpeta de Faro")
 
 
 if __name__ == "__main__":

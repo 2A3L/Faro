@@ -20,7 +20,8 @@ extern shortcuts_init, shortcuts_path, shortcuts_open
 extern dispatch
 %define VISITS 9
 %define RECENT 10
-%define FAVORITES_START 11
+%define TRASH 11
+%define FAVORITES_START 12
 %define VOLUMES_START   (FAVORITES_START + 64)
 %define ROW_LIMIT       (FAV_REMOVE - SIDE_BASE)
 %define TOP             62
@@ -40,6 +41,11 @@ title_visits:  db "Visitas",0
 ic_visits:     db "ui-visits",0
 title_recent:  db "Recientes",0
 ic_recent:     db "ui-recent",0
+title_trash:   db "Papelera",0
+ic_trash:      db "ui-trash",0
+dolphin_bin:   db "dolphin",0
+trash_uri:     db "trash:/",0
+trash_error:   db "No se pudo iniciar Dolphin para abrir la papelera.",0
 title_links:   db "Accesos directos",0
 ic_links:      db "ui-shortcut",0
 title_home:    db 'Inicio',0
@@ -74,7 +80,7 @@ unavailable:   db 'Espacio no disponible',0
 
 section .data.rel.ro
 titles: dq title_home, title_desktop, title_down, title_docs, title_pics, title_music, title_video, title_root
-icons:  dq ic_home, ic_desktop, ic_down, ic_docs, ic_pics, ic_music, ic_video, ic_disk, ic_links, ic_visits, ic_recent
+icons:  dq ic_home, ic_desktop, ic_down, ic_docs, ic_pics, ic_music, ic_video, ic_disk, ic_links, ic_visits, ic_recent, ic_trash
 
 section .bss
 alignb 8
@@ -118,7 +124,9 @@ func sidebar_init
     mov [r13+8*VISITS], rax
     lea rax, [title_recent]
     mov [r13+8*RECENT], rax
-    mov dword [n_places], 4
+    lea rax, [title_trash]
+    mov [r13+8*TRASH], rax
+    mov dword [n_places], 5
     xor ebx, ebx
 .place:
     mov rax, [r14+rbx*8]
@@ -446,6 +454,26 @@ func sidebar_click
     cmp dword [mount_dirty], 0
     jne .done                      ; montaje cambiado antes del siguiente dibujo
 .open:
+    cmp ebx, TRASH
+    jne .history
+    xor edi, edi
+    xor esi, esi
+    lea rdx, [dolphin_bin]
+    lea rcx, [trash_uri]
+    xor r8d, r8d
+    xor eax, eax
+    ccall g_subprocess_new
+    test rax, rax
+    jz .trash_failed
+    mov rdi, rax
+    call g_object_unref wrt ..plt
+    jmp .done
+.trash_failed:
+    lea rdi, [trash_error]
+    mov esi, 1
+    ccall notify_user
+    jmp .done
+.history:
     mov edi, RECENT_FOLDERS
     cmp ebx, RECENT
     je .activity
@@ -561,6 +589,8 @@ func sidebar_draw
     mov edi, RECENT
     call draw_row
     mov edi, VISITS
+    call draw_row
+    mov edi, TRASH
     call draw_row
     mov ebx, 1
     lea r12, [paths]
