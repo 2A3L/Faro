@@ -95,7 +95,8 @@ install: build/faro
 	mv -f "$(DESTDIR)$(PREFIX)/bin/faro.new" "$(DESTDIR)$(PREFIX)/bin/faro"
 	install -Dm644 assets/icons/logo.svg "$(DESTDIR)$(PREFIX)/share/icons/hicolor/scalable/apps/$(APP_ID).svg"
 	install -d "$(DESTDIR)$(PREFIX)/share/applications"
-	sed 's|^Exec=faro |Exec="$(PREFIX)/bin/faro" |' assets/$(APP_ID).desktop > "$(DESTDIR)$(PREFIX)/share/applications/$(APP_ID).desktop"
+	@case "$(PREFIX)" in *' '*) exe='"$(PREFIX)/bin/faro"' ;; *) exe='$(PREFIX)/bin/faro' ;; esac; \
+	  sed "s|^Exec=faro |Exec=$$exe |" assets/$(APP_ID).desktop > "$(DESTDIR)$(PREFIX)/share/applications/$(APP_ID).desktop"
 uninstall:
 	rm -f "$(DESTDIR)$(PREFIX)/bin/faro" "$(DESTDIR)$(PREFIX)/share/icons/hicolor/scalable/apps/$(APP_ID).svg" "$(DESTDIR)$(PREFIX)/share/applications/$(APP_ID).desktop"
 clean:

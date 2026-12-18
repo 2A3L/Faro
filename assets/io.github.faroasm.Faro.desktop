@@ -6,6 +6,7 @@ Comment=Explora carpetas y previsualiza tus archivos
 Exec=faro %f
 Icon=io.github.faroasm.Faro
 Terminal=false
+MimeType=inode/directory;
 Categories=System;FileTools;FileManager;
 Keywords=archivos;carpetas;explorador;ensamblador;files;asm;
 StartupNotify=true
