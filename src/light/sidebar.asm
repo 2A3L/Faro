@@ -76,6 +76,8 @@ sig_volume_changed: db 'volume-changed',0
 unmounted: db 'No montado',0
 mount_failed: db 'No se pudo montar el volumen.',0
 mount_busy_msg: db 'Montando unidad…',0
+sig_ask_password: db 'ask-password',0
+password_unsupported: db 'El desbloqueo de unidades cifradas no está disponible en Faro.',0
 attrs:         db 'filesystem::size,filesystem::free',0
 size_key:      db 'filesystem::size',0
 free_key:      db 'filesystem::free',0
@@ -94,6 +96,7 @@ alignb 8
 paths:         resq ROW_LIMIT
 volumes:       resq ROW_LIMIT
 mount_busy:    resd 1
+password_needed: resd 1
 alignb 8
 labels:        resq ROW_LIMIT
 monitor:       resq 1
@@ -496,6 +499,18 @@ func space_ready
     call g_object_unref wrt ..plt
     finish
 
+; Rechazar la solicitud si el volumen requiere desbloqueo interactivo.
+func mount_ask_password
+    mov dword [password_needed], 1
+    mov rbx, rdi
+    lea rdi, [password_unsupported]
+    mov esi, 1
+    ccall notify_user
+    mov rdi, rbx
+    mov esi, 1                      ; G_MOUNT_OPERATION_ABORTED
+    ccall g_mount_operation_reply
+    finish
+
 ; GIO conserva el volumen hasta el callback, aun si se desconecta.
 func mount_finished
     mov rbx, rdi
@@ -528,6 +543,11 @@ func mount_finished
     ccall g_free
     jmp .refresh
 .failed:
+    cmp dword [password_needed], 0
+    je .mount_error
+    lea rdi, [password_unsupported]
+    jmp .notice
+.mount_error:
     lea rdi, [mount_failed]
     mov rax, [rsp]
     test rax, rax
@@ -571,12 +591,26 @@ func sidebar_click
     cmp dword [mount_busy], 0
     jne .done
     mov dword [mount_busy], 1
+    mov dword [password_needed], 0
+    mov r13, rdi
+    ccall g_mount_operation_new
+    mov r14, rax
+    mov rdi, r14
+    lea rsi, [sig_ask_password]
+    lea rdx, [mount_ask_password]
+    xor ecx, ecx
+    xor r8d, r8d
+    xor r9d, r9d
+    ccall g_signal_connect_data
+    mov rdi, r13
     xor esi, esi
-    xor edx, edx
+    mov rdx, r14
     xor ecx, ecx
     lea r8, [mount_finished]
     xor r9d, r9d
     ccall g_volume_mount
+    mov rdi, r14
+    ccall g_object_unref
     lea rdi, [mount_busy_msg]
     xor esi, esi
     ccall notify_user

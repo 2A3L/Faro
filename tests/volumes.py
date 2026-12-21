@@ -34,6 +34,7 @@ for failure in (True, False):
         before = len(log.read_text().splitlines())
         click(app, 95, 410)
         app.wait(lambda: len(log.read_text().splitlines()) == before + 1, 'Montaje solicitado')
+        assert log.read_text().splitlines()[-1] == 'mount-auth', 'Falta operación de autenticación'
         if failure:
             time.sleep(.4)
             app.at(root)
@@ -41,6 +42,17 @@ for failure in (True, False):
             app.wait(lambda: len(log.read_text().splitlines()) == before + 2, 'Reintento tras fallo')
         else:
             app.at(target)
+os.environ['FARO_MOCK_PASSWORD'] = '1'
+with launch(binary, root, digest) as app:
+    app.focus()
+    xdo('windowsize', app.wid, 1000, 850)
+    time.sleep(.4)
+    before = len(log.read_text().splitlines())
+    click(app, 95, 410)
+    app.wait(lambda: len(log.read_text().splitlines()) >= before + 2, 'Rechazo de contraseña')
+    assert log.read_text().splitlines()[before:] == ['mount-auth', 'reply-1'], 'Contraseña debe cancelar'
+    app.at(root)
+os.environ.pop('FARO_MOCK_PASSWORD')
 os.environ['FARO_MOCK_MOUNTED'] = '1'
 with launch(binary, root, digest) as app:
     app.focus()
