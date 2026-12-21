@@ -70,6 +70,12 @@ controls:      db 9,10,13,0
 sig_added:     db 'mount-added',0
 sig_removed:   db 'mount-removed',0
 sig_changed:   db 'mount-changed',0
+sig_volume_added: db 'volume-added',0
+sig_volume_removed: db 'volume-removed',0
+sig_volume_changed: db 'volume-changed',0
+unmounted: db 'No montado',0
+mount_failed: db 'No se pudo montar el volumen.',0
+mount_busy_msg: db 'Montando unidad…',0
 attrs:         db 'filesystem::size,filesystem::free',0
 size_key:      db 'filesystem::size',0
 free_key:      db 'filesystem::free',0
@@ -86,6 +92,9 @@ alignb 8
 ; Lugares prestados de GLib. Cada favorito y volumen conserva una copia propia
 ; para no invalidar las zonas de clic al cambiar un vector entre dos pintados.
 paths:         resq ROW_LIMIT
+volumes:       resq ROW_LIMIT
+mount_busy:    resd 1
+alignb 8
 labels:        resq ROW_LIMIT
 monitor:       resq 1
 pending:       resq 1
@@ -169,6 +178,9 @@ func sidebar_init
     connect rbx, added, mount_event
     connect rbx, removed, mount_event
     connect rbx, changed, mount_event
+    connect rbx, volume_added, mount_event
+    connect rbx, volume_removed, mount_event
+    connect rbx, volume_changed, mount_event
     mov dword [mount_dirty], 1
 .done:
     finish
@@ -272,6 +284,42 @@ func refresh_mounts
     mov rdi, [rsp]
     mov rsi, [rel g_object_unref wrt ..got]
     call g_list_free_full wrt ..plt
+    mov rdi, [monitor]
+    ccall g_volume_monitor_get_volumes
+    mov r14, rax
+    mov [rsp], rax
+.volume:
+    test r14, r14
+    jz .volumes_done
+    cmp ebx, ROW_LIMIT
+    jae .volumes_done
+    mov rdi, [r14]
+    ccall g_volume_get_mount
+    test rax, rax
+    jz .unmounted
+    mov rdi, rax
+    ccall g_object_unref
+    jmp .volume_next
+.unmounted:
+    mov edi, ebx
+    call drop_row
+    mov rdi, [r14]
+    ccall g_object_ref
+    lea rdx, [volumes]
+    mov [rdx+rbx*8], rax
+    mov rdi, [r14]
+    ccall g_volume_get_name
+    mov rdi, rax
+    call single_line
+    mov [r13+rbx*8], rax
+    inc ebx
+.volume_next:
+    mov r14, [r14+8]
+    jmp .volume
+.volumes_done:
+    mov rdi, [rsp]
+    mov rsi, [rel g_object_unref wrt ..got]
+    ccall g_list_free_full
     mov r12d, [n_mounts]
     add r12d, VOLUMES_START
     lea eax, [rbx-VOLUMES_START]
@@ -339,6 +387,13 @@ single_line:
 
 func drop_row
     mov ebx, edi
+    lea r12, [volumes]
+    mov rdi, [r12+rbx*8]
+    mov qword [r12+rbx*8], 0
+    test rdi, rdi
+    jz .no_volume
+    ccall g_object_unref
+.no_volume:
     lea r12, [paths]
     mov rdi, [r12+rbx*8]
     mov qword [r12+rbx*8], 0
@@ -441,6 +496,55 @@ func space_ready
     call g_object_unref wrt ..plt
     finish
 
+; GIO conserva el volumen hasta el callback, aun si se desconecta.
+func mount_finished
+    mov rbx, rdi
+    mov qword [rsp], 0
+    lea rdx, [rsp]
+    ccall g_volume_mount_finish
+    mov dword [mount_busy], 0
+    test eax, eax
+    jz .failed
+    mov rdi, rbx
+    ccall g_volume_get_mount
+    test rax, rax
+    jz .refresh
+    mov rdi, rax
+    mov r12, rax
+    ccall g_mount_get_root
+    mov r13, rax
+    mov rdi, r12
+    ccall g_object_unref
+    mov rdi, r13
+    ccall g_file_get_path
+    mov r12, rax
+    mov rdi, r13
+    ccall g_object_unref
+    test r12, r12
+    jz .refresh
+    mov rdi, r12
+    call navigate wrt ..plt
+    mov rdi, r12
+    ccall g_free
+    jmp .refresh
+.failed:
+    lea rdi, [mount_failed]
+    mov rax, [rsp]
+    test rax, rax
+    jz .notice
+    mov rdi, [rax+8]
+.notice:
+    mov esi, 1
+    ccall notify_user
+    mov rdi, [rsp]
+    test rdi, rdi
+    jz .refresh
+    ccall g_error_free
+.refresh:
+    mov dword [mount_dirty], 1
+    ccall queue_update
+    finish
+
 ; Los ID corresponden a posiciones estables, no al número de filas visibles.
 ; En particular, una carpeta XDG ausente no desplaza el resto de los destinos.
 func sidebar_click
@@ -460,6 +564,24 @@ func sidebar_click
     cmp dword [mount_dirty], 0
     jne .done                      ; montaje cambiado antes del siguiente dibujo
 .open:
+    lea rax, [volumes]
+    mov rdi, [rax+rbx*8]
+    test rdi, rdi
+    jz .not_volume
+    cmp dword [mount_busy], 0
+    jne .done
+    mov dword [mount_busy], 1
+    xor esi, esi
+    xor edx, edx
+    xor ecx, ecx
+    lea r8, [mount_finished]
+    xor r9d, r9d
+    ccall g_volume_mount
+    lea rdi, [mount_busy_msg]
+    xor esi, esi
+    ccall notify_user
+    jmp .done
+.not_volume:
     cmp ebx, TRASH
     jne .history
     mov rdi, [r12+8*TRASH]
@@ -825,6 +947,11 @@ func draw_row
     mov rcx, [rax+rbx*8]
     mov edi, 53
     lea esi, [r12+9]
+    lea rax, [volumes]
+    cmp qword [rax+rbx*8], 0
+    je .name_positioned
+    lea esi, [r12+2]
+.name_positioned:
     lea edx, [r13-47]
     mov r8d, 0xcbd7e4
     mov r9d, 14
@@ -834,6 +961,17 @@ func draw_row
     or r9d, BOLD
 .title:
     call text wrt ..plt
+    lea rax, [volumes]
+    cmp qword [rax+rbx*8], 0
+    je .after_status
+    mov edi, 53
+    lea esi, [r12+19]
+    lea edx, [r13-47]
+    lea rcx, [unmounted]
+    mov r8d, MUTED
+    mov r9d, 11
+    call text wrt ..plt
+.after_status:
     test r15d, r15d
     jz .done
     test r14d, 2

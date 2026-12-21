@@ -62,6 +62,7 @@ test-ui: build/faro
 	python3 -B tests/workspaces.py $<
 	python3 -B tests/shortcuts.py $<
 	python3 -B tests/context.py $<
+	python3 -B tests/volumes.py $<
 	python3 -B tests/activity.py $<
 	python3 -B tests/typeahead.py $<
 	python3 -B tests/marquee.py $<

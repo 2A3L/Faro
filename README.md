@@ -204,3 +204,5 @@ Cada proceso usa un perfil nuevo en Xvfb, la misma ventana de 1170 × 744 y carp
 - [actions.asm](src/light/actions.asm) prepara las operaciones que ejecuta el [motor común](src/fs.asm).
 - [sidebar.asm](src/light/sidebar.asm) y [favorites.asm](src/light/favorites.asm) gestionan los accesos, los discos y el espacio disponible.
 - [assets/icons](assets/icons) y [assets/ui](assets/ui) contienen los iconos originales. La interfaz GTK anterior conserva su [descripción](assets/window.ui) y [estilo](assets/faro.css).
+
+En **Equipo**, los volúmenes disponibles sin montar aparecen con el estado **No montado**. Pulsa uno para montarlo y abrirlo. Si el sistema rechaza la operación, Faro muestra el error.
