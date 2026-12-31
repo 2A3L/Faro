@@ -168,7 +168,7 @@ fn run(job: &Job) -> Result<Product, Failure> {
     }
     let file = decode::open_beneath(&job.key.base, &job.key.name)?;
     let len = decode::check_identity(&file, Some(job.key.size), Some(job.key.mtime))?;
-    let decoded = decode::decode_file(file, len)?;
+    let decoded = decode::decode_file(file, len, crate::format::classify(job.key.name.to_bytes()))?;
     let dims = decoded.dimensions();
     Ok(match decoded {
         Decoded::Animation(frames) => Product { dims, scaled: None, full: Some(Full::Animation(Arc::new(frames))) },

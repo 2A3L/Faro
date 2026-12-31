@@ -1,10 +1,11 @@
-//! AVIF, HEIC y JPEG XL mediante FFmpeg dentro de bubblewrap, como las
-//! miniaturas: sin red, sin la carpeta personal y con el archivo ya abierto
-//! como entrada estándar. La salida es un PAM RGBA sin comprimir.
+//! AVIF, HEIC, JPEG XL, PSD, JPEG 2000 y SVG mediante FFmpeg dentro de
+//! bubblewrap, como las miniaturas: sin red, sin la carpeta personal y con el
+//! archivo ya abierto como entrada estándar. La salida es un PAM RGBA sin
+//! comprimir. Para SVG se montan solo las fuentes, en lectura.
 
 use std::fs::File;
-use std::io::{BufRead, BufReader, Read};
-use std::os::unix::process::CommandExt;
+use std::io::{BufRead, BufReader, Read, Seek, SeekFrom};
+use std::os::unix::process::{CommandExt, ExitStatusExt};
 use std::process::{Command, Stdio};
 use std::sync::mpsc;
 use std::time::Duration;
@@ -23,6 +24,22 @@ fn executable(path: &str) -> bool {
 }
 
 pub fn decode(file: File, demuxer: &'static str) -> Result<Pixels, Failure> {
+    if demuxer != "svg_pipe" {
+        return run(file, demuxer, &[]);
+    }
+    // Un SVG se dibuja a 2048 px de ancho para verse nítido a pantalla
+    // completa. Si es tan alto que así pasaría del lado máximo, a 2048 de alto.
+    let retry = file.try_clone().map_err(|_| Failure::Reader)?;
+    match run(file, demuxer, &["-width", "2048", "-keep_ar", "1"]) {
+        Err(Failure::Corrupt | Failure::TooManyPixels) => {
+            (&retry).seek(SeekFrom::Start(0)).map_err(|_| Failure::Corrupt)?;
+            run(retry, demuxer, &["-height", "2048", "-keep_ar", "1"])
+        }
+        other => other,
+    }
+}
+
+fn run(file: File, demuxer: &'static str, input: &[&str]) -> Result<Pixels, Failure> {
     if !executable(SANDBOX) || !executable(FFMPEG) {
         return Err(Failure::Reader);
     }
@@ -31,10 +48,19 @@ pub fn decode(file: File, demuxer: &'static str) -> Result<Pixels, Failure> {
         .args(["--unshare-all", "--die-with-parent", "--new-session"])
         .args(["--ro-bind", FFMPEG, "/helper", "--ro-bind", "/usr/lib", "/usr/lib"])
         .args(["--symlink", "usr/lib", "/lib", "--symlink", "usr/lib", "/lib64"])
-        .args(["--ro-bind-try", "/etc/ld.so.cache", "/etc/ld.so.cache", "--dev", "/dev", "--chdir", "/"])
+        .args(["--ro-bind-try", "/etc/ld.so.cache", "/etc/ld.so.cache", "--dev", "/dev", "--chdir", "/"]);
+    let svg = demuxer == "svg_pipe";
+    if svg {
+        for dir in ["/etc/fonts", "/usr/share/fonts", "/usr/share/fontconfig", "/var/cache/fontconfig"] {
+            command.args(["--ro-bind-try", dir, dir]);
+        }
+    }
+    command
         .args(["--", "/helper", "-nostdin", "-hide_banner", "-loglevel", "error"])
         .args(["-threads", "2", "-max_alloc", "1073741824", "-max_pixels", "100000000"])
-        .args(["-protocol_whitelist", "fd", "-f", demuxer, "-i", "fd:"])
+        .args(["-protocol_whitelist", "fd"])
+        .args(input)
+        .args(["-f", demuxer, "-i", "fd:"])
         .args(["-frames:v", "1", "-an", "-sn", "-dn", "-c:v", "pam", "-pix_fmt", "rgba", "-f", "image2pipe", "pipe:1"])
         .env_clear()
         .env("LANG", "C")
@@ -75,7 +101,8 @@ pub fn decode(file: File, demuxer: &'static str) -> Result<Pixels, Failure> {
     let _ = finished.send(());
     let timed_out = watchdog.join().unwrap_or(false);
     let status = child.wait();
-    if timed_out {
+    // Matado por el plazo o por sus límites de CPU o memoria: no se reintenta.
+    if timed_out || status.as_ref().is_ok_and(|s| s.signal().is_some()) {
         return Err(Failure::Timeout);
     }
     let pixels = output.ok_or(Failure::Reader)??;

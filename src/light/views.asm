@@ -160,7 +160,9 @@ folders:
     group projects, "proyectos","projects","código","codigo","code","src","dev","repos","git"
     dd 0
 extensions:
-    group image, "png","jpg","jpeg","webp","gif","svg","avif","bmp","tiff","tif","heic","heif","jxl","ico","psd","dng","raw"
+    group image, "png","jpg","jpeg","jpe","jfif","webp","gif","svg","svgz","avif","bmp","tiff","tif","heic","heif","jxl","ico","psd","dng","raw"
+    group image, "qoi","tga","pbm","pgm","ppm","pnm","pam","dds","hdr","exr","jp2","j2k","j2c","jpf","jpx"
+    group image, "cr2","cr3","crw","nef","nrw","arw","srf","sr2","orf","rw2","raf","pef","srw","3fr","iiq","erf","kdc","dcr","mos","mef","mrw","x3f","rwl"
     group pdf, "pdf"
     group text, "txt","md","rst","rtf","log","doc","docx","odt","epub","tex","pages"
     group audio, "mp3","ogg","opus","flac","wav","m4a","aac","wma","mid","aiff"

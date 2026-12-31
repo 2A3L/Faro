@@ -43,6 +43,18 @@ extern open, fstat, read, close
 %define MPEGTS      14
 %define FLV         15
 %define ASF         16
+; Imágenes que el visor lee y cuya miniatura hace FFmpeg con un lector fijo.
+%define SVG         17
+%define PSD         18
+%define J2K         19
+%define QOI         20
+%define DDS         21
+%define EXR         22
+%define HDR         23
+%define PBM         24
+%define PGM         25
+%define PPM         26
+%define PAM         27
 %define PDF_LIMIT   (64 * 1024 * 1024)
 %define VIDEO_LIMIT (64 * 1024 * 1024 * 1024)
 %define THUMB_LIMIT (2 * 1024 * 1024)
@@ -95,6 +107,17 @@ suffixes:
     formats MPEGTS, "mts","m2ts"    ; .ts conserva la vista de código
     formats FLV, "flv"
     formats ASF, "wmv"
+    formats SVG, "svg"
+    formats PSD, "psd"
+    formats J2K, "jp2","j2k","j2c","jpf","jpx"
+    formats QOI, "qoi"
+    formats DDS, "dds"
+    formats EXR, "exr"
+    formats HDR, "hdr"
+    formats PBM, "pbm"
+    formats PGM, "pgm"
+    formats PPM, "ppm","pnm"
+    formats PAM, "pam"
 suffixes_end:
 %unmacro formats 2-*
 align 16
@@ -481,9 +504,12 @@ func classify
 
 ; eax = formato. Vídeos por descriptor, sin copiar el archivo a RAM.
 input_limit:
+    cmp eax, SVG                    ; las imágenes de FFmpeg, como las demás
+    jae .still
     cmp eax, PDF
     ja .video
     je .document
+.still:
     mov eax, MAX_BYTES
     ret
 .document:
@@ -1238,6 +1264,17 @@ dem_mpeg:     db "mpeg",0
 dem_ts:       db "mpegts",0
 dem_flv:      db "flv",0
 dem_asf:      db "asf",0
+dem_svg:      db "svg_pipe",0
+dem_psd:      db "psd_pipe",0
+dem_j2k:      db "j2k_pipe",0
+dem_qoi:      db "qoi_pipe",0
+dem_dds:      db "dds_pipe",0
+dem_exr:      db "exr_pipe",0
+dem_hdr:      db "hdr_pipe",0
+dem_pbm:      db "pbm_pipe",0
+dem_pgm:      db "pgm_pipe",0
+dem_ppm:      db "ppm_pipe",0
+dem_pam:      db "pam_pipe",0
 align 8
 ; Pares (rlim_cur, rlim_max) para el hijo, en segundos o bytes.
 limit_cpu:    dq 3,3
@@ -1272,6 +1309,11 @@ align 8
 demuxers:
     dq 0,0,dem_gif,dem_tiff,dem_bmp,dem_mov,dem_jxl,dem_ico,0,dem_mov
     dq dem_mkv,dem_avi,dem_ogg,dem_mpeg,dem_ts,dem_flv,dem_asf
+    dq dem_svg,dem_psd,dem_j2k,dem_qoi,dem_dds,dem_exr,dem_hdr
+    dq dem_pbm,dem_pgm,dem_ppm,dem_pam
+%if ($ - demuxers) / 8 != PAM + 1
+    %error "La tabla de lectores debe tener una entrada por formato"
+%endif
 media_env:
     args "LANG=C","HOME=/nonexistent"
     dq 0
@@ -1287,6 +1329,11 @@ pdf_args:
     dq 0
 av_args:
     isolate decoder_av
+    ; Solo lectura: el texto de un SVG necesita las fuentes del sistema.
+    args "--ro-bind-try","/etc/fonts","/etc/fonts"
+    args "--ro-bind-try","/usr/share/fonts","/usr/share/fonts"
+    args "--ro-bind-try","/usr/share/fontconfig","/usr/share/fontconfig"
+    args "--ro-bind-try","/var/cache/fontconfig","/var/cache/fontconfig"
     args "--","/helper","-nostdin","-hide_banner","-loglevel","error"
     args "-cpucount","1","-threads","1","-filter_threads","1"
     args "-max_alloc","134217728","-max_pixels","36000000","-max_streams","32"
@@ -1440,7 +1487,7 @@ media_signature:
     jmp .reject
 .asf:
     cmp esi, ASF
-    jne .reject
+    jne .stills
     mov rax, 0x11cf668e75b22630
     cmp [rdi], rax
     jne .reject
@@ -1453,6 +1500,104 @@ media_signature:
 .reject:
     xor eax, eax
     ret
+.stills:
+    cmp esi, SVG
+    jne .psd
+    ; Texto XML: BOM UTF-8 opcional y espacios antes de «<».
+    xor ecx, ecx
+    cmp word [rdi], 0xbbef
+    jne .svg_space
+    cmp byte [rdi + 2], 0xbf
+    jne .svg_space
+    mov ecx, 3
+.svg_space:
+    cmp ecx, edx
+    jae .reject
+    movzx eax, byte [rdi + rcx]
+    cmp al, '<'
+    je .accept
+    cmp al, ' '
+    je .svg_next
+    sub al, 9                       ; \t \n \v \f \r
+    cmp al, 4
+    ja .reject
+.svg_next:
+    inc ecx
+    jmp .svg_space
+.psd:
+    cmp esi, PSD
+    jne .j2k
+    cmp dword [rdi], "8BPS"
+    jne .reject
+    cmp word [rdi + 4], 0x0100      ; versión 1; FFmpeg no lee PSB
+    je .accept
+    jmp .reject
+.j2k:
+    cmp esi, J2K
+    jne .qoi
+    cmp dword [rdi], 0x51ff4fff     ; flujo de código desnudo
+    je .accept
+    cmp dword [rdi], 0x0c000000
+    jne .reject
+    cmp dword [rdi + 4], "jP  "
+    jne .reject
+    cmp dword [rdi + 8], 0x0a870a0d
+    je .accept
+    jmp .reject
+.qoi:
+    cmp esi, QOI
+    jne .dds
+    cmp dword [rdi], "qoif"
+    je .accept
+    jmp .reject
+.dds:
+    cmp esi, DDS
+    jne .exr
+    cmp dword [rdi], "DDS "
+    je .accept
+    jmp .reject
+.exr:
+    cmp esi, EXR
+    jne .hdr
+    cmp dword [rdi], 0x01312f76
+    je .accept
+    jmp .reject
+.hdr:
+    cmp esi, HDR
+    jne .netpbm
+    mov rax, "#?RADIAN"             ; la misma firma que exige el visor
+    cmp [rdi], rax
+    jne .reject
+    cmp word [rdi + 8], "CE"
+    je .accept
+    jmp .reject
+.netpbm:
+    ; PBM P1/P4, PGM P2/P5, PPM P3/P6 y PAM P7.
+    cmp byte [rdi], 'P'
+    jne .reject
+    movzx eax, byte [rdi + 1]
+    mov ecx, '1'
+    mov r8d, '4'
+    cmp esi, PBM
+    je .netpbm_kind
+    mov ecx, '2'
+    mov r8d, '5'
+    cmp esi, PGM
+    je .netpbm_kind
+    mov ecx, '3'
+    mov r8d, '6'
+    cmp esi, PPM
+    je .netpbm_kind
+    mov ecx, '7'
+    mov r8d, '7'
+    cmp esi, PAM
+    jne .reject
+.netpbm_kind:
+    cmp eax, ecx
+    je .accept
+    cmp eax, r8d
+    je .accept
+    jmp .reject
 
 ; API interna: (fd abierto, formato, generación) -> eax = memfd PNG o -1,
 ; edx = bytes. El descriptor de entrada sigue perteneciendo al worker.

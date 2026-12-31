@@ -9,6 +9,7 @@ mod decode;
 mod ffi;
 mod format;
 mod pixels;
+mod raw;
 mod sandbox;
 mod state;
 

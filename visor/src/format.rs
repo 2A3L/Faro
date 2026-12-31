@@ -8,6 +8,12 @@ pub enum Kind {
     Heif,
     /// JPEG XL mediante FFmpeg aislado con bubblewrap.
     Jxl,
+    /// SVG y SVGZ, dibujados con resvg. El texto XML no tiene firma binaria.
+    Svg,
+    /// RAW de cámara: se muestra la vista previa JPEG que llevan dentro.
+    Raw,
+    /// Targa, el único formato admitido sin firma en la cabecera.
+    Tga,
 }
 
 /// Tamaño máximo del archivo de entrada.
@@ -26,9 +32,15 @@ pub fn classify(name: &[u8]) -> Option<Kind> {
     let ext = &lower[..ext.len()];
     match ext {
         b"jpg" | b"jpeg" | b"jpe" | b"jfif" | b"png" | b"webp" | b"gif" | b"bmp" | b"tif"
-        | b"tiff" | b"ico" => Some(Kind::Native),
+        | b"tiff" | b"ico" | b"qoi" | b"pbm" | b"pgm" | b"ppm" | b"pnm" | b"pam" | b"dds"
+        | b"hdr" | b"exr" | b"psd" | b"jp2" | b"j2k" | b"j2c" | b"jpf" | b"jpx" => Some(Kind::Native),
         b"avif" | b"heic" | b"heif" => Some(Kind::Heif),
         b"jxl" => Some(Kind::Jxl),
+        b"svg" | b"svgz" => Some(Kind::Svg),
+        b"tga" => Some(Kind::Tga),
+        b"dng" | b"cr2" | b"cr3" | b"crw" | b"nef" | b"nrw" | b"arw" | b"srf" | b"sr2" | b"orf"
+        | b"rw2" | b"raf" | b"pef" | b"srw" | b"3fr" | b"iiq" | b"erf" | b"kdc" | b"dcr"
+        | b"mos" | b"mef" | b"mrw" | b"x3f" | b"rwl" | b"raw" => Some(Kind::Raw),
         _ => None,
     }
 }
@@ -46,7 +58,11 @@ mod tests {
         assert_eq!(classify(b".png"), None);
         assert_eq!(classify(b"sin_extension"), None);
         assert_eq!(classify(b"nota.txt"), None);
-        assert_eq!(classify(b"x.svg"), None);
+        assert_eq!(classify(b"x.svg"), Some(Kind::Svg));
+        assert_eq!(classify(b"x.SVGZ"), Some(Kind::Svg));
+        assert_eq!(classify(b"foto.NEF"), Some(Kind::Raw));
+        assert_eq!(classify(b"x.tga"), Some(Kind::Tga));
+        assert_eq!(classify(b"x.exr"), Some(Kind::Native));
         assert_eq!(classify(b"x.jpeg2"), None);
     }
 }

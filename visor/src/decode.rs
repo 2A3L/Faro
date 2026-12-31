@@ -14,7 +14,7 @@ use image::codecs::webp::WebPDecoder;
 use image::metadata::Orientation;
 use image::{AnimationDecoder, DynamicImage, ImageDecoder, ImageError, ImageFormat, ImageReader, Limits};
 
-use crate::format::MAX_FILE_BYTES;
+use crate::format::{Kind, MAX_FILE_BYTES};
 use crate::pixels::Pixels;
 use crate::sandbox;
 
@@ -87,6 +87,7 @@ pub enum Failure {
     Memory,
     Reader,
     Timeout,
+    NoPreview,
 }
 
 impl Failure {
@@ -103,6 +104,7 @@ impl Failure {
             Failure::Memory => "No hay memoria suficiente para abrir la imagen.",
             Failure::Reader => "Para este formato hacen falta bubblewrap y FFmpeg.",
             Failure::Timeout => "El lector tardó demasiado en abrir la imagen.",
+            Failure::NoPreview => "Este RAW no incluye una vista previa JPEG que Faro pueda mostrar.",
         }
     }
 }
@@ -174,16 +176,34 @@ pub fn check_identity(file: &File, size: Option<i64>, mtime: Option<i64>) -> Res
 pub fn decode_path(path: &Path) -> Result<Decoded, Failure> {
     let file = File::open(path).map_err(|_| Failure::Missing)?;
     let len = check_identity(&file, None, None)?;
-    decode_file(file, len)
+    let hint = path.file_name().and_then(|n| crate::format::classify(std::os::unix::ffi::OsStrExt::as_bytes(n)));
+    decode_file(file, len, hint)
 }
 
 enum Route {
     Native(ImageFormat),
     External(&'static str),
+    Raw,
+}
+
+/// Texto que puede ser SVG (tras BOM y espacios) o un SVGZ comprimido.
+fn svg_like(head: &[u8]) -> bool {
+    let head = head.strip_prefix(b"\xef\xbb\xbf").unwrap_or(head);
+    let start = head.iter().position(|b| !b.is_ascii_whitespace()).unwrap_or(head.len());
+    head[start..].starts_with(b"<") || head.starts_with(&[0x1f, 0x8b])
 }
 
 /// El contenido decide la ruta, no la extensión: hay HEIC guardados como .jpg.
-fn route(head: &[u8]) -> Option<Route> {
+/// La extensión solo decide lo que no tiene firma (SVG, Targa) y los RAW, que
+/// empiezan como un TIFF cualquiera.
+fn route(head: &[u8], hint: Option<Kind>) -> Option<Route> {
+    match hint {
+        Some(Kind::Raw) => return Some(Route::Raw),
+        // SVG y SVGZ los dibuja librsvg dentro del aislamiento: un SVG hostil
+        // puede pedir memoria y tiempo sin cota, y allí se puede matar.
+        Some(Kind::Svg) if svg_like(head) => return Some(Route::External("svg_pipe")),
+        _ => {}
+    }
     if head.len() >= 12 && &head[4..8] == b"ftyp" {
         let brand = &head[8..12];
         if [b"avif", b"avis", b"mif1", b"msf1", b"heic", b"heix", b"hevc", b"hevx", b"heim", b"heis"]
@@ -196,32 +216,54 @@ fn route(head: &[u8]) -> Option<Route> {
     if head.starts_with(&[0xff, 0x0a]) || head.starts_with(&[0, 0, 0, 0x0c, b'J', b'X', b'L', b' ', 0x0d, 0x0a, 0x87, 0x0a]) {
         return Some(Route::External("jpegxl_pipe"));
     }
-    match image::guess_format(head).ok()? {
-        f @ (ImageFormat::Jpeg
-        | ImageFormat::Png
-        | ImageFormat::WebP
-        | ImageFormat::Gif
-        | ImageFormat::Bmp
-        | ImageFormat::Tiff
-        | ImageFormat::Ico) => Some(Route::Native(f)),
+    // PSD (versión 1; FFmpeg no lee PSB) y JPEG 2000, en contenedor o desnudo.
+    if head.starts_with(b"8BPS\0\x01") {
+        return Some(Route::External("psd_pipe"));
+    }
+    if head.starts_with(&[0, 0, 0, 0x0c, b'j', b'P', b' ', b' ', 0x0d, 0x0a, 0x87, 0x0a]) || head.starts_with(&[0xff, 0x4f, 0xff, 0x51]) {
+        return Some(Route::External("j2k_pipe"));
+    }
+    match image::guess_format(head) {
+        Ok(
+            f @ (ImageFormat::Jpeg
+            | ImageFormat::Png
+            | ImageFormat::WebP
+            | ImageFormat::Gif
+            | ImageFormat::Bmp
+            | ImageFormat::Tiff
+            | ImageFormat::Ico
+            | ImageFormat::Qoi
+            | ImageFormat::Pnm
+            | ImageFormat::Dds
+            | ImageFormat::Hdr
+            | ImageFormat::OpenExr),
+        ) => Some(Route::Native(f)),
+        _ if hint == Some(Kind::Tga) => Some(Route::Native(ImageFormat::Tga)),
         _ => None,
     }
 }
 
-pub fn decode_file(file: File, len: u64) -> Result<Decoded, Failure> {
+fn read_all(file: &File, len: u64) -> Result<Vec<u8>, Failure> {
+    if len > MAX_FILE_BYTES {
+        return Err(Failure::FileTooLarge);
+    }
+    let mut bytes = Vec::new();
+    bytes.try_reserve_exact(len as usize).map_err(|_| Failure::Memory)?;
+    file.take(MAX_FILE_BYTES + 1).read_to_end(&mut bytes).map_err(|_| Failure::Corrupt)?;
+    if bytes.len() as u64 > MAX_FILE_BYTES {
+        return Err(Failure::FileTooLarge);
+    }
+    Ok(bytes)
+}
+
+/// `hint` es la clase que la extensión del nombre sugiere, si la hay.
+pub fn decode_file(file: File, len: u64, hint: Option<Kind>) -> Result<Decoded, Failure> {
     let mut head = [0u8; 64];
     let got = file.read_at(&mut head, 0).map_err(|_| Failure::Corrupt)?;
-    match route(&head[..got]).ok_or(Failure::Unsupported)? {
+    match route(&head[..got], hint).ok_or(Failure::Unsupported)? {
         Route::External(demuxer) => sandbox::decode(file, demuxer).map(Decoded::Still),
-        Route::Native(format) => {
-            let mut bytes = Vec::new();
-            bytes.try_reserve_exact(len as usize).map_err(|_| Failure::Memory)?;
-            (&file).take(MAX_FILE_BYTES + 1).read_to_end(&mut bytes).map_err(|_| Failure::Corrupt)?;
-            if bytes.len() as u64 > MAX_FILE_BYTES {
-                return Err(Failure::FileTooLarge);
-            }
-            decode_native(&bytes, format)
-        }
+        Route::Native(format) => decode_native(&read_all(&file, len)?, format),
+        Route::Raw => crate::raw::decode(&read_all(&file, len)?),
     }
 }
 
@@ -305,18 +347,48 @@ fn ico_png(bytes: &[u8]) -> Option<&[u8]> {
 }
 
 fn still(bytes: &[u8], format: ImageFormat) -> Result<Decoded, Failure> {
+    still_with(bytes, format, None)
+}
+
+/// `fallback` orienta la imagen cuando no trae la suya (vistas previas de RAW).
+pub fn still_with(bytes: &[u8], format: ImageFormat, fallback: Option<Orientation>) -> Result<Decoded, Failure> {
     let mut reader = ImageReader::with_format(Cursor::new(bytes), format);
     reader.limits(limits());
     let mut decoder = reader.into_decoder().map_err(map_error)?;
     let (w, h) = decoder.dimensions();
     check_dimensions(w, h)?;
-    // Decodificado, posible conversión a RGBA8 y resultado ARGB32.
+    let linear = matches!(format, ImageFormat::Hdr | ImageFormat::OpenExr);
+    // Decodificado, posible conversión a RGBA8 (o RGBA32F en HDR) y resultado ARGB32.
     let pixels = w as u64 * h as u64;
-    let _grant = admit(decoder.total_bytes() + pixels * 8);
-    let orientation = decoder.orientation().unwrap_or(Orientation::NoTransforms);
+    let _grant = admit(decoder.total_bytes() + pixels * if linear { 24 } else { 8 });
+    let mut orientation = decoder.orientation().unwrap_or(Orientation::NoTransforms);
+    if orientation == Orientation::NoTransforms {
+        orientation = fallback.unwrap_or(orientation);
+    }
     let mut image = DynamicImage::from_decoder(decoder).map_err(map_error)?;
+    if linear {
+        image = display_linear(image).ok_or(Failure::Memory)?;
+    }
     image.apply_orientation(orientation);
     Pixels::from_dynamic(image).map(Decoded::Still).ok_or(Failure::Memory)
+}
+
+/// HDR y EXR guardan luz lineal: se recorta a [0, 1] y se codifica en sRGB.
+fn display_linear(image: DynamicImage) -> Option<DynamicImage> {
+    fn encode(c: f32) -> u8 {
+        let c = if c.is_nan() { 0.0 } else { c.clamp(0.0, 1.0) };
+        let s = if c <= 0.003_130_8 { 12.92 * c } else { 1.055 * c.powf(1.0 / 2.4) - 0.055 };
+        (s * 255.0 + 0.5) as u8
+    }
+    let source = image.into_rgba32f();
+    let (w, h) = source.dimensions();
+    let mut out = Vec::new();
+    out.try_reserve_exact(w as usize * h as usize * 4).ok()?;
+    for p in source.as_raw().chunks_exact(4) {
+        let alpha = if p[3].is_nan() { 1.0 } else { p[3].clamp(0.0, 1.0) };
+        out.extend_from_slice(&[encode(p[0]), encode(p[1]), encode(p[2]), (alpha * 255.0 + 0.5) as u8]);
+    }
+    image::RgbaImage::from_raw(w, h, out).map(DynamicImage::ImageRgba8)
 }
 
 fn animation_estimate(w: u32, h: u32) -> u64 {
@@ -362,12 +434,24 @@ mod tests {
 
     #[test]
     fn routes_by_content() {
-        assert!(matches!(route(b"\xff\xd8\xff\xe0\0\x10JFIF\0"), Some(Route::Native(ImageFormat::Jpeg))));
-        assert!(matches!(route(b"\0\0\0\x1cftypheic\0\0\0\0"), Some(Route::External("mov"))));
-        assert!(matches!(route(b"\0\0\0\x1cftypavif\0\0\0\0"), Some(Route::External("mov"))));
-        assert!(matches!(route(&[0xff, 0x0a, 0, 0]), Some(Route::External("jpegxl_pipe"))));
-        assert!(route(b"<svg xmlns=").is_none());
-        assert!(route(b"%PDF-1.7").is_none());
+        assert!(matches!(route(b"\xff\xd8\xff\xe0\0\x10JFIF\0", None), Some(Route::Native(ImageFormat::Jpeg))));
+        assert!(matches!(route(b"\0\0\0\x1cftypheic\0\0\0\0", None), Some(Route::External("mov"))));
+        assert!(matches!(route(b"\0\0\0\x1cftypavif\0\0\0\0", None), Some(Route::External("mov"))));
+        assert!(matches!(route(&[0xff, 0x0a, 0, 0], None), Some(Route::External("jpegxl_pipe"))));
+        assert!(route(b"<svg xmlns=", None).is_none());
+        assert!(route(b"%PDF-1.7", None).is_none());
+        assert!(matches!(route(b"\xef\xbb\xbf  <svg xmlns=", Some(Kind::Svg)), Some(Route::External("svg_pipe"))));
+        assert!(matches!(route(&[0x1f, 0x8b, 8, 0], Some(Kind::Svg)), Some(Route::External("svg_pipe"))));
+        assert!(route(b"%PDF-1.7", Some(Kind::Svg)).is_none());
+        // Un RAW empieza como un TIFF, pero la extensión manda.
+        assert!(matches!(route(b"II*\0\x08\0\0\0", Some(Kind::Raw)), Some(Route::Raw)));
+        assert!(matches!(route(b"II*\0\x08\0\0\0", None), Some(Route::Native(ImageFormat::Tiff))));
+        assert!(matches!(route(b"8BPS\0\x01\0\0", None), Some(Route::External("psd_pipe"))));
+        assert!(route(b"8BPS\0\x02\0\0", None).is_none());
+        assert!(matches!(route(&[0, 0, 0, 0x0c, b'j', b'P', b' ', b' ', 0x0d, 0x0a, 0x87, 0x0a], None), Some(Route::External("j2k_pipe"))));
+        assert!(matches!(route(b"qoif\0\0\0\x01", None), Some(Route::Native(ImageFormat::Qoi))));
+        assert!(matches!(route(b"\0\0\x02\0\0\0", Some(Kind::Tga)), Some(Route::Native(ImageFormat::Tga))));
+        assert!(route(b"\0\0\x02\0\0\0", None).is_none());
     }
 
     #[test]

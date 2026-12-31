@@ -137,6 +137,29 @@ def media_cases(folder):
             f = folder / ("foto." + ext)
             first.save(f)
             cases.append(f)
+        # Imágenes que el visor lee y cuya miniatura también hace FFmpeg.
+        png = folder / ".origen.png"
+        first.save(png)
+        for name, codec in [("foto.qoi", "qoi"), ("foto.ppm", "ppm"), ("foto.pam", "pam"),
+                            ("foto.exr", "exr"), ("foto.hdr", "hdr"), ("foto.jp2", "jpeg2000")]:
+            subprocess.run(["/usr/bin/ffmpeg", "-nostdin", "-loglevel", "error", "-i", png,
+                            "-c:v", codec, folder / name], check=True, timeout=10)
+            cases.append(folder / name)
+        png.unlink()
+        svg = folder / "dibujo.svg"
+        svg.write_text('<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180">'
+                       '<rect width="320" height="180" fill="rgb(245,60,25)"/></svg>')
+        cases.append(svg)
+        w, h = first.size
+        psd = folder / "capas.psd"
+        psd.write_bytes(b"8BPS" + struct.pack(">H6xHIIHH", 1, 3, h, w, 8, 3)
+                        + bytes(14) + b"".join(bytes([ch]) * (w * h) for ch in (245, 60, 25)))
+        cases.append(psd)
+        dds = folder / "textura.dds"
+        head = [124, 0x81007, h, w, w * h // 2] + [0] * 13 + [32, 4, 0x31545844] + [0] * 5 + [0x1000] + [0] * 4
+        red = (245 >> 3) << 11 | (60 >> 2) << 5 | 25 >> 3
+        dds.write_bytes(b"DDS " + struct.pack("<31I", *head) + struct.pack("<HHI", red, red, 0) * (w * h // 16))
+        cases.append(dds)
         movie = folder / "- colores ; $ [1].MP4"
         subprocess.run(["/usr/bin/ffmpeg", "-nostdin", "-loglevel", "error", "-f", "lavfi",
                         "-i", "color=c=0xf53c19:size=320x180:rate=10", "-t", "0.3",
