@@ -339,6 +339,9 @@ func set_line
     mov eax,2                     ; PANGO_ELLIPSIZE_MIDDLE para rutas
     test r13d,MIDDLE_ELLIPSIS
     cmovnz esi,eax
+    mov eax,1                     ; PANGO_ELLIPSIZE_START
+    test r13d,START_ELLIPSIS
+    cmovnz esi,eax
     ccall pango_layout_set_ellipsize
     mov rdi,rbx
     mov esi,-1                    ; restablecer una línea tras un mosaico

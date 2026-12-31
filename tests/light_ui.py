@@ -123,7 +123,13 @@ def launch(binary, folder, digest):
     with tempfile.TemporaryFile() as log:
         process = subprocess.Popen([binary, folder], stdout=log, stderr=log)
         try:
-            check(sha256(Path(f"/proc/{process.pid}/exe").read_bytes()).digest() == digest,
+            # Popen puede volver mientras el hijo aún es el intérprete de Python.
+            exe, launcher = Path(f"/proc/{process.pid}/exe"), os.path.realpath(sys.executable)
+            for _ in range(200):
+                if os.readlink(exe) != launcher:
+                    break
+                time.sleep(0.01)
+            check(sha256(exe.read_bytes()).digest() == digest,
                   "Se sustituyó el ejecutable durante la prueba")
             app = Window(process, folder)
             yield app
@@ -371,11 +377,11 @@ def run(binary):
     print("OK  Ctrl+D y persistencia entre procesos", flush=True)
 
 
-def isolated(binary, driver=__file__):
+def isolated(binary, driver=__file__, lang="C.UTF-8"):
     with tempfile.TemporaryDirectory(prefix="faro-light-", dir="/tmp") as tmp:
         root = Path(tmp)
         env = {
-            "PATH": os.environ["PATH"], "LANG": "C.UTF-8", "SDL_VIDEO_DRIVER": "x11",
+            "PATH": os.environ["PATH"], "LANG": lang, "SDL_VIDEO_DRIVER": "x11",
             "SDL_VIDEO_X11_NET_WM_BYPASS_COMPOSITOR": "0", "GIO_USE_VFS": "local",
             "GSETTINGS_BACKEND": "memory", "LIBGL_ALWAYS_SOFTWARE": "1",
             "MESA_SHADER_CACHE_DISABLE": "true",

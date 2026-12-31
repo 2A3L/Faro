@@ -100,7 +100,7 @@ arr_up:         db "↑",0
 arr_down:       db "↓",0
 size_dir:       db "—",0
 date_fmt:       db "%d %b %Y, %H:%M",0
-word_break:     db " -",0
+word_break:     db " -/",0        ; Pango también parte las rutas tras «/»
 ic_folder_link: db "folder-link",0
 links_title:    db "Aún no hay accesos directos",0
 links_hint:     db "Haz clic derecho en un archivo o carpeta y elige «Agregar a accesos directos».",0
@@ -1361,6 +1361,62 @@ func row_data
     finish
 
 ; draw_cell(index,x,y,w). El contorno distingue foco de selección múltiple.
+; tile_path(x, y, ancho, etiqueta, última «/», tamaño). La carpeta se recorta
+; por delante para conservar la más cercana; el nombre, por el medio para
+; conservar su principio y su extensión.
+func tile_path
+    mov ebx, edi
+    mov r12d, esi
+    mov r13d, edx
+    mov r14, rcx
+    mov r15, r8
+    mov [rsp], r9d
+    sub rsp, 512
+    mov rsi, r14
+    mov rdx, r15
+    sub rdx, r14
+    cmp rdx, 500
+    jbe .copy
+    lea rsi, [r15 - 500]
+.boundary:
+    mov al, [rsi]                    ; no empezar en mitad de un carácter
+    and al, 0xc0
+    cmp al, 0x80
+    jne .measure
+    inc rsi
+    jmp .boundary
+.measure:
+    mov rdx, r15
+    sub rdx, rsi
+.copy:
+    mov [rsp + 520], rdx
+    mov rdi, rsp
+    ccall memcpy
+    mov rdx, [rsp + 520]
+    mov byte [rsp + rdx], 0
+    mov edi, ebx
+    mov esi, r12d
+    mov edx, r13d
+    mov rcx, rsp
+    mov r8d, MUTED
+    mov r9d, [rsp + 512]
+    or r9d, CENTER | START_ELLIPSIS
+    ccall text
+    mov eax, [rsp + 512]
+    mov esi, eax
+    shr esi, 2
+    lea esi, [rsi + rax + 1]         ; la altura de línea de TWO_LINES
+    add esi, r12d
+    mov edi, ebx
+    mov edx, r13d
+    lea rcx, [r15 + 1]
+    mov r8d, INK
+    mov r9d, [rsp + 512]
+    or r9d, CENTER | MIDDLE_ELLIPSIS
+    ccall text
+    add rsp, 512
+    finish
+
 func draw_cell
     mov ebx, edi
     mov r12d, esi
@@ -1465,6 +1521,24 @@ func draw_cell
     add r12d, r14d
     mov r14d, eax
 .label:
+    ; En la galería, la carpeta va en una línea y el nombre debajo.
+    cmp dword [gallery_mode], 0
+    je .whole
+    mov rdi, [r15 + Item.label]
+    mov esi, '/'
+    ccall strrchr
+    test rax, rax
+    jz .whole
+    mov edi, r12d
+    mov esi, [label_top]
+    add esi, r13d
+    mov edx, r14d
+    mov rcx, [r15 + Item.label]
+    mov r8, rax
+    mov r9d, [label_px]
+    call tile_path
+    jmp .end
+.whole:
     mov edi, r12d
     mov esi, [label_top]
     add esi, r13d

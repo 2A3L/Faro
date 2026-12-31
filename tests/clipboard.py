@@ -209,7 +209,10 @@ def exchange(client):
                 reply(request)
                 check(wait_for(client, lambda: client.received() == (op, SOURCE)), request)
                 client.clear()
-                check(client.received() == (op, SOURCE), "Se borró un portapapeles ajeno")
+                # Una lectura X11 suelta puede volver vacía y la siguiente acierta.
+                # Un borrado real no se recupera: el otro proceso no vuelve a ofrecer.
+                check(wait_for(client, lambda: client.received() == (op, SOURCE), 1),
+                      "Se borró un portapapeles ajeno")
             for name in OFFERS:
                 if name.startswith("bad_"):
                     reply(name)

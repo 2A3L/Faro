@@ -48,11 +48,14 @@ gallery_one: db "1 imagen",0
 gallery_sel: db "%u seleccionadas   ·   %u imágenes",0
 gallery_one_sel: db "1 seleccionada   ·   %u imágenes",0
 gallery_only: db "1 imagen seleccionada",0
+gallery_filter: db "%u imágenes coinciden",0
+gallery_one_filter: db "1 imagen coincide",0
 section .data.rel.ro
 align 8
 gallery_words:
     dq count_fmt, gallery_count, one_fmt, gallery_one, sel_fmt, gallery_sel
-    dq one_sel, gallery_one_sel, only_sel, gallery_only, 0
+    dq one_sel, gallery_one_sel, only_sel, gallery_only
+    dq filter_fmt, gallery_filter, one_filter, gallery_one_filter, 0
 section .rodata
 section .bss
 alignb 8

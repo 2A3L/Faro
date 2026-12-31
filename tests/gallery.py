@@ -7,6 +7,7 @@ Comprueba píxeles reales de la ventana en Xvfb con imágenes generadas aquí.
 from hashlib import sha256
 import os
 from pathlib import Path
+import subprocess
 import sys
 import time
 
@@ -202,10 +203,40 @@ def run(binary):
         app.wait(listing, "Cambiar de carpeta termina la galería")
         print("OK  Ctrl+G alterna la galería y navegar la termina", flush=True)
 
+        # Ordenar por nombre agrupa por carpeta: primero las imágenes de la
+        # carpeta y después las de cada subcarpeta. Por nombre de archivo
+        # «ab.png» no sería la primera; por ruta, «a/sub/m.png» iría en medio y
+        # con la colación de un idioma real «ab.png» quedaría entre «a/a.png»
+        # y «a/z.png».
+        order = home / "orden"
+        (order / "a" / "sub").mkdir(parents=True)
+        for path, color in (("a/a.png", GREEN), ("a/z.png", BLUE), ("a/sub/m.png", YELLOW),
+                            ("ab.png", RED)):
+            Image.new("RGB", (640, 480), color).save(order / path)
+        app.go(order)
+        app.key("ctrl+g")
+        app.wait(lambda: not listing(), "Abrir la galería de otra carpeta")
+        time.sleep(0.4)
+        card("Home", RED, "Las imágenes de la carpeta van antes que sus subcarpetas")
+        card("End", YELLOW, "Las de una subcarpeta van después de las de su carpeta")
+        app.key("Home", "Return")
+        app.wait(shows(viewer, RED), "Abrir el visor en la galería ordenada")
+        for color in (GREEN, BLUE, YELLOW):
+            app.key("Right")
+            app.wait(shows(viewer, color), "El visor recorre la galería carpeta a carpeta")
+        app.key("Escape")
+        app.wait(lambda: not shows(viewer, YELLOW)(), "Cerrar el visor de la galería ordenada")
+        print(f"OK  La galería ordena por la ruta, carpeta a carpeta ({os.environ['LANG']})",
+              flush=True)
+
 
 if __name__ == "__main__":
     if len(sys.argv) == 2:
-        sys.exit(isolated(Path(sys.argv[1]).resolve(strict=True), __file__))
+        # Un idioma real ignora «/» al comparar textos; C.UTF-8 no.
+        found = subprocess.run(["locale", "-a"], capture_output=True, text=True).stdout.split()
+        lang = next((f"{name}.UTF-8" for name in ("es_MX", "es_ES", "en_US")
+                     if f"{name}.utf8" in found), "C.UTF-8")
+        sys.exit(isolated(Path(sys.argv[1]).resolve(strict=True), __file__, lang))
     elif len(sys.argv) == 3 and sys.argv[2] == "--isolated":
         run(Path(sys.argv[1]))
     else:

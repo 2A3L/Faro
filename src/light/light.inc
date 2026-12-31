@@ -20,6 +20,7 @@ endstruc
 %define CENTER      512
 %define RIGHT_ALIGN 1024
 %define TWO_LINES   2048
+%define START_ELLIPSIS 8192       ; recortar el principio y conservar el final
 %define BG          0x141a22
 %define SIDE        0x10161e
 %define BAR         0x171f2a

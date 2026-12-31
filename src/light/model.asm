@@ -68,6 +68,7 @@ endstruc
 %define SX_HAS_BIRTH  0x800
 %define DIRENT_NAME   19           ; offsetof(struct dirent, d_name) en AMD64
 %define DESCENDING    4
+%define PATH_ORDER    8                ; la galería ordena por la ruta, nivel a nivel
 
 section .rodata
 changed_signal: db "changed",0
@@ -479,8 +480,10 @@ func compare_entries
 .number:
     jl .less
     jg .greater
-    xor r13d, r13d                  ; empate numérico, nombre ascendente
+    and r13d, PATH_ORDER            ; empate numérico: nombre o ruta, ascendente
 .name:
+    test r13d, PATH_ORDER
+    jnz .path
     mov rdi, [rbx + Entry.key]
     mov rsi, [r12 + Entry.key]
     ccall strcmp
@@ -495,6 +498,80 @@ func compare_entries
     jmp .direction
 .greater:
     mov eax, 1
+    jmp .direction
+.path:
+    ; La colación del idioma ignora «/», así que una clave de la ruta entera
+    ; mezclaría carpetas: se comparan las claves de cada nivel desde la raíz.
+    sub rsp, 544                    ; dos cadenas de hasta 33 entradas
+    xor ecx, ecx
+    mov rax, rbx
+.up_a:
+    mov [rsp + rcx*8], rax
+    inc ecx
+    mov rax, [rax + Entry.parent]
+    test rax, rax
+    jz .top_a
+    cmp ecx, 33
+    jb .up_a
+.top_a:
+    mov r14d, ecx
+    xor ecx, ecx
+    mov rax, r12
+.up_b:
+    mov [rsp + 272 + rcx*8], rax
+    inc ecx
+    mov rax, [rax + Entry.parent]
+    test rax, rax
+    jz .top_b
+    cmp ecx, 33
+    jb .up_b
+.top_b:
+    mov r15d, ecx
+.level:
+    dec r14d
+    dec r15d
+    mov rdi, [rsp + r14*8]
+    mov rsi, [rsp + 272 + r15*8]
+    cmp rdi, rsi
+    je .same
+    ; Las imágenes de una carpeta van antes que las de sus subcarpetas.
+    mov eax, -1
+    test r14d, r14d
+    jnz .a_deeper
+    test r15d, r15d
+    jnz .ranked
+    jmp .keys
+.a_deeper:
+    mov eax, 1
+    test r15d, r15d
+    jz .ranked
+.keys:
+    mov rdi, [rdi + Entry.key]
+    mov rsi, [rsi + Entry.key]
+    ccall strcmp
+    test eax, eax
+    jnz .ranked
+    mov rdi, [rsp + r14*8]
+    mov rsi, [rsp + 272 + r15*8]
+    mov rdi, [rdi + Item.name]
+    mov rsi, [rsi + Item.name]
+    ccall strcmp
+    test eax, eax
+    jnz .ranked
+.same:
+    xor eax, eax
+    test r14d, r14d
+    jz .shorter
+    test r15d, r15d
+    jnz .level
+    inc eax                         ; b termina antes y va primero
+    jmp .ranked
+.shorter:
+    test r15d, r15d
+    jz .ranked
+    dec eax                         ; a termina antes y va primero
+.ranked:
+    add rsp, 544
 .direction:
     test r13d, DESCENDING
     jz .done
@@ -605,6 +682,9 @@ func scan_thread
     mov rdi, [r12 + Scan.records]
     lea rsi, [compare_entries]
     mov edx, [r12 + Scan.order]
+    mov eax, [r12 + Scan.gallery]
+    shl eax, 3                        ; PATH_ORDER
+    or edx, eax
     ccall g_ptr_array_sort_with_data
     jmp .complete
 .cancel:
@@ -796,6 +876,10 @@ func sort_records
     jz .done
     lea rsi, [compare_entries]
     mov edx, [ordering]
+    cmp dword [gallery_mode], 0
+    je .sort
+    or edx, PATH_ORDER
+.sort:
     ccall g_ptr_array_sort_with_data
 .done:
     finish
