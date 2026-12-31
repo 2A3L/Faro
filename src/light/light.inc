@@ -83,6 +83,7 @@ endstruc
 %define GALLERY_LESS 98
 %define GALLERY_MORE 99
 %define GALLERY_ALL  32          ; «Todas»: MAX_TREE_DEPTH de search.inc
+%define GALLERY_VIEW 39          ; botón de vista Imágenes (38 es FAVORITE en abi.inc)
 %define VIEW_PREVIEW 1
 %define VIEW_WINDOW  2
 %define VISIT_RECENT 3

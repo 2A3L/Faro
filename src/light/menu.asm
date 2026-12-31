@@ -161,8 +161,8 @@ appearance:
     hint "Apariencia", "Ctrl+,"
     hint "Vista de iconos", "Ctrl+1"
     hint "Vista de lista", "Ctrl+2"
-    hint "Aumentar iconos", "Ctrl + (+)"
-    hint "Reducir iconos", "Ctrl + (−)"
+    hint "Vista de imágenes", "Ctrl+3"
+    hint "Tamaño de iconos", "Ctrl + (+) / (−)"
     hint "Tamaño original", "Ctrl+0"
     hint "Mostrar ocultos", "Ctrl+H"
     hint "Panel lateral", "F9"
@@ -229,7 +229,7 @@ pages:
         "Elige color y densidad en Apariencia. Ajusta los iconos con Ctrl y la rueda.", \
         "Para ordenar la carpeta, pulsa Nombre, Fecha o Tamaño."
     page "Imágenes", "VISOR", "GALERÍA", images, "ui-pictures", \
-        "Clic derecho en una carpeta y Ver imágenes reúne también sus subcarpetas.", \
+        "El botón Imágenes, junto a Iconos y Lista, reúne también las subcarpetas.", \
         "El control Subcarpetas de la barra fija cuántos niveles se recorren."
 PAGE_COUNT equ ($-pages)/Page_size
 

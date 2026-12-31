@@ -6,7 +6,7 @@
 global inspector_draw, inspector_scroll, inspector_reset
 extern queue_update, cr
 extern win_w, win_h, inspector_w, mouse_x, mouse_y, fm_path
-extern item_count, items, selection_count, list_mode, hidden, loading
+extern item_count, items, selection_count, list_mode, hidden, loading, gallery_mode
 extern rect, text, text_width, icon, push_clip, pop_clip, bind_hit
 extern item_icon, preview_draw, preview_text
 extern g_filename_display_name, g_path_get_basename, g_path_get_dirname
@@ -65,6 +65,7 @@ k_other:     db "Otros",0
 k_total:     db "En archivos",0
 grid_name:   db "Iconos",0
 list_name:   db "Lista",0
+pictures_name: db "Imágenes",0
 visible_str: db "Visibles",0
 hidden_str:  db "No visibles",0
 copy_one:    db "Copiar ruta",0
@@ -814,6 +815,9 @@ func display_directory
     lea rax, [grid_name]
     cmp dword [list_mode], 0
     cmovz rsi, rax
+    lea rax, [pictures_name]
+    cmp dword [gallery_mode], 0
+    cmovnz rsi, rax
     data_row k_view, rsi
     lea rsi, [visible_str]
     lea rax, [hidden_str]

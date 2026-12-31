@@ -616,6 +616,7 @@ func key_input
     key 'w', CLOSE_TAB
     key '1', GRID
     key '2', LIST
+    key '3', GALLERY_VIEW
     key 'h', SHOW_HIDDEN
     key 'r', REFRESH
     test r12d, MOD_SHIFT
@@ -756,6 +757,7 @@ func dispatch
     route INSPECT, .inspector
     route GRID, .view
     route LIST, .view
+    route GALLERY_VIEW, .gallery_view
     route SELECT_ALL, .select
     route UNSELECT, .clear
     route DISMISS, .dismiss
@@ -921,7 +923,17 @@ func dispatch
 .inspector:
     xor dword [inspecting], 1
     jmp .out
+.gallery_view:
+    cmp dword [gallery_mode], 0
+    jne .out
+    call gallery_enter
+    jmp .out
 .view:
+    ; Iconos y Lista también salen de la galería.
+    cmp dword [gallery_mode], 0
+    je .chosen
+    call gallery_exit
+.chosen:
     sub ebx, GRID
     cmp ebx, [list_mode]
     je .out

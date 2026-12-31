@@ -27,7 +27,7 @@ JPEG, PNG, WebP, GIF animado, BMP, TIFF e ICO se leen con un componente en Rust 
 
 ### Galería de imágenes
 
-Para ver juntas las imágenes de una carpeta y de sus subcarpetas, pulsa el botón derecho sobre la carpeta y elige **Ver imágenes**. Faro entra en ella y muestra solo las imágenes que puede abrir el visor, en iconos y con su ruta relativa. Las carpetas, los demás archivos y los enlaces simbólicos quedan fuera. Para la carpeta actual usa **Ctrl + G** o **Ver imágenes** en el menú del fondo. El pie indica cuántas imágenes hay.
+Para ver juntas las imágenes de una carpeta y de sus subcarpetas, pulsa el botón derecho sobre la carpeta y elige **Ver imágenes**. Faro entra en ella y muestra solo las imágenes que puede abrir el visor, en iconos y con su ruta relativa. Las carpetas, los demás archivos y los enlaces simbólicos quedan fuera. Para la carpeta actual usa el botón **Imágenes**, el tercero de los botones de vista de arriba a la derecha, junto a **Iconos** y **Lista**, o bien **Ctrl + 3**, **Ctrl + G** o **Ver imágenes** en el menú del fondo. **Ctrl + G** también sirve para salir. **Iconos** y **Lista** (**Ctrl + 1** y **Ctrl + 2**) salen de la galería. El pie indica cuántas imágenes hay.
 
 Cada galería empieza con **Todas** las subcarpetas. El control **Subcarpetas** de la barra fija cuántos niveles se recorren: **Ninguna** muestra solo la carpeta, **1 nivel** añade sus subcarpetas directas, y así sucesivamente. Usa **−** y **+** o **Alt + −** y **Alt + +**. Desde **Todas**, **−** pasa al nivel inmediatamente superior a la imagen más profunda. Cuando el tope ya no deja fuera ninguna carpeta, el control vuelve a **Todas**. Un tope menor también reduce la lectura. Si falta sitio, el control muestra solo la cifra, y en la barra más estrecha prescinde del rótulo y de la **×**.
 
@@ -98,7 +98,7 @@ La línea de color identifica el panel activo. Cada pestaña conserva sus carpet
 | Abrir el único resultado del filtro | Intro |
 | Atrás, adelante y subir un nivel | Alt + ←, Alt + →, Alt + ↑ |
 | Ir a Inicio | Alt + Inicio |
-| Iconos o lista con tamaño y fecha | Ctrl + 1, Ctrl + 2 |
+| Iconos, lista con tamaño y fecha, o solo imágenes | Ctrl + 1, Ctrl + 2, Ctrl + 3 |
 | Mostrar u ocultar archivos ocultos | Ctrl + H |
 | Guardar o quitar la carpeta actual de Favoritos | Ctrl + D |
 | Ver detalles y previsualización | F4 |

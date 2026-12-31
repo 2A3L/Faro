@@ -203,6 +203,31 @@ def run(binary):
         app.wait(listing, "Cambiar de carpeta termina la galería")
         print("OK  Ctrl+G alterna la galería y navegar la termina", flush=True)
 
+        # Botones de vista de arriba a la derecha: Iconos, Lista e Imágenes.
+        left, top = app.origin()
+
+        def press(right):
+            xdo("mousemove", left + w - right + 18, top + 100, "click", 1)
+            time.sleep(0.2)
+            xdo("mousemove", left + 100, top + h - 140)
+
+        press(64)
+        app.wait(lambda: not listing(), "El botón Imágenes abre la galería")
+        time.sleep(0.4)
+        card("End", YELLOW, "El botón Imágenes reúne también las subcarpetas")
+        press(104)
+        app.wait(listing, "El botón Lista sale de la galería")
+        # Ctrl+3 elige la vista Imágenes como Ctrl+1 y Ctrl+2 eligen las suyas:
+        # repetirlo no alterna, a diferencia de Ctrl+G.
+        app.key("ctrl+3")
+        app.wait(lambda: not listing(), "Ctrl+3 abre la galería")
+        app.key("ctrl+3")
+        time.sleep(0.5)
+        check(not listing(), "Repetir Ctrl+3 cerró la galería")
+        app.key("ctrl+2")
+        app.wait(listing, "Ctrl+2 sale de la galería")
+        print("OK  El botón Imágenes y Ctrl+3, junto a Iconos y Lista, abren la galería", flush=True)
+
         # Ordenar por nombre agrupa por carpeta: primero las imágenes de la
         # carpeta y después las de cada subcarpeta. Por nombre de archivo
         # «ab.png» no sería la primera; por ruta, «a/sub/m.png» iría en medio y

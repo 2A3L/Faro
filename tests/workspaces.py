@@ -49,8 +49,9 @@ def tabs(app, base):
 def tab_button(app, base):
     other = base / "otra"
     other.mkdir()
-    for width, height, x, details in [(1170, 744, 710, False), (640, 420, 220, False),
-                                       (640, 420, 130, True)]:
+    # Centro del botón en cada tamaño, a la izquierda de Nuevo, del orden y de las vistas.
+    for width, height, x, details in [(1170, 744, 671, False), (640, 420, 201, False),
+                                       (640, 420, 91, True)]:
         xdo("windowsize", app.wid, width, height, "windowmove", app.wid, 0, 0)
         app.wait(lambda: app.geometry() == (0, 0, width, height), "Ajustar ventana")
         if details:

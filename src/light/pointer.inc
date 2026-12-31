@@ -27,6 +27,7 @@ tips:
     tip INSPECT, "Mostrar u ocultar detalles   F4"
     tip GRID, "Ver como iconos   Ctrl+1"
     tip LIST, "Ver como lista   Ctrl+2"
+    tip GALLERY_VIEW, "Ver solo imágenes, también de subcarpetas   Ctrl+3"
     tip MENU_MORE, "Más opciones"
     tip NEW_TAB, "Nueva pestaña   Ctrl+T"
     tip NEXT_TAB, "Pestaña siguiente   Ctrl+Tab"

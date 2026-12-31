@@ -20,6 +20,7 @@ ui_menu: db "ui-menu",0
 ui_search: db "ui-search",0
 ui_list: db "ui-list",0
 ui_grid: db "ui-grid",0
+ui_pictures: db "ui-pictures",0
 ui_edit: db "ui-edit",0
 ui_refresh: db "ui-refresh",0
 ui_star: db "ui-star",0
@@ -595,19 +596,27 @@ func draw_trail
     finish
 
 func draw_tools
+    ; Vistas: iconos, lista e imágenes. La galería apaga las otras dos.
     mov ebx, [view_x]
     add ebx, [view_w]
-    sub ebx, 110
-    fill ebx,80,88,40,LINE,10
+    sub ebx, 150
+    fill ebx,80,128,40,LINE,10
     lea r12d, [rbx+1]
-    fill r12d,81,86,38,SIDE,9
+    fill r12d,81,126,38,SIDE,9
     add ebx, 6
+    mov r13d, [gallery_mode]
+    xor r13d, 1                      ; 1 fuera de la galería
     mov r12d, [list_mode]
     xor r12d, 1
+    and r12d, r13d
     button GRID,ebx,82,ui_grid,r12d
     add ebx, 40
-    button LIST,ebx,82,ui_list,[list_mode]
-    sub ebx, 58
+    mov r12d, [list_mode]
+    and r12d, r13d
+    button LIST,ebx,82,ui_list,r12d
+    add ebx, 40
+    button GALLERY_VIEW,ebx,82,ui_pictures,[gallery_mode]
+    sub ebx, 98
     mov r13d, 132
     mov r14d, 104
     cmp dword [view_w], 580
