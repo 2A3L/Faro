@@ -159,7 +159,12 @@ func pane_create
     sete r14b
     mov ebx, edi
     mov r12, rsi
+    ; Desde la galería, la ubicación nueva hereda la vista anterior a ella.
     mov r13d, [list_mode]
+    cmp dword [gallery_mode], 0
+    je .carry
+    mov r13d, [gallery_list]
+.carry:
     call project_pane
     mov [list_mode], r13d
     mov rdi, [g_free wrt ..got]

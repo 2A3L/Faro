@@ -5,14 +5,14 @@ global menu_kind, popup_menu, menu_draw, menu_close, menu_key, menu_click, menu_
 extern win_w, win_h, sort_kind, descending, hidden, inspecting, side_w
 extern favorite_active, selection_count, rect, icon, text, dispatch, queue_update
 extern items, item_count, cursor_index, split_active, tab_count
-extern viewer_mode
+extern viewer_mode, gallery_mode
 
 %define PAD 7
 %define ROW_H 36
 %define MENU_W 326
 %define HELP_W 690
 %define HELP_H 458
-%define GUIDE_W 112
+%define GUIDE_W 84
 
 struc Row
     .cmd:    resd 1
@@ -38,6 +38,7 @@ close_pic:   db "ui-close",0
 unfavorite:  db "Quitar de favoritos",0
 last_tab:    db "Cerrar ventana",0
 new_panel:   db "Abrir segundo panel",0
+leave_gallery: db "Salir de la galería",0
 help_title:  db "Atajos",0
 help_close:  db "Esc",0
 
@@ -60,6 +61,7 @@ new_rows:
     row 7, "Pegar", "Ctrl+V", "ui-paste", 1
     row CODE_HERE, "Abrir con Code", "", "ui-code", 1
     row TERM_HERE, "Abrir terminal aquí", "", "ui-terminal"
+    row GALLERY_HERE, "Ver imágenes", "Ctrl+G", "ui-pictures"
     row SHOW_HIDDEN, "Mostrar ocultos", "Ctrl+H", "ui-eye", 1
     row REFRESH, "Actualizar", "F5", "ui-refresh"
 new_n equ ($-new_rows)/Row_size
@@ -91,6 +93,7 @@ item_rows:
     row ADD_SHORTCUT, "Agregar a accesos directos", "", "ui-shortcut"
     row CODE_ITEM, "Abrir con Code", "", "ui-code", 1
     row TERM_ITEM, "Abrir terminal aquí", "", "ui-terminal"
+    row GALLERY_ITEM, "Ver imágenes", "", "ui-pictures"
     row OPEN_EXTERNAL, "Abrir con otra aplicación", "", "ui-forward"
     row 4, "Copiar", "Ctrl+C", "ui-copy", 1
     row 5, "Cortar", "Ctrl+X", "ui-cut"
@@ -174,12 +177,33 @@ appearance:
     hint "Abrir esta guía", "F1"
     hint "Cambiar de sección", "← / →"
     hint "Cerrar la guía", "Esc"
+images:
+    hint "Vista previa", "Espacio"
+    hint "Abrir en el visor", "Intro"
+    hint "Anterior o siguiente", "← / →"
+    hint "Primera o última", "Inicio / Fin"
+    hint "Ajustar o tamaño real", "0 / 1"
+    hint "Acercar o alejar", "+ / −"
+    hint "Girar", "R / Mayús+R"
+    hint "Pantalla completa", "F o F11"
+    hint "Volver a la carpeta", "Esc"
+
+    hint "Abrir o cerrar la galería", "Ctrl+G"
+    hint "Galería de una carpeta", "Clic derecho"
+    hint "Menos subcarpetas", "Alt+−"
+    hint "Más subcarpetas", "Alt++"
+    hint "Filtrar por nombre o ruta", "Ctrl+F"
+    hint "Miniaturas más grandes", "Ctrl+rueda"
+    hint "Marcar sin vista previa", "Ctrl+Espacio"
+    hint "Mover a la papelera", "Supr"
+    hint "Salir de la galería", "Esc"
 
 ; Cada atajo ocupa dos punteros. Revisar los tamaños evita terminar una
 ; columna leyendo los atajos de la siguiente página.
 HINT_COUNT equ (files-navigation)/(16*2)
 %if (files-navigation) != (16*2*HINT_COUNT) || \
-    (appearance-files) != (files-navigation) || ($-appearance) != (files-navigation)
+    (appearance-files) != (files-navigation) || (images-appearance) != (files-navigation) || \
+    ($-images) != (files-navigation)
     %error "Las páginas de atajos requieren dos columnas del mismo tamaño."
 %endif
 
@@ -204,6 +228,9 @@ pages:
     page "Vista", "ASPECTO Y PANELES", "CONTROLES Y AYUDA", appearance, "ui-appearance", \
         "Elige color y densidad en Apariencia. Ajusta los iconos con Ctrl y la rueda.", \
         "Para ordenar la carpeta, pulsa Nombre, Fecha o Tamaño."
+    page "Imágenes", "VISOR", "GALERÍA", images, "ui-pictures", \
+        "Clic derecho en una carpeta y Ver imágenes reúne también sus subcarpetas.", \
+        "El control Subcarpetas de la barra fija cuántos niveles se recorren."
 PAGE_COUNT equ ($-pages)/Page_size
 
 section .bss
@@ -301,7 +328,16 @@ command:
     add rax,[rows]
     mov eax,[rax+Row.cmd]
     cmp dword [menu_kind],MENU_ITEM
-    jne .ok
+    je .item
+    ; La galería solo muestra imágenes: crear allí no dejaría nada visible.
+    cmp dword [gallery_mode],0
+    je .ok
+    cmp eax,1
+    je .no
+    cmp eax,2
+    je .no
+    jmp .ok
+.item:
     ; Dentro del visor la imagen ya está abierta y Detalles quedaría debajo.
     cmp dword [viewer_mode],0
     je .browsing
@@ -315,6 +351,8 @@ command:
     cmp eax,TERM_ITEM
     je .folder
     cmp eax,TAB_ITEM
+    je .folder
+    cmp eax,GALLERY_ITEM
     je .folder
     cmp eax,OPEN_EXTERNAL
     je .file
@@ -614,7 +652,7 @@ func hit_row
     xor edx,edx
     mov ecx,GUIDE_W
     div ecx
-    inc eax                         ; Las secciones de la guía son 1, 2 y 3.
+    inc eax                         ; Las secciones de la guía empiezan en 1.
 .done:
     finish
 
@@ -794,10 +832,17 @@ func menu_draw
     jmp .print
 .favorite:
     cmp dword [rbx+Row.cmd],FAVORITE
-    jne .print
+    jne .gallery
     cmp dword [favorite_active],0
     je .print
     lea rcx,[unfavorite]
+    jmp .print
+.gallery:
+    cmp dword [rbx+Row.cmd],GALLERY_HERE
+    jne .print
+    cmp dword [gallery_mode],0
+    je .print
+    lea rcx,[leave_gallery]
 .print:
     mov r8d,[rsp]
     mov r9d,14
@@ -821,7 +866,7 @@ func menu_draw
 .done:
     finish
 
-; Las tres secciones de la guía comparten la geometría y el foco. Se
+; Las secciones de la guía comparten la geometría y el foco. Se
 ; activan con el ratón, las flechas o Tab en ambas direcciones.
 func draw_help_tabs
     mov eax,[box_w]

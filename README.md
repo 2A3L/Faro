@@ -25,6 +25,16 @@ Las acciones de archivo se aplican a la imagen visible, también si tenías vari
 
 JPEG, PNG, WebP, GIF animado, BMP, TIFF e ICO se leen con un componente en Rust enlazado en el mismo ejecutable. AVIF, HEIC y JPEG XL usan `ffmpeg` dentro de `bubblewrap`, como las miniaturas. No se admiten SVG ni la edición. Dos hilos leen en segundo plano y preparan también la imagen anterior y la siguiente a la escala de la ventana. Solo la imagen actual conserva su resolución completa. Las ya vistas se guardan ajustadas a la ventana, con un tope de 128 MiB, y la memoria se libera al cerrar el visor. Las lecturas simultáneas comparten un presupuesto de 1 GiB. El límite es de 256 MiB por archivo, 100 megapíxeles y 32 767 píxeles por lado. Las animaciones admiten hasta 192 MiB y 4 096 fotogramas. El visor no sigue enlaces simbólicos. **Intro** sobre una imagen enlazada usa la aplicación del sistema.
 
+### Galería de imágenes
+
+Para ver juntas las imágenes de una carpeta y de sus subcarpetas, pulsa el botón derecho sobre la carpeta y elige **Ver imágenes**. Faro entra en ella y muestra solo las imágenes que puede abrir el visor, en iconos y con su ruta relativa. Las carpetas, los demás archivos y los enlaces simbólicos quedan fuera. Para la carpeta actual usa **Ctrl + G** o **Ver imágenes** en el menú del fondo. El pie indica cuántas imágenes hay.
+
+Cada galería empieza con **Todas** las subcarpetas. El control **Subcarpetas** de la barra fija cuántos niveles se recorren: **Ninguna** muestra solo la carpeta, **1 nivel** añade sus subcarpetas directas, y así sucesivamente. Usa **−** y **+** o **Alt + −** y **Alt + +**. Desde **Todas**, **−** pasa al nivel inmediatamente superior a la imagen más profunda. Cuando el tope ya no deja fuera ninguna carpeta, el control vuelve a **Todas**. Un tope menor también reduce la lectura. En una ventana estrecha el control muestra solo la cifra.
+
+**Espacio**, **Intro** y el visor recorren las imágenes de la galería en su orden, y las acciones de archivo funcionan igual que en una carpeta. **Ctrl + F** filtra por la ruta que se ve. **Ctrl + rueda** agranda las miniaturas. **Esc** quita primero el aviso o la selección y después sale de la galería. **Ctrl + G** y la **×** del control también salen. Al salir se recupera la vista anterior, en iconos o en lista, que también heredan las pestañas abiertas desde la galería. Cada pestaña tiene su galería, y cambiar de carpeta la termina. La página **Imágenes** de la guía (**F1**) resume los atajos del visor y de la galería.
+
+Para crear carpetas o archivos, sal antes de la galería: dentro de ella solo se verían si fueran imágenes. **Pegar** sí funciona. La galería se actualiza cuando una imagen se crea, se mueve, se borra o termina de escribirse. Rige el mismo límite que la búsqueda en subcarpetas: no sigue enlaces, y cada lectura admite hasta 100.000 entradas y 8.192 subcarpetas.
+
 ### Visitas
 
 Pulsa **Ctrl + J** o elige **Visitas** en la barra lateral. Con las flechas izquierda y derecha o **Tab** alternas entre cuatro vistas.
@@ -104,8 +114,10 @@ La línea de color identifica el panel activo. Cada pestaña conserva sus carpet
 | Copiar rutas como texto al portapapeles del escritorio | Ctrl + Mayús + C |
 | Pedir confirmación para mover a la papelera | Supr |
 | Vista previa de una imagen o abrirla en el visor | Espacio, Intro |
+| Abrir o cerrar la galería de imágenes de la carpeta | Ctrl + G |
+| Cambiar los niveles de subcarpetas de la galería | Alt + −, Alt + + |
 | Marcar o desmarcar el elemento con el foco | Ctrl + Espacio |
-| Salir de la edición o filtro, cancelar la transferencia o quitar la selección | Esc |
+| Salir de la edición o filtro, cancelar la transferencia, quitar la selección o salir de la galería | Esc |
 | Ver atajos de teclado | F1 |
 | Cerrar la ventana completa | Ctrl + Q |
 
@@ -182,6 +194,7 @@ La variante anterior requiere GTK 4.12 o superior y `glib-compile-resources`. En
 | `tests/undo.py` | Identidades, recibos, sustituciones, cambios en descendientes, reintentos y límites de historial. |
 | `tests/clipboard.py` y `tests/foreign_actions.py` | MIME de escritorio, 9.000 rutas, contenido ajeno y transferencia entre dos procesos. |
 | `tests/appearance.py` | Temas, densidad, zoom, configuración dañada, reinicio y cancelación. |
+| `tests/gallery.py` | Menú de carpeta, filtro de imágenes, tope de niveles, visor y papelera en subcarpetas, Esc, Ctrl+G y fin al navegar. |
 | `tests/viewer.py` y `make test-visor` | Orientación EXIF, zoom hacia el puntero, recorrido, GIF animado, formatos aislados, enlaces, papelera, renombrado, pantalla completa y vista previa. |
 | `tests/open.py` | Asociación de prueba en una sesión privada, rutas exactas y contenido por SHA-256, incluidos espacios y porcentajes literales. |
 
@@ -210,6 +223,7 @@ Cada proceso usa un perfil nuevo en Xvfb, la misma ventana de 1170 × 744 y carp
 - [undo.asm](src/light/undo.asm) gestiona el historial y [transfer.asm](src/light/transfer.asm) presenta el progreso y los conflictos.
 - [appearance.asm](src/light/appearance.asm) conserva los ajustes de apariencia.
 - [main.asm](src/light/main.asm), [wayland.asm](src/light/wayland.asm) y [window.inc](src/light/window.inc) gestionan la ventana, el intercambio de búferes y la entrega de eventos.
+- [gallery.inc](src/light/gallery.inc) presenta la galería de imágenes con su tope de subcarpetas.
 - [viewer.inc](src/light/viewer.inc) integra el visor en la ventana. [visor/](visor/src/) lee, escala y pinta las imágenes en Rust.
 - [paint.asm](src/light/paint.asm), [chrome.inc](src/light/chrome.inc), [pointer.inc](src/light/pointer.inc) y [views.asm](src/light/views.asm) dibujan el explorador y gestionan el foco.
 - [model.asm](src/light/model.asm) enumera y vigila el directorio, procesa los filtros Unicode y conserva la selección por identidad.

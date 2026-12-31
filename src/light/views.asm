@@ -10,7 +10,7 @@ global views_index_at, views_get_scroll, views_set_scroll
 global views_slot_set, views_slot_clear, views_pick
 extern items, item_count, loading, list_mode, view_x, view_y, view_w, view_h
 extern mouse_x, mouse_y, menu_kind, sort_kind, descending, edit_mode, edit_text
-extern fm_path, shortcuts_path
+extern fm_path, shortcuts_path, gallery_mode, gallery_depth
 extern pref_density, pref_zoom, inactive_view
 
 %define SLOT_COUNT  16
@@ -108,6 +108,9 @@ empty_title:    db "La carpeta está vacía",0
 empty_hint:     db "Pulsa Ctrl+Mayús+N para crear una carpeta",0
 empty_search:   db "Sin coincidencias",0
 search_hint:    db "Prueba con otro nombre o pulsa Esc para salir del filtro",0
+gallery_empty:  db "No hay imágenes",0
+gallery_hint:   db "Prueba con más subcarpetas (Alt++) o pulsa Esc para salir de la galería",0
+gallery_none:   db "Tampoco en sus subcarpetas. Pulsa Esc para salir de la galería",0
 loading_title:  db "Leyendo la carpeta…",0
 
 %macro icon 2
@@ -1217,6 +1220,15 @@ func draw_empty
     lea r12, [links_title]
     lea r13, [links_hint]
 .loading:
+    cmp dword [gallery_mode], 0
+    je .busy
+    lea rbx, [ic_pictures]
+    lea r12, [gallery_empty]
+    lea r13, [gallery_hint]
+    cmp dword [gallery_depth], GALLERY_ALL
+    jb .busy
+    lea r13, [gallery_none]
+.busy:
     cmp dword [loading], 0
     je .filter
     lea r12, [loading_title]

@@ -557,6 +557,15 @@ func key_input
     call tab_focus
     jmp .done
 .alt:
+    ; AltGr escribe símbolos como «]» con la tecla «+»: no cambia la galería.
+    test r12d, 0x0200
+    jnz .alt_moves
+    key '-', GALLERY_LESS
+    key 0x40000056, GALLERY_LESS
+    key '+', GALLERY_MORE
+    key '=', GALLERY_MORE
+    key 0x40000057, GALLERY_MORE
+.alt_moves:
     key 0x40000050, BACK
     key 0x4000004f, FORWARD
     key 0x40000052, UP
@@ -599,6 +608,7 @@ func key_input
     jmp .done
 .more:
     key 'j', ACTIVITY
+    key 'g', GALLERY_HERE
     key 'l', ADDRESS
     key 'd', FAVORITE
     key 'f', FILTER
@@ -635,6 +645,7 @@ workdir_arg: db "--workdir",0
 code_error: db "No se pudo iniciar Code. Comprueba que esté instalado.",0
 term_error: db "No se pudo iniciar Konsole. Comprueba que esté instalado.",0
 folder_error: db "Actualiza la carpeta antes de abrirla.",0
+gallery_create: db "La galería solo muestra imágenes. Sal con Esc para crear carpetas o archivos.",0
 
 section .text
 ; El fondo siempre usa la carpeta del panel, incluso si queda una selección.
@@ -716,6 +727,17 @@ func dispatch
     call queue_update
     cmp ebx, SIDE_BASE
     jae .side
+    ; Nueva carpeta (1) y Nuevo archivo (2) no se verían en la galería.
+    lea eax, [rbx-1]
+    cmp eax, 1
+    ja .create
+    cmp dword [gallery_mode], 0
+    je .create
+    lea rdi, [gallery_create]
+    xor esi, esi
+    call notify_user
+    jmp .out
+.create:
     cmp ebx, 9
     jbe .action
     route OPEN, .open
@@ -749,6 +771,14 @@ func dispatch
     route TERM_ITEM, .external
     route CODE_HERE, .external
     route TERM_HERE, .external
+    cmp ebx, GALLERY_ITEM
+    jb .not_gallery
+    cmp ebx, GALLERY_MORE
+    ja .not_gallery
+    mov edi, ebx
+    call gallery_command
+    jmp .out
+.not_gallery:
     cmp ebx, VIEW_CLOSE
     jb .not_viewer
     cmp ebx, OPEN_EXTERNAL
@@ -852,8 +882,12 @@ func dispatch
     lea rsi, [empty]
     call edit_start
     xor edi, edi
+    ; La galería ya recorre las subcarpetas: allí ambos atajos filtran.
+    cmp dword [gallery_mode], 0
+    jne .filter_mode
     cmp ebx, RECURSIVE
     sete dil
+.filter_mode:
     cmp edi, [recursive_mode]
     je .out
     mov dword [hard_reset], 1
@@ -900,11 +934,22 @@ func dispatch
     call views_select
     jmp .out
 .dismiss:
+    mov r12, [notice]
     call dismiss_notice
     cmp dword [action_busy], 0
-    je .clear
+    je .escape
     mov edi, 9
     call do_action
+    jmp .out
+.escape:
+    ; En la galería, Esc quita primero el aviso y la selección, y luego sale.
+    cmp dword [gallery_mode], 0
+    je .clear
+    test r12, r12
+    jnz .clear
+    cmp dword [selection_count], 0
+    jne .clear
+    call gallery_exit
     jmp .out
 .clear:
     xor edi, edi

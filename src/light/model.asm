@@ -5,6 +5,7 @@
 global items, item_count, loading, model_slot_set, recursive_mode, model_recursive
 global model_load, model_refresh, model_filter, model_sort, model_hidden
 global model_item_path, model_paths, model_shutdown, model_directory_valid
+global gallery_mode, gallery_depth, gallery_deepest, gallery_trimmed, gallery_list, model_gallery
 extern g_str_hash, g_str_equal, g_free
 
 ; Prefijo compartido con la vista. Los bytes de name se guardan al final de
@@ -47,6 +48,10 @@ struc Scan
     .stop:       resd 1
     .watch_plus: resd 1           ; fd + 1, 0 si no está abierto
     .watch_error:resd 1
+    .depth:      resd 1           ; niveles bajo la raíz que se recorren
+    .deepest:    resd 1           ; nivel más hondo con alguna imagen
+    .trimmed:    resd 1           ; el tope elegido dejó carpetas sin abrir
+    .gallery:    resd 1
 endstruc
 
 ; ABI Linux statx, independiente de las opciones de compilación de libc.
@@ -105,6 +110,12 @@ path_query:     resd 1
 tree_watch_plus:resd 1
 tree_source:    resd 1
 visit_pending:  resd 1
+; Galería: sólo imágenes, con un tope de niveles. MAX_TREE_DEPTH es «todos».
+gallery_mode:   resd 1
+gallery_depth:  resd 1
+gallery_deepest:resd 1             ; de la última lectura publicada
+gallery_trimmed:resd 1
+gallery_list:   resd 1             ; vista de la pestaña antes de la galería
 
 ; El bucle principal de GLib es el único propietario de este bloque.
 ; Los trabajadores conservan sólo sus copias privadas de Scan. Al guardar una
@@ -730,6 +741,16 @@ func rebuild
     cmp dword [rbx + Entry.hidden], 0
     jne .skip
 .match:
+    cmp dword [gallery_mode], 0
+    je .plain
+    ; La galería muestra todos los niveles leídos, sólo con imágenes.
+    mov rdi, rbx
+    ccall fv_viewable
+    test eax, eax
+    jz .skip
+    mov rsi, [query]
+    jmp .top                           ; se filtra por la ruta que se ve
+.plain:
     mov rsi, [query]
     cmp qword [rbx + Entry.parent], 0
     je .top
@@ -737,6 +758,7 @@ func rebuild
     je .skip
     test rsi, rsi
     jz .skip                           ; sin consulta mostrar sólo la raíz
+.nested:
     cmp dword [path_query], 0
     jne .top
     mov rdi, [rbx + Entry.folded]
@@ -832,6 +854,22 @@ func accept_scan
     je .publish
     call sort_records
 .publish:
+    mov eax, [r12 + Scan.deepest]
+    mov [gallery_deepest], eax
+    ; Una lectura cortada por los límites también deja niveles sin ver.
+    mov eax, [r12 + Scan.trimmed]
+    or eax, [r12 + Scan.limited]
+    mov [gallery_trimmed], eax
+    ; Si el tope elegido no dejó ninguna carpeta fuera, equivale a «Todas».
+    cmp dword [gallery_mode], 0
+    je .published
+    test eax, eax
+    jnz .published
+    mov eax, [r12 + Scan.depth]
+    cmp eax, [gallery_depth]
+    jne .published
+    mov dword [gallery_depth], MAX_TREE_DEPTH
+.published:
     ; Otro archivo puede conservar tanto el tamaño como la fecha del anterior.
     ; Ordenar y filtrar no publican una enumeración ni invalidan la miniatura.
     mov rdi, r12
@@ -1116,7 +1154,19 @@ func model_refresh
     mov eax, [ordering]
     mov [rbx + Scan.order], eax
     mov eax, [recursive_mode]
+    or eax, [gallery_mode]
     mov [rbx + Scan.recursive], eax
+    ; La búsqueda llega hasta el límite y avisa. La galería corta sin aviso.
+    mov eax, MAX_TREE_DEPTH + 1
+    cmp dword [gallery_mode], 0
+    je .depth
+    mov ecx, [gallery_depth]
+    cmp ecx, MAX_TREE_DEPTH
+    cmovb eax, ecx
+.depth:
+    mov [rbx + Scan.depth], eax
+    mov eax, [gallery_mode]
+    mov [rbx + Scan.gallery], eax
     mov eax, [show_hidden]
     mov [rbx + Scan.hidden], eax
     ccall g_cancellable_new
@@ -1149,7 +1199,51 @@ func watch_event
     mov rbx, rdi
     mov r12, rdx
     cmp rdi, [directory_watch]
+    jne .parent
+    cmp dword [gallery_mode], 0
     je .match
+    ; La galería relee todo el árbol. Los avisos frecuentes solo cuentan si
+    ; afectan a una imagen o, al crear, a una carpeta. Bajas y movimientos sí.
+    test ecx, ecx                      ; CHANGED: esperar al fin de la escritura
+    jz .done
+    cmp ecx, 1                         ; CHANGES_DONE_HINT
+    je .named
+    cmp ecx, 4                         ; ATTRIBUTE_CHANGED
+    je .named
+    cmp ecx, 3                         ; CREATED
+    jne .match
+.named:
+    mov r13, rsi
+    mov r14d, ecx
+    cmp ecx, 4                         ; permisos de la propia carpeta
+    jne .name
+    mov rdi, [watched_file]
+    ccall g_file_equal
+    test eax, eax
+    jnz .relevant
+.name:
+    mov rdi, r13
+    ccall g_file_get_basename
+    mov r15, rax
+    mov rdi, rax
+    ccall fv_image_name
+    mov [rsp], eax
+    mov rdi, r15
+    ccall g_free
+    cmp dword [rsp], 0
+    jne .relevant
+    cmp r14d, 3
+    jne .done
+    mov rdi, r13
+    mov esi, 1                         ; G_FILE_QUERY_INFO_NOFOLLOW_SYMLINKS
+    xor edx, edx
+    ccall g_file_query_file_type
+    cmp eax, 2                         ; G_FILE_TYPE_DIRECTORY
+    jne .done
+.relevant:
+    mov rsi, r13
+    jmp .match
+.parent:
     cmp rdi, [parent_watch]
     jne .done
     cmp ecx, 2                         ; ignorar escritura y fin de cambios
@@ -1178,6 +1272,9 @@ func watch_event
 func queue_reload
     cmp dword [reload_id], 0
     jne .done
+    mov edi, 400                       ; la galería puede abarcar un árbol entero
+    cmp dword [gallery_mode], 0
+    jne .start
     mov edi, 90
     cmp dword [recursive_mode], 0
     je .start
@@ -1277,8 +1374,9 @@ func model_hidden
     cmp [show_hidden], eax
     je .update
     mov [show_hidden], eax
-    cmp dword [recursive_mode], 0
-    je .update
+    mov eax, [recursive_mode]
+    or eax, [gallery_mode]
+    jz .update
     call model_refresh
 .update:
     call rebuild

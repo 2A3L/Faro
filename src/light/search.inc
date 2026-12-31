@@ -2,6 +2,9 @@
 ; de cada petición. Las pulsaciones posteriores sólo filtran la instantánea.
 %define MAX_TREE_ROWS    100000
 %define MAX_TREE_DEPTH   32
+%if MAX_TREE_DEPTH != GALLERY_ALL
+    %error "GALLERY_ALL debe coincidir con MAX_TREE_DEPTH"
+%endif
 %define MAX_TREE_FOLDERS 8192
 %define MAX_TREE_BYTES   (48 * 1024 * 1024)
 %define OPEN_SUBDIR      0xb0000     ; O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC
@@ -29,6 +32,27 @@ func model_recursive
     call model_refresh
     call rebuild
 .done:
+    finish
+
+; edi = 0 sale de la galería; si no, esi = niveles, MAX_TREE_DEPTH para todos.
+func model_gallery
+    mov [gallery_depth], esi
+    test edi, edi
+    setnz al
+    movzx eax, al
+    mov [gallery_mode], eax
+    ; Hasta publicar la lectura, el nivel más hondo es desconocido y se
+    ; supone que quedan carpetas por debajo del tope.
+    mov dword [gallery_deepest], -1
+    mov dword [gallery_trimmed], 1
+    test eax, eax
+    jnz .load
+    cmp dword [recursive_mode], 0
+    jne .load
+    call stop_tree_watch
+.load:
+    call model_refresh
+    call rebuild
     finish
 
 ; Verificar el descriptor ya abierto para no atravesar una sustitución entre
@@ -132,6 +156,12 @@ func watch_subdirectory
     dec edi
     mov rsi, rsp
     mov edx, 0x1000fce                ; ONLYDIR, escritura, atributos y nombres
+    ; La galería dura más que una búsqueda: un archivo que crece sin parar no
+    ; debe releer el árbol en cada escritura. Basta con su cierre.
+    cmp dword [rbx + Scan.gallery], 0
+    je .add
+    mov edx, 0x1000fcc
+.add:
     ccall inotify_add_watch
     test eax, eax
     jns .done
@@ -200,10 +230,22 @@ func scan_tree
     mov rdi, [rbx + Scan.records]
     mov rsi, [rsp + 16]
     ccall g_ptr_array_add
+    mov rdi, [rsp + 16]
+    ccall fv_viewable
+    test eax, eax
+    jz .level
+    mov ecx, [rsp]
+    cmp ecx, [rbx + Scan.deepest]
+    jbe .level
+    mov [rbx + Scan.deepest], ecx
+.level:
     mov rax, [rsp + 16]
     cmp dword [rax + Item.dir], 0
     je .next
-    cmp dword [rsp], MAX_TREE_DEPTH
+    mov ecx, [rsp]
+    cmp ecx, [rbx + Scan.depth]
+    jae .trim
+    cmp ecx, MAX_TREE_DEPTH
     jae .cut_branch
     cmp dword [rbx + Scan.folders], MAX_TREE_FOLDERS
     jae .cut_branch
@@ -239,6 +281,9 @@ func scan_tree
     call scan_tree
     mov rdi, [rsp + 32]
     ccall closedir
+    jmp .next
+.trim:
+    mov dword [rbx + Scan.trimmed], 1
     jmp .next
 .close:
     mov edi, [rsp + 24]
@@ -312,6 +357,12 @@ func tree_changed
     test esi, 0x38
     jnz .failed
     mov r12d, 16                      ; repartir ráfagas entre turnos GLib
+    ; La búsqueda relee ante cualquier cambio. La galería solo cuando cambia
+    ; una imagen o una carpeta, para que un registro que crece no relea el árbol.
+    xor r13d, r13d
+    cmp dword [gallery_mode], 0
+    jne .drain
+    mov r13d, 1
 .drain:
     mov edi, ebx
     mov rsi, rsp
@@ -319,10 +370,37 @@ func tree_changed
     ccall read
     test rax, rax
     jle .request
+    test r13d, r13d
+    jnz .chunk
+    mov r14, rsp
+    lea r15, [rsp + rax]
+.event:
+    lea rax, [r14 + 16]               ; struct inotify_event sin el nombre
+    cmp rax, r15
+    ja .chunk
+    ; IN_ISDIR, IN_Q_OVERFLOW, IN_IGNORED, IN_DELETE_SELF e IN_MOVE_SELF
+    test dword [r14 + 4], 0x4000cc00
+    jnz .relevant
+    cmp dword [r14 + 12], 0
+    je .following
+    lea rdi, [r14 + 16]
+    ccall fv_image_name
+    test eax, eax
+    jnz .relevant
+.following:
+    mov ecx, [r14 + 12]
+    lea r14, [r14 + rcx + 16]
+    jmp .event
+.relevant:
+    mov r13d, 1
+.chunk:
     dec r12d
     jnz .drain
 .request:
+    test r13d, r13d
+    jz .quiet
     call queue_reload
+.quiet:
     mov eax, 1
     jmp .done
 .failed:

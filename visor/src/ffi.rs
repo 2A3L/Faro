@@ -176,6 +176,21 @@ pub unsafe extern "C" fn fv_viewable(item: *const Item) -> c_int {
     format::classify(name.to_bytes()).is_some() as c_int
 }
 
+/// 1 si el nombre tiene una extensión que el visor admite. La galería lo
+/// usa para descartar avisos de archivos que nunca mostraría.
+///
+/// # Safety
+/// `name` es nulo o una cadena terminada en NUL.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn fv_image_name(name: *const c_char) -> c_int {
+    if name.is_null() {
+        return 0;
+    }
+    // SAFETY: el llamador garantiza una cadena terminada en NUL.
+    let name = unsafe { CStr::from_ptr(name) };
+    format::classify(name.to_bytes()).is_some() as c_int
+}
+
 /// Fija la imagen actual y sus vecinas. Puede llamarse en cada fotograma.
 ///
 /// # Safety

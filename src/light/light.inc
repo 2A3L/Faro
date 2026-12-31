@@ -76,6 +76,12 @@ endstruc
 %define VIEW_FULL   93
 %define VIEW_EXPAND 94
 %define OPEN_EXTERNAL 95
+; Galería de imágenes con subcarpetas (gallery.inc).
+%define GALLERY_ITEM 96
+%define GALLERY_HERE 97
+%define GALLERY_LESS 98
+%define GALLERY_MORE 99
+%define GALLERY_ALL  32          ; «Todas»: MAX_TREE_DEPTH de search.inc
 %define VIEW_PREVIEW 1
 %define VIEW_WINDOW  2
 %define VISIT_RECENT 3

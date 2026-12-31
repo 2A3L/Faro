@@ -50,6 +50,9 @@ tips:
     tip VIEW_ROTATE, "Girar   R"
     tip VIEW_FULL, "Pantalla completa   F"
     tip VIEW_EXPAND, "Abrir en el visor   Intro"
+    tip GALLERY_LESS, "Menos niveles de subcarpetas   Alt+−"
+    tip GALLERY_MORE, "Más niveles de subcarpetas   Alt++"
+    tip GALLERY_HERE, "Salir de la galería   Esc"
     dq 0,0
 %unmacro tip 2
 

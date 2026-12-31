@@ -250,6 +250,7 @@ func up_folder
     finish
 
 func enter_directory
+    call gallery_reset
     call edit_end
     call dismiss_notice
     call inspector_reset

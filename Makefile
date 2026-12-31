@@ -93,12 +93,14 @@ test-visor:
 	$(CARGO) test --release --locked --manifest-path visor/Cargo.toml --target-dir build/cargo-test
 test-viewer: build/faro
 	python3 -B tests/viewer.py $<
-.PHONY: test-visor test-viewer
+test-gallery: build/faro
+	python3 -B tests/gallery.py $<
+.PHONY: test-visor test-viewer test-gallery
 .PHONY: test-clipboard test-undo
 .PHONY: test-visits
 test-visits: build/light/visits.o
 	python3 -B tests/visits.py $<
-test: check test-visor test-visits test-fs test-undo test-clipboard test-light-preview test-ui test-light-open test-viewer
+test: check test-visor test-visits test-fs test-undo test-clipboard test-light-preview test-ui test-light-open test-viewer test-gallery
 test-preview: build/preview.o
 	python3 -B tests/preview.py $<
 test-open: build/faro-gtk

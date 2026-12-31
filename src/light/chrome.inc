@@ -43,6 +43,17 @@ only_sel: db "1 elemento seleccionado",0
 one_sel: db "1 seleccionado   ·   %u elementos",0
 reading: db "Leyendo carpeta…",0
 working: db "Operación en curso   ·   Esc para cancelar",0
+gallery_count: db "%u imágenes",0
+gallery_one: db "1 imagen",0
+gallery_sel: db "%u seleccionadas   ·   %u imágenes",0
+gallery_one_sel: db "1 seleccionada   ·   %u imágenes",0
+gallery_only: db "1 imagen seleccionada",0
+section .data.rel.ro
+align 8
+gallery_words:
+    dq count_fmt, gallery_count, one_fmt, gallery_one, sel_fmt, gallery_sel
+    dq one_sel, gallery_one_sel, only_sel, gallery_only, 0
+section .rodata
 section .bss
 alignb 8
 hitlist: resb Hit_size * HIT_MAX
@@ -645,6 +656,14 @@ func draw_tools
 .desc:
     symbol r12d,92,16,ui_up
 .new:
+    ; En la galería, el tope de niveles ocupa el sitio de Nuevo y Pestaña.
+    cmp dword [gallery_mode], 0
+    je .create
+    mov edi, ebx
+    call draw_gallery
+    mov ebx, eax
+    jmp .title
+.create:
     sub ebx, 10
     sub ebx, r14d
     mov edi, ebx
@@ -788,6 +807,19 @@ func draw_footer
     jne .format
     lea rdx, [one_fmt]
 .format:
+    cmp dword [gallery_mode], 0
+    je .print
+    lea rax, [gallery_words]
+.word:
+    cmp qword [rax], 0
+    je .print
+    cmp rdx, [rax]
+    je .swap
+    add rax, 16
+    jmp .word
+.swap:
+    mov rdx, [rax+8]
+.print:
     lea rdi, [status_buf]
     mov esi, 192
     xor eax, eax

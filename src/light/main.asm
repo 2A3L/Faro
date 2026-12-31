@@ -475,5 +475,6 @@ func notify_user
 %include "drop.inc"
 %include "activity.inc"
 %include "viewer.inc"
+%include "gallery.inc"
 
 section .note.GNU-stack noalloc noexec nowrite progbits
