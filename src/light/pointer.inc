@@ -41,6 +41,15 @@ tips:
     tip MAXIMIZE, "Maximizar o restaurar"
     tip QUIT, "Cerrar   Ctrl+Q"
     tip FAV_REMOVE, "Quitar de favoritos"
+    tip VIEW_CLOSE, "Cerrar el visor   Esc"
+    tip VIEW_PREV, "Imagen anterior   ←"
+    tip VIEW_NEXT, "Imagen siguiente   →"
+    tip VIEW_FIT, "Ajustar a la ventana   0"
+    tip VIEW_IN, "Acercar   +"
+    tip VIEW_OUT, "Alejar   −"
+    tip VIEW_ROTATE, "Girar   R"
+    tip VIEW_FULL, "Pantalla completa   F"
+    tip VIEW_EXPAND, "Abrir en el visor   Intro"
     dq 0,0
 %unmacro tip 2
 
@@ -60,6 +69,8 @@ func target_at_pointer
     call hit_test
     test eax, eax
     jnz .done
+    cmp dword [viewer_mode], 0
+    jne .done
     mov edi, [mouse_x]
     mov esi, [mouse_y]
     call views_target

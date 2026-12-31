@@ -1,0 +1,52 @@
+//! Clasificación por extensión. La firma del contenido se comprueba después.
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Kind {
+    /// Decodificado en Rust, dentro del proceso.
+    Native,
+    /// AVIF, HEIC y HEIF mediante FFmpeg aislado con bubblewrap.
+    Heif,
+    /// JPEG XL mediante FFmpeg aislado con bubblewrap.
+    Jxl,
+}
+
+/// Tamaño máximo del archivo de entrada.
+pub const MAX_FILE_BYTES: u64 = 256 * 1024 * 1024;
+
+pub fn classify(name: &[u8]) -> Option<Kind> {
+    let dot = name.iter().rposition(|&b| b == b'.')?;
+    let ext = &name[dot + 1..];
+    if ext.is_empty() || ext.len() > 4 || name[..dot].ends_with(b"/") || dot == 0 {
+        return None;
+    }
+    let mut lower = [0u8; 4];
+    for (slot, &b) in lower.iter_mut().zip(ext) {
+        *slot = b.to_ascii_lowercase();
+    }
+    let ext = &lower[..ext.len()];
+    match ext {
+        b"jpg" | b"jpeg" | b"jpe" | b"jfif" | b"png" | b"webp" | b"gif" | b"bmp" | b"tif"
+        | b"tiff" | b"ico" => Some(Kind::Native),
+        b"avif" | b"heic" | b"heif" => Some(Kind::Heif),
+        b"jxl" => Some(Kind::Jxl),
+        _ => None,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn extensions() {
+        assert_eq!(classify(b"foto.JPG"), Some(Kind::Native));
+        assert_eq!(classify(b"a/b/c.webp"), Some(Kind::Native));
+        assert_eq!(classify(b"x.heic"), Some(Kind::Heif));
+        assert_eq!(classify(b"x.jxl"), Some(Kind::Jxl));
+        assert_eq!(classify(b".png"), None);
+        assert_eq!(classify(b"sin_extension"), None);
+        assert_eq!(classify(b"nota.txt"), None);
+        assert_eq!(classify(b"x.svg"), None);
+        assert_eq!(classify(b"x.jpeg2"), None);
+    }
+}

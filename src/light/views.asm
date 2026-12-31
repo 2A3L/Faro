@@ -7,7 +7,7 @@ global cursor_index, selection_count, item_icon
 global views_draw, views_reset, views_click, views_select
 global views_key, views_scroll, views_drag, views_release, views_target
 global views_index_at, views_get_scroll, views_set_scroll
-global views_slot_set, views_slot_clear
+global views_slot_set, views_slot_clear, views_pick
 extern items, item_count, loading, list_mode, view_x, view_y, view_w, view_h
 extern mouse_x, mouse_y, menu_kind, sort_kind, descending, edit_mode, edit_text
 extern fm_path, shortcuts_path
@@ -815,6 +815,19 @@ func apply_selection
 .focus:
     mov [cursor_index], ebx
     call remember
+    finish
+
+; views_pick(índice). Deja seleccionado solo ese elemento, con el foco, y
+; desplaza la vista para que siga visible al cerrar el visor.
+func views_pick
+    cmp edi, [item_count]
+    jae .done
+    xor esi, esi
+    call apply_selection
+    call layout
+    call follow_cursor
+    ccall queue_update
+.done:
     finish
 
 func views_scroll

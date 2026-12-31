@@ -50,6 +50,16 @@ func window_hit
     jl .left
     cmp r14d, 5
     jle .right
+    cmp dword [viewer_mode], 0
+    je .browser
+    cmp dword [viewer_mode], VIEW_PREVIEW
+    je .done
+    cmp dword [v_screen], 0
+    jne .done
+    cmp r13d, 56
+    jl .drag
+    jmp .done
+.browser:
     cmp r13d, 62
     jl .drag
     cmp r13d, 136

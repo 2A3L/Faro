@@ -65,6 +65,19 @@ endstruc
 %define CODE_HERE 83
 %define TERM_HERE 84
 %define RECENT_FOLDERS 85
+; Visor de imágenes (viewer.inc). Los identificadores no superan SIDE_BASE.
+%define VIEW_CLOSE  86
+%define VIEW_PREV   87
+%define VIEW_NEXT   88
+%define VIEW_FIT    89
+%define VIEW_IN     90
+%define VIEW_OUT    91
+%define VIEW_ROTATE 92
+%define VIEW_FULL   93
+%define VIEW_EXPAND 94
+%define OPEN_EXTERNAL 95
+%define VIEW_PREVIEW 1
+%define VIEW_WINDOW  2
 %define VISIT_RECENT 3
 %define SIDE_BASE   100
 %define FAV_REMOVE  300

@@ -276,6 +276,8 @@ func main
     cmp dword [edit_mode], 0
     jne .end_edit
     call marquee_cancel
+    call viewer_close
+    ccall fv_shutdown
     call drop_shutdown
     call clipboard_close
     call undo_clear
@@ -472,5 +474,6 @@ func notify_user
 %include "workspaces.inc"
 %include "drop.inc"
 %include "activity.inc"
+%include "viewer.inc"
 
 section .note.GNU-stack noalloc noexec nowrite progbits

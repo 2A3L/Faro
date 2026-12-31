@@ -386,8 +386,58 @@ func activation_path
 .done:
     finish
 
-; Pasar una URI a GIO evita toda interpretación del nombre por un intérprete.
+; Las imágenes que admite el visor se abren dentro de Faro.
 func open_index
+    cmp edi, [item_count]
+    jae .done
+    mov ebx, edi
+    call viewable_index
+    test eax, eax
+    jz .launch
+    mov edi, ebx
+    mov esi, VIEW_WINDOW
+    call viewer_open
+    jmp .done
+.launch:
+    mov edi, ebx
+    call launch_index
+.done:
+    finish
+
+; Abre la selección única con la aplicación del sistema, aunque sea una
+; imagen que Faro puede mostrar.
+func open_external
+    cmp dword [selection_count], 1
+    jne .warn
+    mov rdx, [items]
+    mov edi, [cursor_index]
+    cmp edi, [item_count]
+    jae .scan
+    mov rax, [rdx+rdi*8]
+    cmp dword [rax+Item.selected], 0
+    jne .launch
+.scan:
+    xor edi, edi
+.next:
+    cmp edi, [item_count]
+    jae .warn
+    mov rax, [rdx+rdi*8]
+    cmp dword [rax+Item.selected], 0
+    jne .launch
+    inc edi
+    jmp .next
+.launch:
+    call launch_index
+    jmp .done
+.warn:
+    lea rdi, [only_one]
+    xor esi, esi
+    call notify_user
+.done:
+    finish
+
+; Pasar una URI a GIO evita toda interpretación del nombre por un intérprete.
+func launch_index
     cmp edi, [item_count]
     jae .done
     mov ebx, edi

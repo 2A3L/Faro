@@ -6,7 +6,7 @@ El programa dibuja las filas visibles y reutiliza los iconos. La lectura y orden
 
 ## Abrir
 
-Busca **Faro** en el menú de aplicaciones. Abre una carpeta con doble clic o selecciona un elemento y pulsa **Intro**. Un archivo se entrega a la aplicación asociada a su tipo en el escritorio. El botón derecho sobre un elemento abre sus acciones. **Abrir con Code** envía los archivos y carpetas seleccionados a `code`. Para una sola carpeta, **Abrir terminal aquí** inicia Konsole en ella. Al pulsar el botón derecho sobre el fondo, ambas opciones usan la carpeta actual del panel. Ahí también puedes mostrar archivos ocultos y actualizar la vista.
+Busca **Faro** en el menú de aplicaciones. Abre una carpeta con doble clic o selecciona un elemento y pulsa **Intro**. Las imágenes se abren en el [visor de Faro](#ver-imágenes). Los demás archivos se entregan a la aplicación asociada a su tipo en el escritorio. El botón derecho sobre un elemento abre sus acciones. **Abrir con Code** envía los archivos y carpetas seleccionados a `code`. Para una sola carpeta, **Abrir terminal aquí** inicia Konsole en ella. Al pulsar el botón derecho sobre el fondo, ambas opciones usan la carpeta actual del panel. Ahí también puedes mostrar archivos ocultos y actualizar la vista.
 
 También puedes iniciar Faro desde una terminal. Sin argumentos abre tu carpeta personal. Si recibe un archivo, muestra la carpeta que lo contiene.
 
@@ -14,6 +14,16 @@ También puedes iniciar Faro desde una terminal. Sin argumentos abre tu carpeta 
 faro
 faro ~/Descargas
 ```
+
+### Ver imágenes
+
+Selecciona una imagen y pulsa **Espacio** para verla en una tarjeta sobre la carpeta. **Intro** o doble clic la abren en el visor, que ocupa la ventana de Faro. Las flechas, Re Pág y Av Pág recorren las imágenes en el orden y con el filtro de la carpeta. Inicio y Fin van a la primera y a la última. **Esc** vuelve a la carpeta con la imagen vista seleccionada. En la tarjeta, **Espacio** también la cierra. Abrir y cerrar la tarjeta sin recorrer conserva la selección que tenías. Para marcar un archivo sin abrir la tarjeta usa **Ctrl + Espacio**.
+
+En el visor la rueda amplía hacia el puntero y al arrastrar se desplaza la imagen ampliada. **0** ajusta la imagen a la ventana, **1** la muestra a tamaño real y **+** y **−** cambian el zoom. **R** gira a la derecha y **Mayús + R** a la izquierda. El giro solo afecta a la pantalla. **F** o **F11** alternan la pantalla completa y **Esc** la quita antes de cerrar. Las zonas transparentes se ven sobre un damero.
+
+Las acciones de archivo se aplican a la imagen visible, también si tenías varias seleccionadas. **Supr** pide confirmación y pasa a la siguiente. Si cambias el nombre, el visor sigue mostrando la misma foto. **Ctrl + C**, **Ctrl + X**, **F2** y **Ctrl + Z** funcionan igual que en la carpeta. El botón derecho abre el menú del archivo. **Abrir con otra aplicación** la entrega a la aplicación predeterminada del escritorio.
+
+JPEG, PNG, WebP, GIF animado, BMP, TIFF e ICO se leen con un componente en Rust enlazado en el mismo ejecutable. AVIF, HEIC y JPEG XL usan `ffmpeg` dentro de `bubblewrap`, como las miniaturas. No se admiten SVG ni la edición. Dos hilos leen en segundo plano y preparan también la imagen anterior y la siguiente a la escala de la ventana. Solo la imagen actual conserva su resolución completa. Las ya vistas se guardan ajustadas a la ventana, con un tope de 128 MiB, y la memoria se libera al cerrar el visor. Las lecturas simultáneas comparten un presupuesto de 1 GiB. El límite es de 256 MiB por archivo, 100 megapíxeles y 32 767 píxeles por lado. Las animaciones admiten hasta 192 MiB y 4 096 fotogramas. El visor no sigue enlaces simbólicos. **Intro** sobre una imagen enlazada usa la aplicación del sistema.
 
 ### Visitas
 
@@ -93,6 +103,8 @@ La línea de color identifica el panel activo. Cada pestaña conserva sus carpet
 | Ampliar, reducir o restablecer los iconos | Ctrl + rueda, Ctrl + más, Ctrl + menos o Ctrl + 0 |
 | Copiar rutas como texto al portapapeles del escritorio | Ctrl + Mayús + C |
 | Pedir confirmación para mover a la papelera | Supr |
+| Vista previa de una imagen o abrirla en el visor | Espacio, Intro |
+| Marcar o desmarcar el elemento con el foco | Ctrl + Espacio |
 | Salir de la edición o filtro, cancelar la transferencia o quitar la selección | Esc |
 | Ver atajos de teclado | F1 |
 | Cerrar la ventana completa | Ctrl + Q |
@@ -132,7 +144,7 @@ Faro puede mostrar la primera página de un PDF, el primer fotograma de vídeos 
 
 ## Compilar e instalar
 
-En CachyOS y Arch se necesitan NASM, Make, GCC para el enlace, pkgconf, SDL3 ≥ 3.2, wayland-client ≥ 1.24, libX11, Cairo, Pango, GLib/GIO ≥ 2.72, SQLite ≥ 3.38 y GdkPixbuf. El comando `rsvg-convert` de librsvg convierte los iconos en PNG al compilar. El ejecutable lleva los recursos incorporados. Python solo participa en las pruebas. Para soltar en subcarpetas y operar sobre descendientes de una búsqueda se usa `openat2`. Si el núcleo no permite la resolución restringida, la operación se rechaza.
+En CachyOS y Arch se necesitan NASM, Make, GCC para el enlace, Rust ≥ 1.85 con Cargo, pkgconf, SDL3 ≥ 3.2, wayland-client ≥ 1.24, libX11, Cairo, Pango, GLib/GIO ≥ 2.72, SQLite ≥ 3.38 y GdkPixbuf. El comando `rsvg-convert` de librsvg convierte los iconos en PNG al compilar. El ejecutable lleva los recursos incorporados. La primera compilación descarga las bibliotecas de Rust fijadas en `visor/Cargo.lock`. Python solo participa en las pruebas. Para soltar en subcarpetas y operar sobre descendientes de una búsqueda se usa `openat2`. Si el núcleo no permite la resolución restringida, la operación se rechaza.
 
 ```sh
 make -j
@@ -170,6 +182,7 @@ La variante anterior requiere GTK 4.12 o superior y `glib-compile-resources`. En
 | `tests/undo.py` | Identidades, recibos, sustituciones, cambios en descendientes, reintentos y límites de historial. |
 | `tests/clipboard.py` y `tests/foreign_actions.py` | MIME de escritorio, 9.000 rutas, contenido ajeno y transferencia entre dos procesos. |
 | `tests/appearance.py` | Temas, densidad, zoom, configuración dañada, reinicio y cancelación. |
+| `tests/viewer.py` y `make test-visor` | Orientación EXIF, zoom hacia el puntero, recorrido, GIF animado, formatos aislados, enlaces, papelera, renombrado, pantalla completa y vista previa. |
 | `tests/open.py` | Asociación de prueba en una sesión privada, rutas exactas y contenido por SHA-256, incluidos espacios y porcentajes literales. |
 
 ### Medir el consumo y la respuesta
@@ -197,6 +210,7 @@ Cada proceso usa un perfil nuevo en Xvfb, la misma ventana de 1170 × 744 y carp
 - [undo.asm](src/light/undo.asm) gestiona el historial y [transfer.asm](src/light/transfer.asm) presenta el progreso y los conflictos.
 - [appearance.asm](src/light/appearance.asm) conserva los ajustes de apariencia.
 - [main.asm](src/light/main.asm), [wayland.asm](src/light/wayland.asm) y [window.inc](src/light/window.inc) gestionan la ventana, el intercambio de búferes y la entrega de eventos.
+- [viewer.inc](src/light/viewer.inc) integra el visor en la ventana. [visor/](visor/src/) lee, escala y pinta las imágenes en Rust.
 - [paint.asm](src/light/paint.asm), [chrome.inc](src/light/chrome.inc), [pointer.inc](src/light/pointer.inc) y [views.asm](src/light/views.asm) dibujan el explorador y gestionan el foco.
 - [model.asm](src/light/model.asm) enumera y vigila el directorio, procesa los filtros Unicode y conserva la selección por identidad.
 - [nav_light.inc](src/light/nav_light.inc), [commands.inc](src/light/commands.inc), [editor.asm](src/light/editor.asm) y [menu.asm](src/light/menu.asm) implementan navegación, acciones, edición y menús.

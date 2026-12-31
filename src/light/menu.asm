@@ -5,6 +5,7 @@ global menu_kind, popup_menu, menu_draw, menu_close, menu_key, menu_click, menu_
 extern win_w, win_h, sort_kind, descending, hidden, inspecting, side_w
 extern favorite_active, selection_count, rect, icon, text, dispatch, queue_update
 extern items, item_count, cursor_index, split_active, tab_count
+extern viewer_mode
 
 %define PAD 7
 %define ROW_H 36
@@ -90,6 +91,7 @@ item_rows:
     row ADD_SHORTCUT, "Agregar a accesos directos", "", "ui-shortcut"
     row CODE_ITEM, "Abrir con Code", "", "ui-code", 1
     row TERM_ITEM, "Abrir terminal aquí", "", "ui-terminal"
+    row OPEN_EXTERNAL, "Abrir con otra aplicación", "", "ui-forward"
     row 4, "Copiar", "Ctrl+C", "ui-copy", 1
     row 5, "Cortar", "Ctrl+X", "ui-cut"
     row 7, "Pegar", "Ctrl+V", "ui-paste"
@@ -300,12 +302,22 @@ command:
     mov eax,[rax+Row.cmd]
     cmp dword [menu_kind],MENU_ITEM
     jne .ok
+    ; Dentro del visor la imagen ya está abierta y Detalles quedaría debajo.
+    cmp dword [viewer_mode],0
+    je .browsing
+    cmp eax,OPEN
+    je .no
+    cmp eax,INSPECT
+    je .no
+.browsing:
     cmp eax,7
     je .ok
     cmp eax,TERM_ITEM
     je .folder
     cmp eax,TAB_ITEM
     je .folder
+    cmp eax,OPEN_EXTERNAL
+    je .file
     cmp dword [selection_count],1
     je .ok
     jb .no
@@ -315,6 +327,11 @@ command:
     jne .ok
     jmp .no
 .folder:
+    xor r9d,r9d
+    jmp .single
+.file:
+    mov r9d,1
+.single:
     ; El foco puede haberse movido con Ctrl sin cambiar la selección. En
     ; ese caso buscamos la selección real, sin retenerla entre fotogramas.
     cmp dword [selection_count],1
@@ -339,7 +356,13 @@ command:
     je .next
 .type:
     cmp dword [r8+Item.dir],0
-    jne .ok
+    je .plain
+    test r9d,r9d                    ; 0: se pedía una carpeta
+    jz .ok
+    jmp .no
+.plain:
+    test r9d,r9d
+    jnz .ok
 .no:
     xor eax,eax
 .ok:

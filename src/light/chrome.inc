@@ -369,6 +369,14 @@ func geometry
 func render_ui
     call geometry
     mov dword [num_hits], 0
+    ; El visor a ventana completa no dibuja ni registra la carpeta debajo.
+    cmp dword [viewer_mode], VIEW_WINDOW
+    jne .browser
+    call viewer_draw
+    cmp dword [viewer_mode], 0
+    jne .dialog_layer
+    mov dword [num_hits], 0
+.browser:
     fill 0,0,[win_w],[win_h],BG,0
     fill 0,0,[win_w],61,BAR,0
     fill 0,61,[win_w],1,LINE,0
@@ -401,6 +409,8 @@ func render_ui
 .footer:
     call draw_footer
     call draw_focus
+    call viewer_draw
+.dialog_layer:
     mov eax, [edit_mode]
     test eax, eax
     jz .overlay

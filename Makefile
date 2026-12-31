@@ -12,6 +12,12 @@ LIGHT := main wayland paint views model editor menu actions inspector preview si
 LIGHT_OBJECTS := $(addprefix build/light/,$(addsuffix .o,$(LIGHT))) build/fs.o
 ICONS := $(sort $(wildcard assets/icons/*.svg assets/ui/*.svg))
 PNG := $(addprefix build/light/icons/,$(notdir $(ICONS:.svg=.png)))
+CARGO ?= cargo
+VISOR_BUILD := build/cargo/release/libfaro_visor.a
+VISOR := build/light/libfaro_visor.a
+VISOR_SOURCES := visor/Cargo.toml visor/Cargo.lock $(wildcard visor/src/*.rs)
+# Bibliotecas del sistema que pide la biblioteca estándar de Rust.
+RUST_LIBS := -lgcc_s -lutil -lrt -lpthread -lm -ldl
 GTK_OBJECTS := $(addprefix build/,main.o views.o model.o actions.o fs.o inspector.o preview.o storage.o favorites.o)
 ASSETS := assets/window.ui assets/faro.css $(sort $(wildcard assets/icons/*.svg))
 
@@ -30,10 +36,17 @@ build/light/icons.inc: $(PNG) Makefile | build/light
 build/light/paint.o: build/light/icons.inc $(PNG)
 build/light/%.o: src/light/%.asm src/abi.inc $(wildcard src/light/*.inc) | build/light
 	$(NASM) $(NASMFLAGS) -I src/light/ -I src/ -I build/light/ -o $@ $<
-build/faro: $(LIGHT_OBJECTS) Makefile
+# El visor de imágenes se compila con Cargo y se enlaza estáticamente.
+# La información de depuración de la biblioteca estándar no se instala.
+$(VISOR_BUILD): $(VISOR_SOURCES)
+	$(CARGO) build --release --locked --lib --manifest-path visor/Cargo.toml --target-dir build/cargo
+	@touch $@
+$(VISOR): $(VISOR_BUILD) | build/light
+	objcopy --strip-debug $< $@
+build/faro: $(LIGHT_OBJECTS) $(VISOR) Makefile
 	$(PKG_CONFIG) --atleast-version=3.2 sdl3
 	$(PKG_CONFIG) --atleast-version=1.24 wayland-client
-	$(CC) $(LDFLAGS) $(HARDEN) -o $@ $(LIGHT_OBJECTS) $(shell $(PKG_CONFIG) --libs $(LIGHT_PKGS))
+	$(CC) $(LDFLAGS) $(HARDEN) -Wl,--gc-sections -o $@ $(LIGHT_OBJECTS) $(VISOR) $(shell $(PKG_CONFIG) --libs $(LIGHT_PKGS)) $(RUST_LIBS)
 
 # Variante anterior aislada para compatibilidad, accesibilidad y comparaciones.
 gtk: build/faro-gtk
@@ -76,11 +89,16 @@ test-light-preview: build/light/preview.o
 	python3 -B tests/light_preview.py $<
 test-light-open: build/faro
 	python3 -B tests/open.py $<
+test-visor:
+	$(CARGO) test --release --locked --manifest-path visor/Cargo.toml --target-dir build/cargo-test
+test-viewer: build/faro
+	python3 -B tests/viewer.py $<
+.PHONY: test-visor test-viewer
 .PHONY: test-clipboard test-undo
 .PHONY: test-visits
 test-visits: build/light/visits.o
 	python3 -B tests/visits.py $<
-test: check test-visits test-fs test-undo test-clipboard test-light-preview test-ui test-light-open
+test: check test-visor test-visits test-fs test-undo test-clipboard test-light-preview test-ui test-light-open test-viewer
 test-preview: build/preview.o
 	python3 -B tests/preview.py $<
 test-open: build/faro-gtk

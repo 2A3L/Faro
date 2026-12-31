@@ -14,6 +14,7 @@
 section .text
 func process_event
     mov ebx, [event]
+    route 0x8000, .dirty            ; el visor terminó de leer una imagen
     route 0x100, .close
     route 0x210, .close
     cmp dword [act_active], 0
@@ -74,6 +75,18 @@ func process_event
     jne .dirty
     cmp dword [appearance_active], 0
     jne .dirty
+    cmp dword [viewer_mode], 0
+    je .folder_motion
+    cmp dword [menu_kind], 0
+    je .viewer_motion
+    mov edi, [mouse_x]
+    mov esi, [mouse_y]
+    call menu_motion
+    jmp .done
+.viewer_motion:
+    call viewer_motion
+    jmp .done
+.folder_motion:
     cmp dword [marquee_state], 0
     je .drag_file
     test byte [event+24], 1
@@ -133,13 +146,26 @@ func process_event
     mov edi, [mouse_x]
     mov esi, [mouse_y]
     cmp dword [menu_kind], 0
-    je .editor
+    je .viewer_press
     cmp ebx, 1
     jne .hide
     call menu_click
     jmp .dirty
 .hide:
     call menu_close
+    jmp .dirty
+.viewer_press:
+    cmp dword [viewer_mode], 0
+    je .editor
+    mov eax, [edit_mode]
+    test eax, eax
+    jz .viewer_click
+    cmp eax, ADDRESS
+    jb .editor                      ; un diálogo sobre el visor recibe el clic
+.viewer_click:
+    mov edi, ebx
+    movzx esi, byte [event+26]
+    call viewer_press
     jmp .dirty
 .editor:
     mov eax, [edit_mode]
@@ -254,6 +280,7 @@ func process_event
     cmp byte [event+24], 1
     jne .done
     call mouse_position
+    mov dword [viewer_drag], 0
     cmp dword [marquee_state], 0
     je .release_file
     call marquee_release
@@ -279,6 +306,11 @@ func process_event
     cmp eax, ADDRESS
     jb .done
 .scroll:
+    cmp dword [viewer_mode], 0
+    je .folder_scroll
+    call viewer_wheel
+    jmp .done
+.folder_scroll:
     ccall SDL_GetModState
     cmp dword [marquee_state], 0
     jne .wheel_position
@@ -355,6 +387,15 @@ func process_event
 .text:
     cmp dword [appearance_active], 0
     jne .done
+    ; Con el visor abierto solo escribe un diálogo (cambiar nombre).
+    cmp dword [viewer_mode], 0
+    je .text_ready
+    mov eax, [edit_mode]
+    test eax, eax
+    jz .done
+    cmp eax, ADDRESS
+    jae .done
+.text_ready:
     cmp dword [conflict_active], 0
     jne .done
     cmp dword [menu_kind], 0
@@ -428,9 +469,26 @@ func key_input
     mov esi, r12d
 .test_menu:
     cmp dword [menu_kind], 0
-    je .editor
+    je .viewer
     call menu_key
     jmp .done
+.viewer:
+    ; El visor atiende el teclado antes que el filtro. Un diálogo abierto
+    ; encima (papelera, cambiar nombre) conserva la captura.
+    cmp dword [viewer_mode], 0
+    je .editor
+    mov eax, [edit_mode]
+    test eax, eax
+    jz .viewer_key
+    cmp eax, ADDRESS
+    jb .editor
+.viewer_key:
+    mov edi, ebx
+    mov esi, r12d
+    call viewer_key
+    test eax, eax
+    jnz .done
+    jmp .normal
 .editor:
     cmp dword [edit_mode], 0
     je .normal
@@ -462,6 +520,16 @@ func key_input
     cmp ebx, 27
     je .done
 .short:
+    ; Espacio sobre una imagen abre la vista previa. En otros archivos, y
+    ; con Ctrl en cualquier caso, sigue marcando o desmarcando.
+    cmp ebx, ' '
+    jne .shortcuts
+    mov edi, [cursor_index]
+    mov esi, VIEW_PREVIEW
+    call viewer_open
+    cmp dword [viewer_mode], 0
+    jne .done
+.shortcuts:
     key 27, DISMISS
     key 0x4000003a, HELP
     key 0x4000003b, 3
@@ -681,6 +749,14 @@ func dispatch
     route TERM_ITEM, .external
     route CODE_HERE, .external
     route TERM_HERE, .external
+    cmp ebx, VIEW_CLOSE
+    jb .not_viewer
+    cmp ebx, OPEN_EXTERNAL
+    ja .not_viewer
+    mov edi, ebx
+    call viewer_command
+    jmp .out
+.not_viewer:
     cmp ebx, NEW_TAB
     jb .old
     cmp ebx, PANE_RIGHT

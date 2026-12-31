@@ -1,0 +1,28 @@
+[package]
+name = "faro-visor"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+publish = false
+description = "Visor de imágenes de Faro: decodificación, caché y dibujo sobre Cairo"
+
+[lib]
+name = "faro_visor"
+crate-type = ["staticlib", "rlib"]
+
+[dependencies]
+bytemuck = "1"
+fast_image_resize = { version = "6", default-features = false, features = ["std", "only_u8x4"] }
+image = { version = "0.25.10", default-features = false, features = ["bmp", "gif", "ico", "jpeg", "png", "tiff", "webp"] }
+libc = "0.2"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+debug = false
+# Un archivo dañado no debe cerrar Faro: los pánicos se capturan en cada trabajo.
+panic = "unwind"
+
+[profile.test]
+opt-level = 2
