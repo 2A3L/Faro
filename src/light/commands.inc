@@ -726,6 +726,8 @@ func dispatch
     mov ebx, edi
     mov dword [focus_hit], 0
     call queue_update
+    cmp ebx, REVEAL_ITEM
+    je .reveal
     cmp ebx, SIDE_BASE
     jae .side
     ; Nueva carpeta (1) y Nuevo archivo (2) no se verían en la galería.
@@ -795,6 +797,9 @@ func dispatch
     ja .out
     mov edi, ebx
     call workspace_dispatch
+    jmp .out
+.reveal:
+    call reveal_item
     jmp .out
 .external:
     call external_open

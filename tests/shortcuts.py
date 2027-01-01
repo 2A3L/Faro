@@ -22,9 +22,9 @@ def click(app, x, y, button=1):
 
 
 def add(app):
-    # Primera celda. La tercera fila del menú empieza tras 7 px y dos filas de 36.
+    # Primera celda. La cuarta fila del menú empieza tras 7 px y tres filas de 36.
     click(app, 290, 194, 3)
-    click(app, 390, 291)
+    click(app, 390, 327)
 
 
 def visit(app, store):

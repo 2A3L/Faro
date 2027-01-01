@@ -17,6 +17,9 @@ home_dir: resq 1
 crumb_paths: resq 3
 crumb_labels: resq 3
 crumb_count: resd 1
+reveal_name: resq 1      ; «Abrir ubicación» pendiente: nombre y carpeta
+reveal_dir: resq 1
+reveal_slot: resd 1      ; ranura del panel que lo pidió
 section .text
 func init_navigation
     mov rdi, [g_free wrt ..got]
@@ -239,6 +242,131 @@ func travel
 .done:
     finish
 
+; «Abrir ubicación»: abre la carpeta que contiene el elemento seleccionado y
+; lo selecciona cuando termina de cargar. De un enlace, la carpeta de su destino.
+func reveal_item
+    call reveal_forget               ; una petición nueva sustituye a la anterior
+    cmp dword [selection_count], 1
+    jne .done
+    mov rdx, [items]
+    test rdx, rdx
+    jz .done
+    xor ecx, ecx
+.find:
+    cmp ecx, [item_count]
+    jae .done
+    mov rbx, [rdx+rcx*8]
+    inc ecx
+    cmp dword [rbx+Item.selected], 0
+    je .find
+    mov r12d, [rbx+Item.mode]
+    mov rdi, rbx
+    call model_item_path             ; ruta comprobada, o 0 con aviso
+    test rax, rax
+    jz .done
+    mov r13, rax
+    and r12d, 0xf000
+    cmp r12d, 0xa000
+    jne .split
+    ; realpath resuelve como el núcleo: «..» tras una carpeta enlazada y
+    ; cadenas de enlaces. Desde GLib 2.46, g_free libera memoria de malloc.
+    mov rdi, r13
+    xor esi, esi
+    ccall realpath
+    test rax, rax
+    jz .split                        ; roto o ilegible: la carpeta del enlace
+    mov r14, rax
+    mov rdi, r13
+    ccall g_free
+    mov r13, r14
+.split:
+    mov rdi, r13
+    ccall g_path_get_dirname
+    mov r14, rax
+    xor esi, esi
+    mov rdi, rax
+    ccall g_canonicalize_filename
+    mov rdi, r14
+    mov r14, rax
+    ccall g_free
+    mov rdi, r13
+    ccall g_path_get_basename
+    mov r15, rax
+    mov rdi, r13
+    ccall g_free
+    ; Navegar a la misma carpeta no cierra la galería.
+    cmp dword [gallery_mode], 0
+    je .go
+    call gallery_exit
+.go:
+    mov rdi, r14
+    call navigate
+    ; navigate avisa si la carpeta ya no existe y se queda donde estaba.
+    mov rdi, [fm_path]
+    mov rsi, r14
+    ccall g_strcmp0
+    test eax, eax
+    jnz .drop
+    mov [reveal_name], r15
+    mov [reveal_dir], r14
+    mov eax, [current_slot]
+    mov [reveal_slot], eax
+    call reveal_pending              ; por si la carpeta ya estaba cargada
+    jmp .done
+.drop:
+    mov rdi, r15
+    ccall g_free
+    mov rdi, r14
+    ccall g_free
+.done:
+    finish
+
+; Selecciona el elemento pedido por reveal_item cuando su carpeta termina de
+; cargar en el mismo panel. Si ya no está, se olvida sin seleccionar nada.
+; Dibujar el otro panel también lo proyecta: por eso se compara la ranura.
+func reveal_pending
+    cmp qword [reveal_name], 0
+    je .done
+    mov eax, [current_slot]
+    cmp eax, [reveal_slot]
+    jne .done
+    cmp dword [loading], 0
+    jne .done
+    mov rdi, [fm_path]
+    mov rsi, [reveal_dir]
+    ccall g_strcmp0
+    test eax, eax
+    jnz .done
+    xor ebx, ebx
+.scan:
+    cmp ebx, [item_count]
+    jae .forget
+    mov rax, [items]
+    mov rax, [rax+rbx*8]
+    mov rdi, [rax+Item.name]
+    mov rsi, [reveal_name]
+    ccall strcmp
+    test eax, eax
+    jz .found
+    inc ebx
+    jmp .scan
+.found:
+    mov edi, ebx
+    ccall views_pick
+.forget:
+    call reveal_forget
+.done:
+    finish
+
+func reveal_forget
+    mov rdi, [reveal_name]
+    mov qword [reveal_name], 0
+    ccall g_free
+    mov rdi, [reveal_dir]
+    mov qword [reveal_dir], 0
+    ccall g_free
+    finish
+
 func up_folder
     mov rdi, [fm_path]
     ccall g_path_get_dirname
@@ -250,6 +378,12 @@ func up_folder
     finish
 
 func enter_directory
+    ; Navegar en otro panel no cancela la petición pendiente de este.
+    mov eax, [current_slot]
+    cmp eax, [reveal_slot]
+    jne .kept
+    call reveal_forget
+.kept:
     call gallery_reset
     call edit_end
     call dismiss_notice
@@ -293,6 +427,7 @@ func model_changed
     mov dword [hard_reset], 0
 .reset:
     call views_reset
+    call reveal_pending
     call queue_update
     finish
 

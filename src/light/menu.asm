@@ -90,6 +90,7 @@ more_n equ ($-more_rows)/Row_size
 item_rows:
     row OPEN, "Abrir", "Intro", "ui-right"
     row TAB_ITEM, "Abrir en otra pestaña", "Clic central", "ui-tab"
+    row REVEAL_ITEM, "Abrir ubicación", "", "ui-folder"
     row ADD_SHORTCUT, "Agregar a accesos directos", "", "ui-shortcut"
     row CODE_ITEM, "Abrir con Code", "", "ui-code", 1
     row TERM_ITEM, "Abrir terminal aquí", "", "ui-terminal"
@@ -345,9 +346,13 @@ command:
     je .no
     cmp eax,INSPECT
     je .no
+    cmp eax,REVEAL_ITEM
+    je .no
 .browsing:
     cmp eax,7
     je .ok
+    cmp eax,REVEAL_ITEM
+    je .located
     cmp eax,TERM_ITEM
     je .folder
     cmp eax,TAB_ITEM
@@ -366,6 +371,9 @@ command:
     jmp .no
 .folder:
     xor r9d,r9d
+    jmp .single
+.located:
+    mov r9d,2
     jmp .single
 .file:
     mov r9d,1
@@ -393,6 +401,8 @@ command:
     cmp dword [r8+Item.selected],0
     je .next
 .type:
+    cmp r9d,2
+    je .place
     cmp dword [r8+Item.dir],0
     je .plain
     test r9d,r9d                    ; 0: se pedía una carpeta
@@ -401,6 +411,25 @@ command:
 .plain:
     test r9d,r9d
     jnz .ok
+    jmp .no
+.place:
+    ; Cualquier imagen de la galería, que así se ve en su carpeta; un
+    ; resultado de búsqueda, cuyo nombre lleva la subcarpeta, o un enlace.
+    cmp dword [gallery_mode],0
+    jne .ok
+    mov ecx,[r8+Item.mode]
+    and ecx,0xf000
+    cmp ecx,0xa000
+    je .ok
+    mov rcx,[r8+Item.name]
+.slash:
+    mov dl,[rcx]
+    test dl,dl
+    jz .no
+    inc rcx
+    cmp dl,'/'
+    jne .slash
+    jmp .ok
 .no:
     xor eax,eax
 .ok:

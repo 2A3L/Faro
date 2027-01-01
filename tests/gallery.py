@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Galería: imágenes de una carpeta y sus subcarpetas, con tope de niveles.
 
+También comprueba «Abrir ubicación» desde la galería, una búsqueda recursiva
+y un enlace simbólico.
+
 Uso: python3 -B tests/gallery.py build/faro
 Comprueba píxeles reales de la ventana en Xvfb con imágenes generadas aquí.
 """
@@ -81,6 +84,8 @@ def run(binary):
 
         # Menú contextual de la carpeta: Abrir, Otra pestaña, Accesos, Code,
         # Terminal y Ver imágenes.
+        # Abrir ubicación está inactiva para una carpeta de la lista: el
+        # teclado la salta y cinco ↓ siguen llegando a Ver imágenes.
         app.key("Home", "Menu")
         time.sleep(0.3)
         app.key("Down", "Down", "Down", "Down", "Down", "Return")
@@ -253,6 +258,63 @@ def run(binary):
         app.wait(lambda: not shows(viewer, YELLOW)(), "Cerrar el visor de la galería ordenada")
         print(f"OK  La galería ordena por la ruta, carpeta a carpeta ({os.environ['LANG']})",
               flush=True)
+
+        # «Abrir ubicación» va a la carpeta del elemento y lo deja seleccionado.
+        # En «a», «a.png» (verde) va antes que «z.png» (azul): si no quedara
+        # seleccionado el elemento pedido, Espacio no mostraría el azul.
+        inner = order / "a"
+
+        def locate(*keys):
+            app.key(*keys, "Menu")
+            time.sleep(0.3)
+            # Abrir y Abrir ubicación; Otra pestaña solo admite carpetas.
+            app.key("Down", "Return")
+
+        def revealed(goal, folder=inner):
+            app.at(folder)
+            time.sleep(0.4)
+            app.key("space")
+            app.wait(shows(middle, BLUE), goal)
+            app.key("Escape")
+            app.wait(lambda: not shows(middle, BLUE)(), f"{goal}: cerrar la vista previa")
+
+        locate("End", "Left")
+        revealed("Abrir ubicación desde la galería selecciona la imagen")
+        check(listing(), "Abrir ubicación no salió de la galería")
+        app.go(order)
+        app.key("ctrl+shift+f")
+        xdo("type", "--delay", 4, "--", "z.png")
+        time.sleep(0.4)
+        locate("Tab", "Home")
+        revealed("Abrir ubicación desde una búsqueda recursiva")
+        # Si la búsqueda siguiera abierta solo se vería «z.png». Sin ella, la
+        # subcarpeta va primero y después «a.png».
+        app.key("Home", "Down", "space")
+        app.wait(shows(middle, GREEN), "Abrir ubicación cierra la búsqueda")
+        app.key("Escape")
+        app.wait(lambda: not shows(middle, GREEN)(), "Cerrar la vista previa de a.png")
+        (order / "enlace.png").symlink_to("a/z.png")
+        app.go(order)
+        time.sleep(0.4)
+        locate("End")
+        revealed("Abrir ubicación de un enlace abre la carpeta de su destino")
+        # Un destino con «..» se resuelve desde la carpeta real del enlace,
+        # no desde la ruta enlazada por la que se llegó. Como texto llevaría
+        # al señuelo «inicio/compartido», cuyo «z.png» es verde.
+        data = root / "datos"
+        (data / "proyecto").mkdir(parents=True)
+        (data / "compartido").mkdir()
+        (home / "compartido").mkdir()
+        for folder, color in ((data / "compartido", BLUE), (home / "compartido", GREEN)):
+            Image.new("RGB", (640, 480), GREEN).save(folder / "a.png")
+            Image.new("RGB", (640, 480), color).save(folder / "z.png")
+        (data / "proyecto" / "foto.png").symlink_to("../compartido/z.png")
+        (home / "atajo").symlink_to(data / "proyecto")
+        app.go(home / "atajo")
+        time.sleep(0.4)
+        locate("Home")
+        revealed("Abrir ubicación resuelve «..» desde la carpeta real", data / "compartido")
+        print("OK  Abrir ubicación desde la galería, la búsqueda y enlaces", flush=True)
 
 
 if __name__ == "__main__":

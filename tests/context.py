@@ -42,13 +42,15 @@ with (Path.home() / 'recibos').open('a') as log:
 
     with launch(binary, folder.parent, sha256(binary.read_bytes()).digest()) as app:
         app.focus()
-        choose(4, "code", folder)
-        choose(5, "konsole", "--workdir", folder)
+        # Menú de un elemento: Abrir, Otra pestaña, Abrir ubicación, Accesos,
+        # Code y Terminal. Abrir ubicación sigue visible aunque esté inactiva.
+        choose(5, "code", folder)
+        choose(6, "konsole", "--workdir", folder)
         app.open_first_tile()
         app.at(folder)
-        choose(4, "code", first)
+        choose(5, "code", first)
         app.key("ctrl+a")
-        choose(4, "code", first, second)
+        choose(5, "code", first, second)
         choose(5, "code", folder, y=350)
         choose(6, "konsole", "--workdir", folder, y=350)
         trash = root / "data/Trash/files"

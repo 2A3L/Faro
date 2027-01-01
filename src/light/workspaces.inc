@@ -197,6 +197,10 @@ func pane_dispose
     je .done
     mov edi, ebx
     call project_pane
+    cmp ebx, [reveal_slot]
+    jne .kept
+    call reveal_forget               ; «Abrir ubicación» de un panel cerrado
+.kept:
     call edit_end
     call model_shutdown
     call views_slot_clear

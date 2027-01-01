@@ -89,6 +89,9 @@ endstruc
 %define VISIT_RECENT 3
 %define SIDE_BASE   100
 %define FAV_REMOVE  300
+; «Abrir ubicación» del menú de un elemento. Queda por encima de los
+; identificadores de la barra lateral (SIDE_BASE .. FAV_REMOVE + 63).
+%define REVEAL_ITEM 400
 %define MOD_SHIFT   0x0003
 %define MOD_CTRL    0x00c0
 %define MOD_ALT     0x0300
