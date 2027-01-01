@@ -12,9 +12,9 @@
 %define OPEN_ROOT        0x290000    ; O_PATH | O_DIRECTORY | O_CLOEXEC
 
 section .rodata
-tree_limit_message: db "Resultados parciales. Se alcanzó el límite de búsqueda. Prueba en una subcarpeta.",0
-tree_skip_message:  db "Resultados parciales. No se pudo leer alguna subcarpeta.",0
-tree_watch_message: db "Algunas subcarpetas no se actualizarán automáticamente. Pulsa F5 para revisar los cambios.",0
+msg tree_limit_message, "Resultados parciales. Se alcanzó el límite de búsqueda. Prueba en una subcarpeta."
+msg tree_skip_message, "Resultados parciales. No se pudo leer alguna subcarpeta."
+msg tree_watch_message, "Algunas subcarpetas no se actualizarán automáticamente. Pulsa F5 para revisar los cambios."
 descriptor_path:    db "/proc/self/fd/%d",0
 
 section .text

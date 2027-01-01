@@ -4,17 +4,17 @@ extern gallery_mode, gallery_depth, gallery_deepest, gallery_trimmed, gallery_li
 extern model_gallery
 
 section .rodata
-gallery_caption:    db "Subcarpetas",0
-gallery_all:        db "Todas",0
-gallery_none:       db "Ninguna",0
-gallery_one_level:  db "1 nivel",0
-gallery_levels:     db "%u niveles",0
+msg gallery_caption, "Subcarpetas"
+msg gallery_all, "Todas"
+msg gallery_none, "Ninguna"
+msg gallery_one_level, "1 nivel"
+msg gallery_levels, "%u niveles"
 gallery_number:     db "%u",0
 minus_glyph:        db "−",0
 plus_glyph:         db "+",0
 
 section .bss
-gallery_text:       resb 24
+gallery_text:       resb 64
 
 section .text
 ; Al cambiar de carpeta la galería termina. La lectura la inicia model_load.
@@ -252,9 +252,12 @@ func gallery_value
     je .show
     lea rdx, [gallery_levels]
 .format:
+    mov ecx, eax                   ; tr cambia rax
+    mov rdi, rdx
+    call tr
+    mov rdx, rax
     lea rdi, [gallery_text]
-    mov esi, 24
-    mov ecx, eax
+    mov esi, 64
     xor eax, eax
     ccall g_snprintf
     lea rcx, [gallery_text]

@@ -1,3 +1,5 @@
+[English](README.en.md) · [中文](README.zh-CN.md) · [हिन्दी](README.hi.md) · **Español** · [العربية](README.ar.md) · [Français](README.fr.md) · [বাংলা](README.bn.md) · [Português](README.pt-BR.md) · [Русский](README.ru.md) · [Bahasa Indonesia](README.id.md)
+
 # Faro 1.0
 
 Explorador de archivos para Linux x86-64, escrito en ensamblador NASM, con un visor de imágenes en Rust en el mismo ejecutable. Abre una carpeta de 10.000 archivos en unos 70 ms y ocupa unos 20 MiB de memoria. Tiene pestañas, doble panel, galería de imágenes con subcarpetas, visor integrado, búsqueda en subcarpetas y deshacer.
@@ -6,7 +8,7 @@ La interfaz, el «cliente ligero», usa SDL3 para la ventana y la entrada, Cairo
 
 ![Faro en cifras: ejecutable de 4,9 MB, abre 10.000 archivos en 73 ms, lee más de 20 formatos de imagen y carga 55 bibliotecas, frente a 84 de PCManFM, 91 de Thunar y 273 de Dolphin](docs/infografias/resumen.gif)
 
-**Contenido:** [Por qué Faro](#por-qué-faro) · [Qué puedes hacer](#qué-puedes-hacer) · [Formatos](#formatos) · [Consumo medido](#consumo-medido) · [Abrir](#abrir) · [Teclado y ratón](#teclado-y-ratón) · [Buscar y personalizar](#buscar-y-personalizar) · [Transferencias y deshacer](#transferencias-y-deshacer) · [Protección de los datos](#protección-de-los-datos-y-límites) · [Compilar e instalar](#compilar-e-instalar) · [Pruebas](#pruebas) · [Documentación](#documentación) · [Código](#código)
+**Contenido:** [Por qué Faro](#por-qué-faro) · [Qué puedes hacer](#qué-puedes-hacer) · [Formatos](#formatos) · [Consumo medido](#consumo-medido) · [Abrir](#abrir) · [Teclado y ratón](#teclado-y-ratón) · [Buscar y personalizar](#buscar-y-personalizar) · [Idiomas](#idiomas) · [Transferencias y deshacer](#transferencias-y-deshacer) · [Protección de los datos](#protección-de-los-datos-y-límites) · [Compilar e instalar](#compilar-e-instalar) · [Pruebas](#pruebas) · [Documentación](#documentación) · [Código](#código)
 
 ## Por qué Faro
 
@@ -28,6 +30,7 @@ La interfaz, el «cliente ligero», usa SDL3 para la ventana y la entrada, Cairo
 - Copiar, mover, renombrar y enviar a la papelera, con progreso, cancelación y [deshacer](#transferencias-y-deshacer). Intercambiar archivos con otras aplicaciones mediante arrastre y portapapeles.
 - Consultar dónde pasas el tiempo en [Visitas](#visitas) y [Recientes](#visitas), guardar [accesos directos](#accesos-directos) y favoritos, y montar discos desde **Equipo**.
 - Elegir tema claro u oscuro, cuatro colores de acento, tres densidades y cinco tamaños de iconos. Todo se maneja también con el [teclado](#teclado-y-ratón).
+- Usar Faro en cualquiera de los diez [idiomas](#idiomas) más hablados del mundo. Arranca en el idioma del sistema y se cambia desde el menú.
 
 ## Formatos
 
@@ -212,6 +215,17 @@ La búsqueda recursiva evita seguir enlaces y limita cada recorrido a 100.000 en
 
 En **Más opciones → Apariencia** elige tema claro u oscuro, acento menta, azul, lila o coral, tres densidades y cinco tamaños de iconos. Usa las flechas para probarlos, **Intro** para guardar y **Esc** para cancelar. Las preferencias se guardan en `$XDG_CONFIG_HOME/faro/appearance.v1`, normalmente `~/.config/faro/appearance.v1`. Los ajustes rápidos de zoom se guardan al instante.
 
+## Idiomas
+
+Faro habla inglés, chino simplificado, hindi, español, árabe, francés, bengalí, portugués de Brasil, ruso e indonesio, los diez idiomas más hablados según Ethnologue (2025). El primer arranque usa el idioma del sistema: `LC_ALL`, `LC_MESSAGES` o `LANG`, y la lista de preferencias de `LANGUAGE`. Con el locale `C` o `POSIX` queda en español, el idioma original. Si el sistema pide un idioma que Faro no tiene, usa el inglés.
+
+Para cambiarlo, abre **Más opciones → Idioma**. Cada idioma aparece con su propio nombre. El cambio se aplica al instante y se guarda en `~/.config/faro/language.v1`. Ese archivo manda sobre el entorno en los siguientes arranques; si lo borras, Faro vuelve a seguir al sistema.
+
+- Las traducciones están en [i18n/](i18n/), en formato PO. `make pot` extrae del ejecutable los 517 textos de la interfaz a `i18n/faro.pot`. Al compilar, [catalogo.py](tools/i18n/catalogo.py) convierte los `.po` en tablas dentro del propio ejecutable: no hay archivos que instalar ni gettext en tiempo de ejecución. Si falta una traducción, se muestra el texto en español.
+- Las fechas, los tamaños y los mensajes de error del sistema siguen el locale del sistema, no el idioma elegido en Faro.
+- El árabe se lee de derecha a izquierda dentro de cada línea, pero la disposición de la ventana no se refleja en espejo.
+- La interfaz GTK anterior y los nombres de los accesos directos guardados en disco siguen en español.
+
 ## Transferencias y deshacer
 
 - El arrastre ofrece copia, tanto entre paneles como con otras aplicaciones. Suelta sobre el fondo del panel o directamente en una carpeta. Para mover usa **Ctrl + X** y **Ctrl + V**. El receptor externo decide qué opciones presenta.
@@ -262,7 +276,7 @@ La variante anterior requiere GTK 4.12 o superior y `glib-compile-resources`. En
 
 ## Pruebas
 
-`make test` valida el ELF, su enlace sin GTK ni Qt, el lanzador y las pruebas del cliente ligero. Requiere Python 3, Pillow, binutils, Xvfb, xauth, xdotool, setxkbmap, dbus-run-session, desktop-file-utils y las dependencias de compilación. Las operaciones usan perfiles y archivos temporales. `make test-gtk` prueba la interfaz anterior con sus dependencias adicionales, incluido PyGObject.
+`make test` valida el ELF, su enlace sin GTK ni Qt, el lanzador y las pruebas del cliente ligero. Requiere Python 3, Pillow, binutils, Xvfb, xauth, xdotool, setxkbmap, dbus-run-session, desktop-file-utils, gettext (`msgfmt`) y las dependencias de compilación. Las operaciones usan perfiles y archivos temporales. `make test-gtk` prueba la interfaz anterior con sus dependencias adicionales, incluido PyGObject.
 
 | Prueba | Qué observa |
 | --- | --- |
@@ -277,6 +291,8 @@ La variante anterior requiere GTK 4.12 o superior y `glib-compile-resources`. En
 | `tests/undo.py` | Identidades, recibos, sustituciones, cambios en descendientes, reintentos y límites de historial. |
 | `tests/clipboard.py` y `tests/foreign_actions.py` | MIME de escritorio, 9.000 rutas, contenido ajeno y transferencia entre dos procesos. |
 | `tests/appearance.py` | Temas, densidad, zoom, configuración dañada, reinicio y cancelación. |
+| `tests/i18n.py` | La plantilla coincide con los textos del ejecutable; cada idioma traduce todos, con los mismos marcadores de formato y nombres de tecla, y pasa `msgfmt --check`. Entrada de escritorio en los diez idiomas. |
+| `tests/language.py` | Cambio de idioma desde el menú, perfil guardado y reinicio, vuelta exacta al español, rechazo de enlaces y contenidos desconocidos, y elección por `LANG` y `LANGUAGE`. |
 | `tests/context.py` | Code y Konsole desde el menú de un elemento y del fondo, rutas literales, selección múltiple y Papelera local sin lanzar otras aplicaciones. |
 | `tests/volumes.py` | Montaje desde **Equipo** sin modificar dispositivos del equipo. |
 | `tests/gallery.py` | Menú de carpeta, filtro de imágenes, tope de niveles, visor y papelera en subcarpetas, Esc, Ctrl+G, fin al navegar y **Abrir ubicación** desde la galería, la búsqueda y un enlace. |
@@ -318,6 +334,7 @@ Cada proceso usa un perfil nuevo en Xvfb, la misma ventana de 1170 × 744 y carp
 - [drop.inc](src/light/drop.inc), [drag_wl.asm](src/light/drag_wl.asm), [drag_x.asm](src/light/drag_x.asm) y [clipboard.asm](src/light/clipboard.asm) intercambian archivos con el escritorio.
 - [undo.asm](src/light/undo.asm) gestiona el historial y [transfer.asm](src/light/transfer.asm) presenta el progreso y los conflictos.
 - [appearance.asm](src/light/appearance.asm) conserva los ajustes de apariencia.
+- [i18n.asm](src/light/i18n.asm) elige el idioma y traduce cada texto de la interfaz con las tablas que genera [tools/i18n](tools/i18n/) a partir de [i18n/](i18n/).
 - [main.asm](src/light/main.asm), [wayland.asm](src/light/wayland.asm) y [window.inc](src/light/window.inc) gestionan la ventana, el intercambio de búferes y la entrega de eventos.
 - [gallery.inc](src/light/gallery.inc) presenta la galería de imágenes con su tope de subcarpetas.
 - [viewer.inc](src/light/viewer.inc) integra el visor en la ventana. [visor/](visor/src/) lee, escala y pinta las imágenes en Rust, y decodifica las miniaturas de JPEG, RAW, Targa y PNM.

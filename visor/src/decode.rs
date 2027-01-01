@@ -91,20 +91,20 @@ pub enum Failure {
 }
 
 impl Failure {
-    pub fn message(self) -> &'static str {
+    pub fn message(self) -> &'static CStr {
         match self {
-            Failure::Missing => "La imagen ya no está en la carpeta.",
-            Failure::Access => "No tienes permiso para leer esta imagen.",
-            Failure::NotRegular => "Solo se muestran archivos de imagen normales.",
-            Failure::Changed => "La imagen cambió en el disco. Pulsa F5 para actualizar.",
-            Failure::FileTooLarge => "La imagen supera los 256 MiB que admite el visor.",
-            Failure::TooManyPixels => "La imagen supera los 100 megapíxeles que admite el visor.",
-            Failure::Unsupported => "Faro no puede leer este formato de imagen.",
-            Failure::Corrupt => "La imagen está dañada o incompleta.",
-            Failure::Memory => "No hay memoria suficiente para abrir la imagen.",
-            Failure::Reader => "Para este formato hacen falta bubblewrap y FFmpeg.",
-            Failure::Timeout => "El lector tardó demasiado en abrir la imagen.",
-            Failure::NoPreview => "Este RAW no incluye una vista previa JPEG que Faro pueda mostrar.",
+            Failure::Missing => ui!("La imagen ya no está en la carpeta."),
+            Failure::Access => ui!("No tienes permiso para leer esta imagen."),
+            Failure::NotRegular => ui!("Solo se muestran archivos de imagen normales."),
+            Failure::Changed => ui!("La imagen cambió en el disco. Pulsa F5 para actualizar."),
+            Failure::FileTooLarge => ui!("La imagen supera los 256 MiB que admite el visor."),
+            Failure::TooManyPixels => ui!("La imagen supera los 100 megapíxeles que admite el visor."),
+            Failure::Unsupported => ui!("Faro no puede leer este formato de imagen."),
+            Failure::Corrupt => ui!("La imagen está dañada o incompleta."),
+            Failure::Memory => ui!("No hay memoria suficiente para abrir la imagen."),
+            Failure::Reader => ui!("Para este formato hacen falta bubblewrap y FFmpeg."),
+            Failure::Timeout => ui!("El lector tardó demasiado en abrir la imagen."),
+            Failure::NoPreview => ui!("Este RAW no incluye una vista previa JPEG que Faro pueda mostrar."),
         }
     }
 }
@@ -408,7 +408,7 @@ fn collect(frames: image::Frames<'_>) -> Result<Decoded, Failure> {
             break;
         };
         let (num, den) = frame.delay().numer_denom_ms();
-        let ms = if den == 0 { 0 } else { num / den };
+        let ms = num.checked_div(den).unwrap_or(0);
         // Igual que los navegadores: un retardo de 0 a 10 ms equivale a 100 ms.
         let delay = Duration::from_millis(if ms <= 10 { 100 } else { ms as u64 });
         let buffer = frame.into_buffer();

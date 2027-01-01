@@ -3,6 +3,7 @@
 //! imagen completa para reescalarla.
 
 use std::collections::{HashMap, VecDeque};
+use std::borrow::Cow;
 use std::ffi::{CStr, CString};
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::sync::{Arc, Condvar, Mutex, OnceLock};
@@ -235,7 +236,8 @@ pub struct Viewer {
     started: Instant,
     clock: u64,
     ticket: u64,
-    pub caption: CString,
+    /// Prestado en los textos fijos, para conservar su dirección en tr_strings.
+    pub caption: Cow<'static, CStr>,
 }
 
 pub enum Paint<'a> {
@@ -270,7 +272,7 @@ impl Default for Viewer {
             started: Instant::now(),
             clock: 0,
             ticket: 0,
-            caption: CString::default(),
+            caption: Cow::default(),
         }
     }
 }
@@ -493,7 +495,7 @@ impl Viewer {
         self.collect();
         self.schedule();
         let Some(key) = self.current.clone() else {
-            self.caption = CString::default();
+            self.caption = Cow::default();
             return Paint::Nothing;
         };
         let rotation = self.rotation;
@@ -502,11 +504,11 @@ impl Viewer {
         let device_area = self.device_area();
         let Some(entry) = self.entries.get(&key) else { return Paint::Nothing };
         if let Some(failure) = entry.error {
-            self.caption = CString::new(failure.message()).unwrap_or_default();
+            self.caption = Cow::Borrowed(failure.message());
             return Paint::Error;
         }
         let Some(dims) = entry.dims else {
-            self.caption = CString::new("Cargando…").unwrap();
+            self.caption = Cow::Borrowed(ui!("Cargando…"));
             return Paint::Nothing;
         };
         let (rw, rh) = rotated(dims, rotation);
@@ -558,7 +560,7 @@ impl Viewer {
                     (_, Some(full), _) => (full.as_ref(), 1.0),
                     (_, None, Some((p, s))) => (p.as_ref(), *s),
                     _ => {
-                        self.caption = CString::new("Cargando…").unwrap();
+                        self.caption = Cow::Borrowed(ui!("Cargando…"));
                         return Paint::Nothing;
                     }
                 }
@@ -566,9 +568,10 @@ impl Viewer {
         };
         let mut caption = format!("{} × {}  ·  {}  ·  {} %", dims.0, dims.1, size_label(key.size), (zoom * 100.0).round() as i64);
         if frames > 1 {
-            caption.push_str(&format!("  ·  {frames} fotogramas"));
+            let word = crate::tr(ui!("fotogramas")).to_string_lossy();
+            caption.push_str(&format!("  ·  {frames} {word}"));
         }
-        self.caption = CString::new(caption).unwrap_or_default();
+        self.caption = Cow::Owned(CString::new(caption).unwrap_or_default());
         Paint::Image { pixels, dims, source_scale, zoom, rotation, origin, area, device, next_frame }
     }
 

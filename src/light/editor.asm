@@ -25,17 +25,17 @@ extern recursive_mode, model_recursive
 section .rodata
 empty:          db 0
 font:           db 'Adwaita Sans, Noto Sans, Sans 14px',0
-placeholder:    db 'Filtrar por nombre…',0
-subfolders:     db 'Buscar en subcarpetas…',0
+msg placeholder, 'Filtrar por nombre…'
+msg subfolders, 'Buscar en subcarpetas…'
 close_icon:     db 'ui-close',0
 search_icon:    db 'ui-search',0
-cancel_label:   db 'Cancelar',0
-create_label:   db 'Crear',0
-rename_label:   db 'Renombrar',0
-trash_label:    db 'Mover',0
-trash_note:     db 'Puedes recuperar los archivos desde la papelera.',0
-invalid_input:  db 'Usa texto de una sola línea y una longitud válida.',0
-clipboard_fail: db 'El portapapeles no está disponible.',0
+msg cancel_label, 'Cancelar'
+msg create_label, 'Crear'
+msg rename_label, 'Renombrar'
+msg trash_label, 'Mover'
+msg trash_note, 'Puedes recuperar los archivos desde la papelera.'
+msg invalid_input, 'Usa texto de una sola línea y una longitud válida.'
+msg clipboard_fail, 'El portapapeles no está disponible.'
 align 8
 dim_alpha:      dq 0.55
 
@@ -251,10 +251,15 @@ func show_dialog
 .end_old:
     call edit_end
 .prepare:
+    ; El diálogo guarda copias: título y pregunta se traducen antes de copiarlos.
     mov rdi, r12
+    call tr
+    mov rdi, rax
     call copy_initial
     mov [title], rax
     mov rdi, r13
+    call tr
+    mov rdi, rax
     call copy_initial
     mov [question], rax
     mov rdi, r14
@@ -1075,6 +1080,11 @@ func draw_question
     mov rdi, rbx
     mov esi, 2
     ccall pango_layout_set_wrap
+    mov rdi, rbx
+    xor esi, esi                  ; alineada como el resto del diálogo, aun en árabe
+    ccall pango_layout_set_auto_dir
+    mov rdi, rbx
+    ccall set_layout_language
     mov rdi, rbx
     mov esi, -3
     ccall pango_layout_set_height

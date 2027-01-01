@@ -1,0 +1,2051 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Faro 1.0\n"
+"Language: pt_BR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#, c-format
+msgid "Faro no pudo abrir la ventana o su superficie. %s\n"
+msgstr "O Faro não conseguiu abrir a janela ou sua superfície. %s\n"
+
+#: src/light/main.asm:53
+msgid "Hay una operación en curso. Pulsa Esc para cancelarla antes de salir."
+msgstr "Há uma operação em andamento. Pressione Esc para cancelá-la antes de sair."
+
+#: src/light/nav_light.inc:5
+msgid "Inicio"
+msgstr "Pasta pessoal"
+
+#: src/light/nav_light.inc:6
+msgid "Sistema de archivos"
+msgstr "Sistema de arquivos"
+
+#: src/light/nav_light.inc:7
+msgid "No se puede abrir esa carpeta. Comprueba la ruta y los permisos."
+msgstr "Não é possível abrir essa pasta. Verifique o caminho e as permissões."
+
+#: src/light/nav_light.inc:8
+msgid "Selecciona un único elemento para abrirlo."
+msgstr "Selecione um único item para abri-lo."
+
+#: src/light/nav_light.inc:9
+msgid "Este elemento ha cambiado. Actualiza la carpeta."
+msgstr "Este item foi alterado. Atualize a pasta."
+
+#: src/light/commands.inc:646
+msgid "No se pudo iniciar Code. Comprueba que esté instalado."
+msgstr "Não foi possível iniciar o Code. Verifique se está instalado."
+
+#: src/light/commands.inc:647
+msgid "No se pudo iniciar Konsole. Comprueba que esté instalado."
+msgstr "Não foi possível iniciar o Konsole. Verifique se está instalado."
+
+#: src/light/commands.inc:648
+msgid "Actualiza la carpeta antes de abrirla."
+msgstr "Atualize a pasta antes de abri-la."
+
+#: src/light/commands.inc:649
+msgid "La galería solo muestra imágenes. Sal con Esc para crear carpetas o archivos."
+msgstr "A galeria mostra apenas imagens. Saia com Esc para criar pastas ou arquivos."
+
+#: src/light/chrome.inc:32
+msgid "Nuevo"
+msgstr "Novo"
+
+#: src/light/menu.asm:81 src/light/menu.asm:96 src/light/menu.asm:176
+msgid "Nueva pestaña"
+msgstr "Nova aba"
+
+#: src/light/chrome.inc:34
+msgid "Pestaña"
+msgstr "Aba"
+
+#: src/light/menu.asm:90 src/light/views.asm:96 src/light/chrome.inc:35
+msgid "Nombre"
+msgstr "Nome"
+
+#: src/light/chrome.inc:36
+msgid "Fecha"
+msgstr "Data"
+
+#: src/light/inspector.asm:55 src/light/menu.asm:92 src/light/views.asm:97
+msgid "Tamaño"
+msgstr "Tamanho"
+
+#: src/light/inspector.asm:47 src/light/chrome.inc:38
+#, c-format
+msgid "%u elementos"
+msgstr "%u itens"
+
+#: src/light/inspector.asm:48 src/light/chrome.inc:39
+msgid "1 elemento"
+msgstr "1 item"
+
+#: src/light/chrome.inc:40
+#, c-format
+msgid "%u coincidencias"
+msgstr "%u resultados"
+
+#: src/light/chrome.inc:41
+msgid "1 coincidencia"
+msgstr "1 resultado"
+
+#: src/light/chrome.inc:42
+#, c-format
+msgid "%u seleccionados   ·   %u elementos"
+msgstr "%u selecionados   ·   %u itens"
+
+#: src/light/chrome.inc:43
+msgid "1 elemento seleccionado"
+msgstr "1 item selecionado"
+
+#: src/light/chrome.inc:44
+#, c-format
+msgid "1 seleccionado   ·   %u elementos"
+msgstr "1 selecionado   ·   %u itens"
+
+#: src/light/chrome.inc:45
+msgid "Leyendo carpeta…"
+msgstr "Lendo pasta…"
+
+#: src/light/chrome.inc:46
+msgid "Operación en curso   ·   Esc para cancelar"
+msgstr "Operação em andamento   ·   Esc para cancelar"
+
+#: src/light/chrome.inc:47
+#, c-format
+msgid "%u imágenes"
+msgstr "%u imagens"
+
+#: src/light/chrome.inc:48
+msgid "1 imagen"
+msgstr "1 imagem"
+
+#: src/light/chrome.inc:49
+#, c-format
+msgid "%u seleccionadas   ·   %u imágenes"
+msgstr "%u selecionadas   ·   %u imagens"
+
+#: src/light/chrome.inc:50
+#, c-format
+msgid "1 seleccionada   ·   %u imágenes"
+msgstr "1 selecionada   ·   %u imagens"
+
+#: src/light/chrome.inc:51
+msgid "1 imagen seleccionada"
+msgstr "1 imagem selecionada"
+
+#: src/light/chrome.inc:52
+#, c-format
+msgid "%u imágenes coinciden"
+msgstr "%u imagens encontradas"
+
+#: src/light/chrome.inc:53
+msgid "1 imagen coincide"
+msgstr "1 imagem encontrada"
+
+#: src/light/pointer.inc:17
+msgid "Atrás   Alt+←"
+msgstr "Voltar   Alt+←"
+
+#: src/light/pointer.inc:18
+msgid "Adelante   Alt+→"
+msgstr "Avançar   Alt+→"
+
+#: src/light/pointer.inc:19
+msgid "Ir a Inicio   Alt+Inicio"
+msgstr "Ir para a pasta pessoal   Alt+Home"
+
+#: src/light/pointer.inc:20
+msgid "Subir un nivel   Alt+↑"
+msgstr "Subir um nível   Alt+↑"
+
+#: src/light/pointer.inc:21
+msgid "Editar la ruta   Ctrl+L"
+msgstr "Editar o caminho   Ctrl+L"
+
+#: src/light/pointer.inc:22
+msgid "Alternar favorito   Ctrl+D"
+msgstr "Alternar favorito   Ctrl+D"
+
+#: src/light/pointer.inc:23
+msgid "Quitar de favoritos   Ctrl+D"
+msgstr "Remover dos favoritos   Ctrl+D"
+
+#: src/light/pointer.inc:24
+msgid "Mostrar u ocultar Lugares   F9"
+msgstr "Mostrar ou ocultar Locais   F9"
+
+#: src/light/pointer.inc:25
+msgid "Filtrar por nombre   Ctrl+F"
+msgstr "Filtrar por nome   Ctrl+F"
+
+#: src/light/pointer.inc:26
+msgid "Mostrar u ocultar detalles   F4"
+msgstr "Mostrar ou ocultar detalhes   F4"
+
+#: src/light/pointer.inc:27
+msgid "Ver como iconos   Ctrl+1"
+msgstr "Ver como ícones   Ctrl+1"
+
+#: src/light/pointer.inc:28
+msgid "Ver como lista   Ctrl+2"
+msgstr "Ver como lista   Ctrl+2"
+
+#: src/light/pointer.inc:29
+msgid "Ver solo imágenes, también de subcarpetas   Ctrl+3"
+msgstr "Ver só imagens, inclusive de subpastas   Ctrl+3"
+
+#: src/light/pointer.inc:30
+msgid "Más opciones"
+msgstr "Mais opções"
+
+#: src/light/pointer.inc:31
+msgid "Nueva pestaña   Ctrl+T"
+msgstr "Nova aba   Ctrl+T"
+
+#: src/light/pointer.inc:32
+msgid "Pestaña siguiente   Ctrl+Tab"
+msgstr "Próxima aba   Ctrl+Tab"
+
+#: src/light/pointer.inc:33
+msgid "Dividir o unir paneles   F3"
+msgstr "Dividir ou unir painéis   F3"
+
+#: src/light/pointer.inc:34
+msgid "Activar panel izquierdo"
+msgstr "Ativar painel esquerdo"
+
+#: src/light/pointer.inc:35
+msgid "Activar panel derecho"
+msgstr "Ativar painel direito"
+
+#: src/light/pointer.inc:36
+msgid "Ordenar archivos"
+msgstr "Ordenar arquivos"
+
+#: src/light/pointer.inc:37
+msgid "Crear o pegar"
+msgstr "Criar ou colar"
+
+#: src/light/pointer.inc:38
+msgid "Actualizar   F5"
+msgstr "Atualizar   F5"
+
+#: src/light/pointer.inc:39
+msgid "Copiar ruta   Ctrl+Mayús+C"
+msgstr "Copiar caminho   Ctrl+Shift+C"
+
+#: src/light/pointer.inc:40
+msgid "Minimizar"
+msgstr "Minimizar"
+
+#: src/light/pointer.inc:41
+msgid "Maximizar o restaurar"
+msgstr "Maximizar ou restaurar"
+
+#: src/light/pointer.inc:42
+msgid "Cerrar   Ctrl+Q"
+msgstr "Fechar   Ctrl+Q"
+
+#: src/light/menu.asm:39 src/light/pointer.inc:43
+msgid "Quitar de favoritos"
+msgstr "Remover dos favoritos"
+
+#: src/light/pointer.inc:44
+msgid "Cerrar el visor   Esc"
+msgstr "Fechar o visualizador   Esc"
+
+#: src/light/pointer.inc:45
+msgid "Imagen anterior   ←"
+msgstr "Imagem anterior   ←"
+
+#: src/light/pointer.inc:46
+msgid "Imagen siguiente   →"
+msgstr "Próxima imagem   →"
+
+#: src/light/pointer.inc:47
+msgid "Ajustar a la ventana   0"
+msgstr "Ajustar à janela   0"
+
+#: src/light/pointer.inc:48
+msgid "Acercar   +"
+msgstr "Ampliar   +"
+
+#: src/light/pointer.inc:49
+msgid "Alejar   −"
+msgstr "Reduzir   −"
+
+#: src/light/pointer.inc:50
+msgid "Girar   R"
+msgstr "Girar   R"
+
+#: src/light/pointer.inc:51
+msgid "Pantalla completa   F"
+msgstr "Tela cheia   F"
+
+#: src/light/pointer.inc:52
+msgid "Abrir en el visor   Intro"
+msgstr "Abrir no visualizador   Enter"
+
+#: src/light/pointer.inc:53
+msgid "Menos niveles de subcarpetas   Alt+−"
+msgstr "Menos níveis de subpastas   Alt+−"
+
+#: src/light/pointer.inc:54
+msgid "Más niveles de subcarpetas   Alt++"
+msgstr "Mais níveis de subpastas   Alt++"
+
+#: src/light/pointer.inc:55
+msgid "Salir de la galería   Esc"
+msgstr "Sair da galeria   Esc"
+
+#: src/light/workspaces.inc:23
+msgid "Puedes tener hasta ocho pestañas abiertas."
+msgstr "Você pode ter até oito abas abertas."
+
+#: src/light/workspaces.inc:24
+msgid "Selecciona una carpeta para abrirla en otra pestaña."
+msgstr "Selecione uma pasta para abri-la em outra aba."
+
+#: src/light/workspaces.inc:25
+msgid "Panel dividido"
+msgstr "Painel dividido"
+
+#: src/light/workspaces.inc:26
+msgid "Paneles"
+msgstr "Painéis"
+
+#: src/light/drop.inc:5
+msgid "Copiar aquí"
+msgstr "Copiar aqui"
+
+#: src/light/drop.inc:6
+msgid "Arrastra para copiar"
+msgstr "Arraste para copiar"
+
+#: src/light/drop.inc:7
+msgid "No se pudo aceptar la selección. Usa archivos locales."
+msgstr "Não foi possível aceitar a seleção. Use arquivos locais."
+
+#: src/light/drop.inc:8
+msgid "La selección cambió durante el arrastre."
+msgstr "A seleção mudou durante o arraste."
+
+#: src/light/sidebar.asm:42 src/light/activity.inc:20
+msgid "Recientes"
+msgstr "Recentes"
+
+#: src/light/sidebar.asm:40 src/light/activity.inc:21
+msgid "Visitas"
+msgstr "Visitas"
+
+#: src/light/activity.inc:22
+msgid "Cerrar"
+msgstr "Fechar"
+
+#: src/light/activity.inc:23
+msgid "Últimos 7 días"
+msgstr "Últimos 7 dias"
+
+#: src/light/activity.inc:24
+msgid "Por carpeta"
+msgstr "Por pasta"
+
+#: src/light/activity.inc:25
+msgid "Historial"
+msgstr "Histórico"
+
+#: src/light/activity.inc:26
+#, c-format
+msgid "%u visitas"
+msgstr "%u visitas"
+
+#: src/light/activity.inc:27
+msgid "1 visita"
+msgstr "1 visita"
+
+#: src/light/activity.inc:28
+msgid "Sin visitas en este período"
+msgstr "Sem visitas neste período"
+
+#: src/light/activity.inc:29
+msgid "Reanudar"
+msgstr "Retomar"
+
+#: src/light/activity.inc:30
+msgid "Pausar"
+msgstr "Pausar"
+
+#: src/light/activity.inc:31
+msgid "Borrar historial"
+msgstr "Limpar histórico"
+
+#: src/light/activity.inc:32
+#, c-format
+msgid "Límite · %u"
+msgstr "Limite · %u"
+
+#: src/light/activity.inc:33
+#, c-format
+msgid "%u guardadas"
+msgstr "%u salvas"
+
+#: src/light/activity.inc:34
+msgid "1 guardada"
+msgstr "1 salva"
+
+#: src/light/appearance.asm:360 src/light/transfer.asm:37 src/light/activity.inc:37
+msgid "Cancelar"
+msgstr "Cancelar"
+
+#: src/light/appearance.asm:361 src/light/activity.inc:38
+msgid "Guardar"
+msgstr "Salvar"
+
+#: src/light/activity.inc:39
+msgid "Confirmar"
+msgstr "Confirmar"
+
+#: src/light/activity.inc:40
+msgid "Límite de visitas"
+msgstr "Limite de visitas"
+
+#: src/light/activity.inc:41
+msgid "Escribe un número entre 1 y 1.000.000. El valor inicial es 50.000."
+msgstr "Digite um número entre 1 e 1.000.000. O valor inicial é 50.000."
+
+#: src/light/activity.inc:42
+msgid "Elige un límite entre 1 y 1.000.000."
+msgstr "Escolha um limite entre 1 e 1.000.000."
+
+#: src/light/activity.inc:44
+msgid "¿Borrar el historial de visitas?"
+msgstr "Limpar o histórico de visitas?"
+
+#: src/light/activity.inc:45
+msgid "Se eliminarán todos los registros. Tus carpetas y archivos se conservan."
+msgstr "Todos os registros serão excluídos. Suas pastas e arquivos serão mantidos."
+
+#: src/light/activity.inc:46
+msgid "¿Reducir el historial?"
+msgstr "Reduzir o histórico?"
+
+#: src/light/activity.inc:47
+#, c-format
+msgid "Se conservarán las %u visitas más recientes. Se perderán %u registros."
+msgstr "As %u visitas mais recentes serão mantidas. Registros que serão perdidos: %u."
+
+#: src/light/activity.inc:48
+msgid "No se pudo acceder al historial de visitas."
+msgstr "Não foi possível acessar o histórico de visitas."
+
+#: src/light/activity.inc:49
+msgid "En pausa"
+msgstr "Em pausa"
+
+#: src/light/viewer.inc:12
+#, c-format
+msgid "%u de %u"
+msgstr "%u de %u"
+
+#: src/light/viewer.inc:13
+msgid "←  →  Recorrer     Rueda  Ampliar     Supr  Papelera     Esc  Volver"
+msgstr "←  →  Navegar     Roda  Zoom     Delete  Lixeira     Esc  Voltar"
+
+#: src/light/viewer.inc:14
+msgid "Intro  Abrir     ←  →  Recorrer     Espacio  Cerrar"
+msgstr "Enter  Abrir     ←  →  Navegar     Espaço  Fechar"
+
+#: src/light/gallery.inc:7
+msgid "Subcarpetas"
+msgstr "Subpastas"
+
+#: src/light/gallery.inc:8
+msgid "Todas"
+msgstr "Todas"
+
+#: src/light/gallery.inc:9
+msgid "Ninguna"
+msgstr "Nenhuma"
+
+#: src/light/gallery.inc:10
+msgid "1 nivel"
+msgstr "1 nível"
+
+#: src/light/gallery.inc:11
+#, c-format
+msgid "%u niveles"
+msgstr "%u níveis"
+
+#: src/light/wayland.asm:35
+msgid "Wayland no proporcionó una superficie y memoria compartida."
+msgstr "O Wayland não forneceu uma superfície e memória compartilhada."
+
+#: src/light/wayland.asm:36
+msgid "No se pudo reservar el búfer de dibujo de Wayland."
+msgstr "Não foi possível reservar o buffer de desenho do Wayland."
+
+#: src/light/wayland.asm:37
+msgid "Se perdió la conexión con el compositor Wayland."
+msgstr "A conexão com o compositor Wayland foi perdida."
+
+#: src/light/views.asm:98
+msgid "Modificación"
+msgstr "Modificação"
+
+#: src/light/views.asm:105
+msgid "Aún no hay accesos directos"
+msgstr "Ainda não há atalhos"
+
+#: src/light/views.asm:106
+msgid "Haz clic derecho en un archivo o carpeta y elige «Agregar a accesos directos»."
+msgstr "Clique com o botão direito em um arquivo ou pasta e escolha “Adicionar aos atalhos”."
+
+#: src/light/views.asm:107
+msgid "La carpeta está vacía"
+msgstr "A pasta está vazia"
+
+#: src/light/views.asm:108
+msgid "Pulsa Ctrl+Mayús+N para crear una carpeta"
+msgstr "Pressione Ctrl+Shift+N para criar uma pasta"
+
+#: src/light/views.asm:109
+msgid "Sin coincidencias"
+msgstr "Nenhum resultado"
+
+#: src/light/views.asm:110
+msgid "Prueba con otro nombre o pulsa Esc para salir del filtro"
+msgstr "Tente outro nome ou pressione Esc para sair do filtro"
+
+#: src/light/views.asm:111
+msgid "No hay imágenes"
+msgstr "Não há imagens"
+
+#: src/light/views.asm:112
+msgid "Prueba con más subcarpetas (Alt++) o pulsa Esc para salir de la galería"
+msgstr "Tente incluir mais subpastas (Alt++) ou pressione Esc para sair da galeria"
+
+#: src/light/views.asm:113
+msgid "Tampoco en sus subcarpetas. Pulsa Esc para salir de la galería"
+msgstr "Nem nas subpastas. Pressione Esc para sair da galeria"
+
+#: src/light/views.asm:114
+msgid "Leyendo la carpeta…"
+msgstr "Lendo a pasta…"
+
+#: src/light/model.asm:76
+msgid "La carpeta cambió durante la lectura. Pulsa F5 para actualizar."
+msgstr "A pasta mudou durante a leitura. Pressione F5 para atualizar."
+
+#: src/light/model.asm:78
+msgid "La selección cambió en el disco. Vuelve a seleccionar los archivos."
+msgstr "A seleção mudou no disco. Selecione os arquivos novamente."
+
+#: src/light/model.asm:79
+#, c-format
+msgid "No se pudo leer la carpeta completa. %s"
+msgstr "Não foi possível ler a pasta inteira. %s"
+
+#: src/light/model.asm:80
+msgid "No se pudo registrar la visita. Revisa el almacenamiento local."
+msgstr "Não foi possível registrar a visita. Verifique o armazenamento local."
+
+#: src/light/model.asm:81
+msgid "La carpeta ya no existe."
+msgstr "A pasta não existe mais."
+
+#: src/light/model.asm:82
+msgid "No tienes permiso para leer todo el contenido de esta carpeta."
+msgstr "Você não tem permissão para ler todo o conteúdo desta pasta."
+
+#: src/light/model.asm:83
+msgid "La ruta no corresponde a una carpeta."
+msgstr "O caminho não corresponde a uma pasta."
+
+#: src/light/model.asm:84 src/fs.asm:120
+msgid "La ruta contiene un bucle de enlaces simbólicos."
+msgstr "O caminho contém um ciclo de links simbólicos."
+
+#: src/light/search.inc:15
+msgid "Resultados parciales. Se alcanzó el límite de búsqueda. Prueba en una subcarpeta."
+msgstr "Resultados parciais. O limite de busca foi atingido. Tente em uma subpasta."
+
+#: src/light/search.inc:16
+msgid "Resultados parciales. No se pudo leer alguna subcarpeta."
+msgstr "Resultados parciais. Não foi possível ler alguma subpasta."
+
+#: src/light/search.inc:17
+msgid "Algunas subcarpetas no se actualizarán automáticamente. Pulsa F5 para revisar los cambios."
+msgstr "Algumas subpastas não serão atualizadas automaticamente. Pressione F5 para ver as mudanças."
+
+msgid "Filtrar por nombre…"
+msgstr "Filtrar por nome…"
+
+msgid "Buscar en subcarpetas…"
+msgstr "Buscar nas subpastas…"
+
+msgid "Crear"
+msgstr "Criar"
+
+msgid "Renombrar"
+msgstr "Renomear"
+
+msgid "Mover"
+msgstr "Mover"
+
+msgid "Puedes recuperar los archivos desde la papelera."
+msgstr "Você pode recuperar os arquivos na lixeira."
+
+msgid "Usa texto de una sola línea y una longitud válida."
+msgstr "Use um texto de uma única linha com comprimento válido."
+
+msgid "El portapapeles no está disponible."
+msgstr "A área de transferência não está disponível."
+
+#: src/light/menu.asm:40
+msgid "Cerrar ventana"
+msgstr "Fechar janela"
+
+#: src/light/menu.asm:41
+msgid "Abrir segundo panel"
+msgstr "Abrir segundo painel"
+
+#: src/light/menu.asm:42 src/light/menu.asm:244
+msgid "Salir de la galería"
+msgstr "Sair da galeria"
+
+#: src/light/menu.asm:43
+msgid "Atajos"
+msgstr "Teclado"
+
+#: src/light/menu.asm:44 src/light/menu.asm:191 src/light/menu.asm:224
+msgid "Esc"
+msgstr "Esc"
+
+#: src/light/menu.asm:79 src/light/menu.asm:186
+msgid "Nueva carpeta"
+msgstr "Nova pasta"
+
+#: src/light/menu.asm:79 src/light/menu.asm:186
+msgid "Ctrl+Mayús+N"
+msgstr "Ctrl+Shift+N"
+
+#: src/light/menu.asm:80 src/light/menu.asm:187
+msgid "Nuevo archivo"
+msgstr "Novo arquivo"
+
+#: src/light/menu.asm:80 src/light/menu.asm:187
+msgid "Ctrl+N"
+msgstr "Ctrl+N"
+
+#: src/light/menu.asm:81 src/light/menu.asm:96 src/light/menu.asm:176
+msgid "Ctrl+T"
+msgstr "Ctrl+T"
+
+#: src/light/menu.asm:82 src/light/menu.asm:123 src/light/menu.asm:198
+msgid "Pegar"
+msgstr "Colar"
+
+#: src/light/menu.asm:82 src/light/menu.asm:123 src/light/menu.asm:198
+msgid "Ctrl+V"
+msgstr "Ctrl+V"
+
+#: src/light/menu.asm:83 src/light/menu.asm:117
+msgid "Abrir con Code"
+msgstr "Abrir com o Code"
+
+#: src/light/menu.asm:84 src/light/menu.asm:118
+msgid "Abrir terminal aquí"
+msgstr "Abrir terminal aqui"
+
+#: src/light/menu.asm:85 src/light/menu.asm:119
+msgid "Ver imágenes"
+msgstr "Ver imagens"
+
+#: src/light/menu.asm:85 src/light/menu.asm:236
+msgid "Ctrl+G"
+msgstr "Ctrl+G"
+
+#: src/light/menu.asm:86 src/light/menu.asm:104 src/light/menu.asm:212
+msgid "Mostrar ocultos"
+msgstr "Mostrar ocultos"
+
+#: src/light/menu.asm:86 src/light/menu.asm:104 src/light/menu.asm:212
+msgid "Ctrl+H"
+msgstr "Ctrl+H"
+
+#: src/light/menu.asm:87 src/light/menu.asm:102 src/light/menu.asm:174
+msgid "Actualizar"
+msgstr "Atualizar"
+
+#: src/light/menu.asm:87 src/light/menu.asm:102 src/light/menu.asm:174
+msgid "F5"
+msgstr "F5"
+
+#: src/light/menu.asm:91
+msgid "Fecha de modificación"
+msgstr "Data de modificação"
+
+#: src/light/menu.asm:93
+msgid "Descendente"
+msgstr "Decrescente"
+
+#: src/light/menu.asm:97 src/light/menu.asm:177
+msgid "Cerrar pestaña"
+msgstr "Fechar aba"
+
+#: src/light/menu.asm:97 src/light/menu.asm:177
+msgid "Ctrl+W"
+msgstr "Ctrl+W"
+
+#: src/light/menu.asm:98 src/light/menu.asm:181
+msgid "Vista dividida"
+msgstr "Exibição dividida"
+
+#: src/light/menu.asm:98 src/light/menu.asm:181
+msgid "F3"
+msgstr "F3"
+
+#: src/light/menu.asm:99 src/light/menu.asm:182
+msgid "Cambiar de panel"
+msgstr "Alternar painel"
+
+#: src/light/menu.asm:99 src/light/menu.asm:182
+msgid "F6"
+msgstr "F6"
+
+#: src/light/menu.asm:100 src/light/menu.asm:169
+msgid "Buscar en subcarpetas"
+msgstr "Buscar nas subpastas"
+
+#: src/light/menu.asm:100 src/light/menu.asm:169
+msgid "Ctrl+Mayús+F"
+msgstr "Ctrl+Shift+F"
+
+#: src/light/menu.asm:101 src/light/menu.asm:190
+msgid "Deshacer"
+msgstr "Desfazer"
+
+#: src/light/menu.asm:101 src/light/menu.asm:190
+msgid "Ctrl+Z"
+msgstr "Ctrl+Z"
+
+#: src/light/menu.asm:103
+msgid "Añadir a favoritos"
+msgstr "Adicionar aos favoritos"
+
+#: src/light/menu.asm:103 src/light/menu.asm:183
+msgid "Ctrl+D"
+msgstr "Ctrl+D"
+
+#: src/light/menu.asm:105 src/light/menu.asm:213
+msgid "Panel lateral"
+msgstr "Painel lateral"
+
+#: src/light/menu.asm:105 src/light/menu.asm:213
+msgid "F9"
+msgstr "F9"
+
+#: src/light/inspector.asm:36 src/light/menu.asm:106 src/light/menu.asm:126
+msgid "Detalles"
+msgstr "Detalhes"
+
+#: src/light/inspector.asm:37 src/light/menu.asm:106 src/light/menu.asm:126
+msgid "F4"
+msgstr "F4"
+
+#: src/light/appearance.asm:574 src/light/menu.asm:107 src/light/menu.asm:206
+msgid "Apariencia"
+msgstr "Aparência"
+
+#: src/light/menu.asm:107 src/light/menu.asm:206
+msgid "Ctrl+,"
+msgstr "Ctrl+,"
+
+#: src/light/menu.asm:108
+msgid "Idioma"
+msgstr "Idioma"
+
+#: src/light/menu.asm:109
+msgid "Atajos y gestos"
+msgstr "Atalhos e gestos"
+
+#: src/light/menu.asm:109 src/light/menu.asm:222
+msgid "F1"
+msgstr "F1"
+
+#: src/light/menu.asm:110
+msgid "Salir"
+msgstr "Sair"
+
+#: src/light/menu.asm:110 src/light/menu.asm:184
+msgid "Ctrl+Q"
+msgstr "Ctrl+Q"
+
+#: src/light/menu.asm:113 src/light/menu.asm:166
+msgid "Abrir"
+msgstr "Abrir"
+
+#: src/light/menu.asm:113 src/light/menu.asm:166 src/light/menu.asm:227
+msgid "Intro"
+msgstr "Enter"
+
+#: src/light/menu.asm:114 src/light/menu.asm:180
+msgid "Abrir en otra pestaña"
+msgstr "Abrir em outra aba"
+
+#: src/light/menu.asm:114 src/light/menu.asm:180
+msgid "Clic central"
+msgstr "Clique do meio"
+
+#: src/light/menu.asm:115
+msgid "Abrir ubicación"
+msgstr "Abrir local"
+
+#: src/light/menu.asm:116
+msgid "Agregar a accesos directos"
+msgstr "Adicionar aos atalhos"
+
+#: src/light/menu.asm:120
+msgid "Abrir con otra aplicación"
+msgstr "Abrir com outro aplicativo"
+
+#: src/light/menu.asm:121 src/light/menu.asm:196
+msgid "Copiar"
+msgstr "Copiar"
+
+#: src/light/menu.asm:121 src/light/menu.asm:196
+msgid "Ctrl+C"
+msgstr "Ctrl+C"
+
+#: src/light/menu.asm:122 src/light/menu.asm:197
+msgid "Cortar"
+msgstr "Recortar"
+
+#: src/light/menu.asm:122 src/light/menu.asm:197
+msgid "Ctrl+X"
+msgstr "Ctrl+X"
+
+#: src/light/inspector.asm:71 src/light/menu.asm:124 src/light/menu.asm:199
+msgid "Copiar ruta"
+msgstr "Copiar caminho"
+
+#: src/light/menu.asm:124 src/light/menu.asm:199
+msgid "Ctrl+Mayús+C"
+msgstr "Ctrl+Shift+C"
+
+#: src/light/menu.asm:125 src/light/menu.asm:188
+msgid "Cambiar nombre"
+msgstr "Renomear"
+
+#: src/light/menu.asm:125 src/light/menu.asm:188
+msgid "F2"
+msgstr "F2"
+
+#: src/light/menu.asm:127 src/light/menu.asm:189 src/light/menu.asm:243
+msgid "Mover a la papelera"
+msgstr "Mover para a lixeira"
+
+#: src/light/menu.asm:127 src/light/menu.asm:189 src/light/menu.asm:243
+msgid "Supr"
+msgstr "Delete"
+
+#: src/light/menu.asm:131
+msgid "Inglés"
+msgstr "Inglês"
+
+#: src/light/menu.asm:132
+msgid "Chino"
+msgstr "Chinês"
+
+#: src/light/menu.asm:133
+msgid "Hindi"
+msgstr "Híndi"
+
+#: src/light/menu.asm:134
+msgid "Español"
+msgstr "Espanhol"
+
+#: src/light/menu.asm:135
+msgid "Árabe"
+msgstr "Árabe"
+
+#: src/light/menu.asm:136
+msgid "Francés"
+msgstr "Francês"
+
+#: src/light/menu.asm:137
+msgid "Bengalí"
+msgstr "Bengali"
+
+#: src/light/menu.asm:138
+msgid "Portugués"
+msgstr "Português"
+
+#: src/light/menu.asm:139
+msgid "Ruso"
+msgstr "Russo"
+
+#: src/light/menu.asm:140
+msgid "Indonesio"
+msgstr "Indonésio"
+
+#: src/light/inspector.asm:73 src/light/menu.asm:167
+msgid "Editar ruta"
+msgstr "Editar caminho"
+
+#: src/light/menu.asm:167
+msgid "Ctrl+L"
+msgstr "Ctrl+L"
+
+#: src/light/menu.asm:168
+msgid "Filtrar esta carpeta"
+msgstr "Filtrar esta pasta"
+
+#: src/light/menu.asm:168 src/light/menu.asm:240
+msgid "Ctrl+F"
+msgstr "Ctrl+F"
+
+#: src/light/menu.asm:170
+msgid "Ir a los resultados"
+msgstr "Ir para os resultados"
+
+#: src/light/menu.asm:170
+msgid "Tab o ↓"
+msgstr "Tab ou ↓"
+
+#: src/light/menu.asm:171
+msgid "Atrás y adelante"
+msgstr "Voltar e avançar"
+
+#: src/light/menu.asm:171
+msgid "Alt+← / →"
+msgstr "Alt+← / →"
+
+#: src/light/menu.asm:172
+msgid "Subir un nivel"
+msgstr "Subir um nível"
+
+#: src/light/menu.asm:172
+msgid "Alt+↑"
+msgstr "Alt+↑"
+
+#: src/light/menu.asm:173
+msgid "Ir al inicio"
+msgstr "Ir para a pasta pessoal"
+
+#: src/light/menu.asm:173
+msgid "Alt+Inicio"
+msgstr "Alt+Home"
+
+#: src/light/menu.asm:178
+msgid "Pestaña siguiente"
+msgstr "Próxima aba"
+
+#: src/light/menu.asm:178
+msgid "Ctrl+Tab"
+msgstr "Ctrl+Tab"
+
+#: src/light/menu.asm:179
+msgid "Pestaña anterior"
+msgstr "Aba anterior"
+
+#: src/light/menu.asm:179
+msgid "Ctrl+Mayús+Tab"
+msgstr "Ctrl+Shift+Tab"
+
+#: src/light/menu.asm:183
+msgid "Alternar favorito"
+msgstr "Alternar favorito"
+
+#: src/light/menu.asm:184
+msgid "Salir de Faro"
+msgstr "Sair do Faro"
+
+#: src/light/menu.asm:191
+msgid "Cancelar operación"
+msgstr "Cancelar operação"
+
+#: src/light/menu.asm:192
+msgid "Seleccionar todo"
+msgstr "Selecionar tudo"
+
+#: src/light/menu.asm:192
+msgid "Ctrl+A"
+msgstr "Ctrl+A"
+
+#: src/light/menu.asm:193
+msgid "Quitar selección"
+msgstr "Limpar seleção"
+
+#: src/light/menu.asm:193
+msgid "Ctrl+Mayús+A"
+msgstr "Ctrl+Shift+A"
+
+#: src/light/menu.asm:194
+msgid "Menú contextual"
+msgstr "Menu de contexto"
+
+#: src/light/menu.asm:194 src/light/menu.asm:237
+msgid "Clic derecho"
+msgstr "Clique direito"
+
+#: src/light/menu.asm:200
+msgid "Alternar selección"
+msgstr "Alternar seleção"
+
+#: src/light/menu.asm:200
+msgid "Ctrl+clic"
+msgstr "Ctrl+clique"
+
+#: src/light/menu.asm:201
+msgid "Elegir un intervalo"
+msgstr "Selecionar um intervalo"
+
+#: src/light/menu.asm:201
+msgid "Mayús+clic"
+msgstr "Shift+clique"
+
+#: src/light/menu.asm:202
+msgid "Recorrer los archivos"
+msgstr "Navegar pelos arquivos"
+
+#: src/light/menu.asm:202
+msgid "Flechas"
+msgstr "Setas"
+
+#: src/light/menu.asm:203
+msgid "Primer elemento"
+msgstr "Primeiro item"
+
+#: src/light/menu.asm:203
+msgctxt "tecla"
+msgid "Inicio"
+msgstr "Home"
+
+#: src/light/menu.asm:204
+msgid "Último elemento"
+msgstr "Último item"
+
+#: src/light/menu.asm:204
+msgctxt "tecla"
+msgid "Fin"
+msgstr "End"
+
+#: src/light/menu.asm:207
+msgid "Vista de iconos"
+msgstr "Exibição em ícones"
+
+#: src/light/menu.asm:207
+msgid "Ctrl+1"
+msgstr "Ctrl+1"
+
+#: src/light/menu.asm:208
+msgid "Vista de lista"
+msgstr "Exibição em lista"
+
+#: src/light/menu.asm:208
+msgid "Ctrl+2"
+msgstr "Ctrl+2"
+
+#: src/light/menu.asm:209
+msgid "Vista de imágenes"
+msgstr "Exibição de imagens"
+
+#: src/light/menu.asm:209
+msgid "Ctrl+3"
+msgstr "Ctrl+3"
+
+#: src/light/menu.asm:210
+msgid "Tamaño de iconos"
+msgstr "Tamanho dos ícones"
+
+#: src/light/menu.asm:210
+msgid "Ctrl + (+) / (−)"
+msgstr "Ctrl + (+) / (−)"
+
+#: src/light/menu.asm:211
+msgid "Tamaño original"
+msgstr "Tamanho original"
+
+#: src/light/menu.asm:211
+msgid "Ctrl+0"
+msgstr "Ctrl+0"
+
+#: src/light/menu.asm:216
+msgid "Control siguiente"
+msgstr "Próximo controle"
+
+#: src/light/menu.asm:216
+msgid "Tab"
+msgstr "Tab"
+
+#: src/light/menu.asm:217
+msgid "Control anterior"
+msgstr "Controle anterior"
+
+#: src/light/menu.asm:217
+msgid "Mayús+Tab"
+msgstr "Shift+Tab"
+
+#: src/light/menu.asm:218
+msgid "Activar un control"
+msgstr "Ativar um controle"
+
+#: src/light/menu.asm:218
+msgid "Intro o espacio"
+msgstr "Enter ou Espaço"
+
+#: src/light/menu.asm:219
+msgid "Página anterior"
+msgstr "Página anterior"
+
+#: src/light/menu.asm:219
+msgid "Re Pág"
+msgstr "PgUp"
+
+#: src/light/menu.asm:220
+msgid "Página siguiente"
+msgstr "Próxima página"
+
+#: src/light/menu.asm:220
+msgid "Av Pág"
+msgstr "PgDn"
+
+#: src/light/menu.asm:221
+msgid "Recorrer un menú"
+msgstr "Navegar em um menu"
+
+#: src/light/menu.asm:221
+msgid "↑ / ↓"
+msgstr "↑ / ↓"
+
+#: src/light/menu.asm:222
+msgid "Abrir esta guía"
+msgstr "Abrir este guia"
+
+#: src/light/menu.asm:223
+msgid "Cambiar de sección"
+msgstr "Mudar de seção"
+
+#: src/light/menu.asm:223 src/light/menu.asm:228
+msgid "← / →"
+msgstr "← / →"
+
+#: src/light/menu.asm:224
+msgid "Cerrar la guía"
+msgstr "Fechar o guia"
+
+#: src/light/menu.asm:226
+msgid "Vista previa"
+msgstr "Pré-visualização"
+
+#: src/light/menu.asm:226
+msgid "Espacio"
+msgstr "Espaço"
+
+#: src/light/menu.asm:227
+msgid "Abrir en el visor"
+msgstr "Abrir no visualizador"
+
+#: src/light/menu.asm:228
+msgid "Anterior o siguiente"
+msgstr "Anterior ou próxima"
+
+#: src/light/menu.asm:229
+msgid "Primera o última"
+msgstr "Primeira ou última"
+
+#: src/light/menu.asm:229
+msgid "Inicio / Fin"
+msgstr "Home / End"
+
+#: src/light/menu.asm:230
+msgid "Ajustar o tamaño real"
+msgstr "Ajustar ou tamanho real"
+
+#: src/light/menu.asm:230
+msgid "0 / 1"
+msgstr "0 / 1"
+
+#: src/light/menu.asm:231
+msgid "Acercar o alejar"
+msgstr "Ampliar ou reduzir"
+
+#: src/light/menu.asm:231
+msgid "+ / −"
+msgstr "+ / −"
+
+#: src/light/menu.asm:232
+msgid "Girar"
+msgstr "Girar"
+
+#: src/light/menu.asm:232
+msgid "R / Mayús+R"
+msgstr "R / Shift+R"
+
+#: src/light/menu.asm:233
+msgid "Pantalla completa"
+msgstr "Tela cheia"
+
+#: src/light/menu.asm:233
+msgid "F o F11"
+msgstr "F ou F11"
+
+#: src/light/menu.asm:234
+msgid "Volver a la carpeta"
+msgstr "Voltar à pasta"
+
+#: src/light/menu.asm:236
+msgid "Abrir o cerrar la galería"
+msgstr "Abrir ou fechar a galeria"
+
+#: src/light/menu.asm:237
+msgid "Galería de una carpeta"
+msgstr "Galeria de uma pasta"
+
+#: src/light/menu.asm:238
+msgid "Menos subcarpetas"
+msgstr "Menos subpastas"
+
+#: src/light/menu.asm:238
+msgid "Alt+−"
+msgstr "Alt+−"
+
+#: src/light/menu.asm:239
+msgid "Más subcarpetas"
+msgstr "Mais subpastas"
+
+#: src/light/menu.asm:239
+msgid "Alt++"
+msgstr "Alt++"
+
+#: src/light/menu.asm:240
+msgid "Filtrar por nombre o ruta"
+msgstr "Filtrar por nome ou caminho"
+
+#: src/light/menu.asm:241
+msgid "Miniaturas más grandes"
+msgstr "Miniaturas maiores"
+
+#: src/light/menu.asm:241
+msgid "Ctrl+rueda"
+msgstr "Ctrl+roda"
+
+#: src/light/menu.asm:242
+msgid "Marcar sin vista previa"
+msgstr "Marcar sem pré-visualizar"
+
+#: src/light/menu.asm:242
+msgid "Ctrl+Espacio"
+msgstr "Ctrl+Espaço"
+
+#: src/light/menu.asm:268
+msgid "Explorar"
+msgstr "Explorar"
+
+#: src/light/menu.asm:268
+msgid "CARPETAS Y BÚSQUEDA"
+msgstr "PASTAS E BUSCA"
+
+#: src/light/menu.asm:268
+msgid "PESTAÑAS Y PANELES"
+msgstr "ABAS E PAINÉIS"
+
+#: src/light/menu.asm:269
+msgid "Ctrl+F filtra la carpeta actual. Ctrl+Mayús+F también busca en sus subcarpetas."
+msgstr "Ctrl+F filtra a pasta atual. Ctrl+Shift+F também busca nas subpastas."
+
+#: src/light/menu.asm:270
+msgid "Puedes omitir las tildes. Por ejemplo, «musica» encuentra «Música»."
+msgstr "Você pode omitir os acentos. Por exemplo, “musica” encontra “Música”."
+
+#: src/light/inspector.asm:62 src/light/menu.asm:271
+msgid "Archivos"
+msgstr "Arquivos"
+
+#: src/light/menu.asm:271
+msgid "OPERACIONES"
+msgstr "OPERAÇÕES"
+
+#: src/light/menu.asm:271
+msgid "PORTAPAPELES Y SELECCIÓN"
+msgstr "ÁREA DE TRANSFERÊNCIA E SELEÇÃO"
+
+#: src/light/menu.asm:272
+msgid "Arrastra archivos al otro panel o desde otra aplicación para copiarlos."
+msgstr "Arraste arquivos para o outro painel ou de outro aplicativo para copiá-los."
+
+#: src/light/menu.asm:273
+msgid "Arrastra desde un hueco para seleccionar. Usa Ctrl para sumar elementos."
+msgstr "Arraste de um espaço vazio para selecionar. Use Ctrl para adicionar itens."
+
+#: src/light/inspector.asm:60 src/light/menu.asm:274
+msgid "Vista"
+msgstr "Exibição"
+
+#: src/light/menu.asm:274
+msgid "ASPECTO Y PANELES"
+msgstr "APARÊNCIA E PAINÉIS"
+
+#: src/light/menu.asm:274
+msgid "CONTROLES Y AYUDA"
+msgstr "CONTROLES E AJUDA"
+
+#: src/light/menu.asm:275
+msgid "Elige color y densidad en Apariencia. Ajusta los iconos con Ctrl y la rueda."
+msgstr "Escolha cor e densidade em Aparência. Ajuste os ícones com Ctrl e a roda."
+
+#: src/light/menu.asm:276
+msgid "Para ordenar la carpeta, pulsa Nombre, Fecha o Tamaño."
+msgstr "Para ordenar a pasta, clique em Nome, Data ou Tamanho."
+
+#: src/light/inspector.asm:68 src/light/menu.asm:277
+msgid "Imágenes"
+msgstr "Imagens"
+
+#: src/light/menu.asm:277
+msgid "VISOR"
+msgstr "VISUALIZADOR"
+
+#: src/light/menu.asm:277
+msgid "GALERÍA"
+msgstr "GALERIA"
+
+#: src/light/menu.asm:278
+msgid "El botón Imágenes, junto a Iconos y Lista, reúne también las subcarpetas."
+msgstr "O botão Imagens, junto a Ícones e Lista, reúne também as subpastas."
+
+#: src/light/menu.asm:279
+msgid "El control Subcarpetas de la barra fija cuántos niveles se recorren."
+msgstr "O controle Subpastas da barra define quantos níveis são percorridos."
+
+msgid "Nombre de la carpeta"
+msgstr "Nome da pasta"
+
+msgid "Nombre del archivo"
+msgstr "Nome do arquivo"
+
+msgid "Nuevo nombre"
+msgstr "Novo nome"
+
+#, c-format
+msgid "¿Mover «%s» a la papelera?"
+msgstr "Mover “%s” para a lixeira?"
+
+#, c-format
+msgid "¿Mover los %u elementos seleccionados a la papelera?"
+msgstr "Mover os %u itens selecionados para a lixeira?"
+
+msgid "Usa un nombre de 1 a 255 bytes, sin / y distinto de . y .."
+msgstr "Use um nome de 1 a 255 bytes, sem / e diferente de . e .."
+
+msgid "Selecciona un solo elemento para cambiar su nombre."
+msgstr "Selecione apenas um item para renomeá-lo."
+
+msgid "Selecciona uno o más elementos."
+msgstr "Selecione um ou mais itens."
+
+msgid "El portapapeles no contiene archivos locales para pegar."
+msgstr "A área de transferência não contém arquivos locais para colar."
+
+msgid "Usa rutas locales absolutas, sin repeticiones ni componentes relativos."
+msgstr "Use caminhos locais absolutos, sem repetições nem componentes relativos."
+
+#, c-format
+msgid "Nuevo nombre en «%s»"
+msgstr "Novo nome em “%s”"
+
+msgid "El origen cambió o ya no está disponible. Vuelve a seleccionarlo."
+msgstr "A origem mudou ou não está mais disponível. Selecione-a novamente."
+
+msgid "La carpeta cambió o ya no está disponible. Revisa la ubicación e inténtalo otra vez."
+msgstr "A pasta mudou ou não está mais disponível. Verifique o local e tente novamente."
+
+msgid "No se pudo copiar al portapapeles del sistema."
+msgstr "Não foi possível copiar para a área de transferência do sistema."
+
+msgid "La ruta contiene bytes que no se pueden copiar como texto."
+msgstr "O caminho contém bytes que não podem ser copiados como texto."
+
+msgid "Ruta copiada al portapapeles."
+msgstr "Caminho copiado para a área de transferência."
+
+msgid "Selección lista para copiar. Pega con Ctrl+V en otra carpeta."
+msgstr "Seleção pronta para copiar. Cole com Ctrl+V em outra pasta."
+
+msgid "Selección lista para mover. Pega con Ctrl+V en otra carpeta."
+msgstr "Seleção pronta para mover. Cole com Ctrl+V em outra pasta."
+
+msgid "Copia disponible solo en esta ventana de Faro."
+msgstr "Cópia disponível apenas nesta janela do Faro."
+
+msgid "Corte disponible solo en esta ventana de Faro."
+msgstr "Recorte disponível apenas nesta janela do Faro."
+
+#: src/light/undo.asm:89
+msgid "Hay una operación de archivos en curso."
+msgstr "Há uma operação de arquivos em andamento."
+
+msgid "Copiando…"
+msgstr "Copiando…"
+
+msgid "Moviendo…"
+msgstr "Movendo…"
+
+msgid "Moviendo a la papelera…"
+msgstr "Movendo para a lixeira…"
+
+msgid "Cancelando la operación…"
+msgstr "Cancelando a operação…"
+
+#: src/fs.asm:113
+msgid "Operación cancelada."
+msgstr "Operação cancelada."
+
+msgid "Carpeta creada."
+msgstr "Pasta criada."
+
+msgid "Archivo creado."
+msgstr "Arquivo criado."
+
+msgid "Nombre cambiado."
+msgstr "Nome alterado."
+
+msgid "Copia completada."
+msgstr "Cópia concluída."
+
+msgid "Traslado completado."
+msgstr "Movimentação concluída."
+
+msgid "Selección enviada a la papelera."
+msgstr "Seleção movida para a lixeira."
+
+#, c-format
+msgid "Completados %u de %u. %s"
+msgstr "Concluídos %u de %u. %s"
+
+#, c-format
+msgid "Completados %u  ·  Omitidos %u"
+msgstr "Concluídos %u  ·  Ignorados %u"
+
+msgid " (copia)"
+msgstr " (cópia)"
+
+#, c-format
+msgid " (copia %u)"
+msgstr " (cópia %u)"
+
+msgid "No se encontró un nombre disponible. Cambia el nombre de origen."
+msgstr "Nenhum nome disponível foi encontrado. Renomeie a origem."
+
+#: src/light/inspector.asm:41
+msgid "Carpeta actual"
+msgstr "Pasta atual"
+
+#: src/light/inspector.asm:42
+msgid "Carpeta"
+msgstr "Pasta"
+
+#: src/light/inspector.asm:43
+msgid "Archivo especial"
+msgstr "Arquivo especial"
+
+#: src/light/inspector.asm:44
+msgid "Enlace simbólico"
+msgstr "Link simbólico"
+
+#: src/light/inspector.asm:45
+msgid "Archivo"
+msgstr "Arquivo"
+
+#: src/light/inspector.asm:46
+msgid "Selección múltiple"
+msgstr "Seleção múltipla"
+
+#: src/light/inspector.asm:49 visor/src/state.rs:511 visor/src/state.rs:563
+msgid "Cargando…"
+msgstr "Carregando…"
+
+#: src/light/inspector.asm:54
+msgid "Contenido"
+msgstr "Conteúdo"
+
+#: src/light/inspector.asm:56
+msgid "Modificado"
+msgstr "Modificado"
+
+#: src/light/inspector.asm:57
+msgid "Permisos"
+msgstr "Permissões"
+
+#: src/light/inspector.asm:58
+msgid "Ubicación"
+msgstr "Local"
+
+#: src/light/inspector.asm:59
+msgid "Ruta actual"
+msgstr "Caminho atual"
+
+#: src/light/inspector.asm:61
+msgid "Ocultos"
+msgstr "Ocultos"
+
+#: src/light/inspector.asm:63
+msgid "Carpetas"
+msgstr "Pastas"
+
+#: src/light/inspector.asm:64
+msgid "Otros"
+msgstr "Outros"
+
+#: src/light/inspector.asm:65
+msgid "En archivos"
+msgstr "Em arquivos"
+
+#: src/light/appearance.asm:579 src/light/inspector.asm:66
+msgid "Iconos"
+msgstr "Ícones"
+
+#: src/light/inspector.asm:67
+msgid "Lista"
+msgstr "Lista"
+
+#: src/light/inspector.asm:69
+msgid "Visibles"
+msgstr "Visíveis"
+
+#: src/light/inspector.asm:70
+msgid "No visibles"
+msgstr "Não visíveis"
+
+#: src/light/inspector.asm:72
+msgid "Copiar rutas"
+msgstr "Copiar caminhos"
+
+#: src/light/inspector.asm:74
+msgid "Ctrl Mayús C"
+msgstr "Ctrl Shift C"
+
+#: src/light/inspector.asm:75
+msgid "Ctrl L"
+msgstr "Ctrl L"
+
+#: src/light/inspector.asm:92
+msgid "Texto"
+msgstr "Texto"
+
+#: src/light/inspector.asm:93
+msgid "Código fuente"
+msgstr "Código-fonte"
+
+#: src/light/inspector.asm:94
+msgid "Documento PDF"
+msgstr "Documento PDF"
+
+#: src/light/inspector.asm:95
+msgid "Imagen"
+msgstr "Imagem"
+
+#: src/light/inspector.asm:96
+msgid "Vídeo"
+msgstr "Vídeo"
+
+#: src/light/inspector.asm:97
+msgid "Audio"
+msgstr "Áudio"
+
+#: src/light/inspector.asm:98
+msgid "Archivo comprimido"
+msgstr "Arquivo compactado"
+
+#: src/light/inspector.asm:99
+msgid "Hoja de cálculo"
+msgstr "Planilha"
+
+#: src/light/inspector.asm:100
+msgid "Binario"
+msgstr "Binário"
+
+msgid "LUGARES"
+msgstr "LOCAIS"
+
+msgid "FAVORITOS"
+msgstr "FAVORITOS"
+
+msgid "EQUIPO"
+msgstr "COMPUTADOR"
+
+#: src/light/sidebar.asm:44
+msgid "Papelera"
+msgstr "Lixeira"
+
+#: src/light/sidebar.asm:47
+msgid "No se pudo abrir la papelera local."
+msgstr "Não foi possível abrir a lixeira local."
+
+#: src/light/shortcuts.asm:9 src/light/sidebar.asm:48
+msgid "Accesos directos"
+msgstr "Atalhos"
+
+msgid "Escritorio"
+msgstr "Área de trabalho"
+
+msgid "Descargas"
+msgstr "Downloads"
+
+msgid "Documentos"
+msgstr "Documentos"
+
+msgid "Música"
+msgstr "Músicas"
+
+msgid "Vídeos"
+msgstr "Vídeos"
+
+msgid "Almacenamiento"
+msgstr "Armazenamento"
+
+msgid "No montado"
+msgstr "Não montado"
+
+msgid "No se pudo montar el volumen."
+msgstr "Não foi possível montar o volume."
+
+msgid "Montando unidad…"
+msgstr "Montando unidade…"
+
+msgid "El desbloqueo de unidades cifradas no está disponible en Faro."
+msgstr "O desbloqueio de unidades criptografadas não está disponível no Faro."
+
+#, c-format
+msgid "%s libres de %s"
+msgstr "%s livres de %s"
+
+msgid "Consultando espacio…"
+msgstr "Verificando espaço…"
+
+msgid "Espacio no disponible"
+msgstr "Espaço indisponível"
+
+#: src/light/shortcuts.asm:10
+msgid "No se pudo abrir la carpeta de accesos directos."
+msgstr "Não foi possível abrir a pasta de atalhos."
+
+#: src/light/shortcuts.asm:11
+#, c-format
+msgid "Accesos directos creados: %u"
+msgstr "Atalhos criados: %u"
+
+#: src/light/shortcuts.asm:12
+msgid "La selección ya está en Accesos directos."
+msgstr "A seleção já está em Atalhos."
+
+#: src/light/shortcuts.asm:13
+#, c-format
+msgid "Accesos creados: %u. No se pudo completar la selección."
+msgstr "Atalhos criados: %u. Não foi possível concluir a seleção."
+
+msgid "No se pudieron leer los favoritos de Faro. Se conserva el archivo original."
+msgstr "Não foi possível ler os favoritos do Faro. O arquivo original foi mantido."
+
+msgid "No se pudieron guardar los favoritos. Revisa los permisos e inténtalo de nuevo."
+msgstr "Não foi possível salvar os favoritos. Verifique as permissões e tente novamente."
+
+msgid "Otra ventana está guardando los favoritos. Inténtalo de nuevo."
+msgstr "Outra janela está salvando os favoritos. Tente novamente."
+
+msgid "Ya tienes 64 favoritos. Quita uno antes de añadir otra carpeta."
+msgstr "Você já tem 64 favoritos. Remova um antes de adicionar outra pasta."
+
+#: src/light/appearance.asm:26
+msgid "No se pudo leer la apariencia. Se conserva el archivo original."
+msgstr "Não foi possível ler a aparência. O arquivo original foi mantido."
+
+#: src/light/appearance.asm:27
+msgid "No se guardó la apariencia. Revisa el archivo y los permisos de Faro."
+msgstr "A aparência não foi salva. Verifique o arquivo e as permissões do Faro."
+
+#: src/light/appearance.asm:345
+msgid "Oscuro"
+msgstr "Escuro"
+
+#: src/light/appearance.asm:346
+msgid "Claro"
+msgstr "Claro"
+
+#: src/light/appearance.asm:347
+msgid "Menta"
+msgstr "Menta"
+
+#: src/light/appearance.asm:348
+msgid "Azul"
+msgstr "Azul"
+
+#: src/light/appearance.asm:349
+msgid "Lila"
+msgstr "Lilás"
+
+#: src/light/appearance.asm:350
+msgid "Coral"
+msgstr "Coral"
+
+#: src/light/appearance.asm:351
+msgid "Compacta"
+msgstr "Compacta"
+
+#: src/light/appearance.asm:352
+msgid "Normal"
+msgstr "Normal"
+
+#: src/light/appearance.asm:353
+msgid "Holgada"
+msgstr "Ampla"
+
+#: src/light/appearance.asm:354
+msgid "Muy pequeños"
+msgstr "Muito pequenos"
+
+#: src/light/appearance.asm:355
+msgid "Pequeños"
+msgstr "Pequenos"
+
+#: src/light/appearance.asm:356
+msgid "Medianos"
+msgstr "Médios"
+
+#: src/light/appearance.asm:357
+msgid "Grandes"
+msgstr "Grandes"
+
+#: src/light/appearance.asm:358
+msgid "Muy grandes"
+msgstr "Muito grandes"
+
+#: src/light/appearance.asm:359
+msgid "Restablecer"
+msgstr "Redefinir"
+
+#: src/light/appearance.asm:575
+msgid "Tab para navegar   ·   ← → para elegir"
+msgstr "Tab para navegar   ·   ← → para escolher"
+
+#: src/light/appearance.asm:576
+msgid "Tema"
+msgstr "Tema"
+
+#: src/light/appearance.asm:577
+msgid "Acento"
+msgstr "Destaque"
+
+#: src/light/appearance.asm:578
+msgid "Densidad"
+msgstr "Densidade"
+
+#: src/light/appearance.asm:580
+msgid "Ctrl + rueda para ajustar el tamaño"
+msgstr "Ctrl + roda para ajustar o tamanho"
+
+#: src/light/transfer.asm:35
+msgid "Ya existe un elemento con ese nombre"
+msgstr "Já existe um item com esse nome"
+
+#: src/light/transfer.asm:36
+msgid "Para conservar ambos, Faro dará otro nombre al nuevo elemento."
+msgstr "Para manter ambos, o Faro dará outro nome ao novo item."
+
+#: src/light/transfer.asm:38
+msgid "Omitir"
+msgstr "Ignorar"
+
+#: src/light/transfer.asm:39
+msgid "Conservar ambos"
+msgstr "Manter ambos"
+
+#: src/light/transfer.asm:40 src/light/undo.asm:92
+msgid "Cancelando…"
+msgstr "Cancelando…"
+
+#: src/light/transfer.asm:41
+msgid "Copiando"
+msgstr "Copiando"
+
+#: src/light/transfer.asm:42
+msgid "Moviendo"
+msgstr "Movendo"
+
+#: src/light/transfer.asm:43
+msgid "Moviendo a la papelera"
+msgstr "Movendo para a lixeira"
+
+#: src/light/transfer.asm:44
+msgid "Procesando"
+msgstr "Processando"
+
+#: src/light/transfer.asm:48
+msgid "Preparando los archivos…"
+msgstr "Preparando os arquivos…"
+
+#: src/light/transfer.asm:49
+#, c-format
+msgid "%s   ·   %u de %u"
+msgstr "%s   ·   %u de %u"
+
+#: src/light/transfer.asm:51
+#, c-format
+msgid "%s de %s"
+msgstr "%s de %s"
+
+#: src/light/transfer.asm:52
+#, c-format
+msgid "Procesados %u de %u"
+msgstr "Processados %u de %u"
+
+#: src/light/transfer.asm:53
+#, c-format
+msgid "%s/s"
+msgstr "%s/s"
+
+#: src/light/transfer.asm:54
+#, c-format
+msgid "%lu elem./s"
+msgstr "%lu itens/s"
+
+#: src/light/transfer.asm:55
+msgid "< 1 elem./s"
+msgstr "< 1 item/s"
+
+#: src/light/transfer.asm:56
+#, c-format
+msgid "%s copiados"
+msgstr "%s copiados"
+
+#: src/light/transfer.asm:57
+#, c-format
+msgid "≈ %lu s"
+msgstr "≈ %lu s"
+
+#: src/light/transfer.asm:58
+#, c-format
+msgid "≈ %lu min %02lu s"
+msgstr "≈ %lu min %02lu s"
+
+#: src/light/transfer.asm:59
+#, c-format
+msgid "≈ %lu h %02lu min"
+msgstr "≈ %lu h %02lu min"
+
+#: src/light/transfer.asm:60
+msgid "Calculando…"
+msgstr "Calculando…"
+
+#: src/light/transfer.asm:61
+msgid "Sin estimación"
+msgstr "Sem estimativa"
+
+#: src/light/transfer.asm:62
+msgid "Finalizando…"
+msgstr "Finalizando…"
+
+#: src/light/undo.asm:90
+msgid "No hay acciones que deshacer en esta ventana."
+msgstr "Não há ações para desfazer nesta janela."
+
+#: src/light/undo.asm:91
+msgid "Comprobando el último cambio…"
+msgstr "Verificando a última alteração…"
+
+#: src/light/undo.asm:93
+msgid "Se canceló Deshacer."
+msgstr "Desfazer foi cancelado."
+
+#: src/light/undo.asm:94
+msgid "El elemento o su ubicación cambió. No se deshizo la acción."
+msgstr "O item ou seu local mudou. A ação não foi desfeita."
+
+#: src/light/undo.asm:95
+msgid "No se pudo comprobar el último cambio. No se modificó nada."
+msgstr "Não foi possível verificar a última alteração. Nada foi modificado."
+
+#: src/light/undo.asm:96
+msgid "No se identificó el elemento con certeza. Revisa la papelera del sistema."
+msgstr "O item não foi identificado com certeza. Verifique a lixeira do sistema."
+
+#: src/light/undo.asm:97
+msgid "El nombre original está ocupado. Libéralo y vuelve a pulsar Ctrl+Z."
+msgstr "O nome original está em uso. Libere-o e pressione Ctrl+Z novamente."
+
+#: src/light/undo.asm:98
+msgid "No se pudo recuperar el elemento en su ubicación original."
+msgstr "Não foi possível restaurar o item no local original."
+
+#: src/light/undo.asm:99
+#, c-format
+msgid "«%s» se movió a la papelera."
+msgstr "“%s” foi movido para a lixeira."
+
+#: src/light/undo.asm:100
+#, c-format
+msgid "Se recuperó «%s»."
+msgstr "“%s” foi restaurado."
+
+#: src/light/undo.asm:101
+msgid "Se recuperó el elemento. No se retiró su recibo de la papelera."
+msgstr "O item foi restaurado. Seu registro não foi removido da lixeira."
+
+#: src/light/i18n.asm:26
+msgid "No se pudo leer el idioma guardado. Se conserva el archivo original."
+msgstr "Não foi possível ler o idioma salvo. O arquivo original foi mantido."
+
+#: src/light/i18n.asm:27
+msgid "No se guardó el idioma. Revisa el archivo y los permisos de Faro."
+msgstr "O idioma não foi salvo. Verifique o arquivo e as permissões do Faro."
+
+#: src/fs.asm:101
+msgid "La ruta no es válida. Elige un nombre dentro de una carpeta."
+msgstr "O caminho não é válido. Escolha um nome dentro de uma pasta."
+
+#: src/fs.asm:102
+msgid "Ya existe un elemento con ese nombre. Elige otro nombre."
+msgstr "Já existe um item com esse nome. Escolha outro nome."
+
+#: src/fs.asm:103
+msgid "Faltan permisos para realizar esta operación."
+msgstr "Faltam permissões para realizar esta operação."
+
+#: src/fs.asm:104
+msgid "El elemento o la carpeta ya no existe."
+msgstr "O item ou a pasta não existe mais."
+
+#: src/fs.asm:105
+msgid "No queda espacio suficiente en el destino."
+msgstr "Não há espaço suficiente no destino."
+
+#: src/fs.asm:106
+msgid "La unidad es de solo lectura."
+msgstr "A unidade é somente leitura."
+
+#: src/fs.asm:107
+msgid "Para mover entre unidades, copia primero y comprueba el resultado. Se conserva el original."
+msgstr "Para mover entre unidades, copie primeiro e confira o resultado. O original foi mantido."
+
+#: src/fs.asm:108
+msgid "No puedes copiar o mover una carpeta dentro de sí misma."
+msgstr "Não é possível copiar ou mover uma pasta para dentro dela mesma."
+
+#: src/fs.asm:109
+msgid "Este tipo de archivo especial no se puede copiar."
+msgstr "Este tipo de arquivo especial não pode ser copiado."
+
+#: src/fs.asm:110
+msgid "El origen cambió durante la copia. Vuelve a intentarlo."
+msgstr "A origem mudou durante a cópia. Tente novamente."
+
+#: src/fs.asm:111
+msgid "Cambió la carpeta de destino. Comprueba la ubicación y vuelve a intentarlo."
+msgstr "A pasta de destino mudou. Verifique o local e tente novamente."
+
+#: src/fs.asm:112
+msgid "La carpeta supera los 128 niveles de copia admitidos."
+msgstr "A pasta excede o limite de 128 níveis para cópia."
+
+#: src/fs.asm:114
+msgid "El nombre o la ruta es demasiado largo."
+msgstr "O nome ou o caminho é longo demais."
+
+#: src/fs.asm:115
+msgid "La copia falló y quedó una carpeta temporal .faro- en el destino."
+msgstr "A cópia falhou e uma pasta temporária .faro- ficou no destino."
+
+#: src/fs.asm:116
+msgid "La unidad no admite esta operación sin reemplazar archivos."
+msgstr "A unidade não permite esta operação sem substituir arquivos."
+
+#: src/fs.asm:117
+msgid "Algún componente de la ruta dejó de ser una carpeta."
+msgstr "Um componente do caminho deixou de ser uma pasta."
+
+#: src/fs.asm:118
+msgid "Se alcanzó el límite de archivos abiertos. Cierra otras aplicaciones o copia en grupos más pequeños."
+msgstr "O limite de arquivos abertos foi atingido. Feche outros aplicativos ou copie em grupos menores."
+
+#: src/fs.asm:119
+msgid "El archivo supera el tamaño máximo de la unidad de destino."
+msgstr "O arquivo excede o tamanho máximo da unidade de destino."
+
+#: src/fs.asm:121
+msgid "La unidad devolvió un error de lectura o escritura."
+msgstr "A unidade retornou um erro de leitura ou gravação."
+
+#: src/fs.asm:122
+#, c-format
+msgid "No se pudo completar la operación (%s)."
+msgstr "Não foi possível concluir a operação (%s)."
+
+#: src/fs.asm:123
+#, c-format
+msgid "No se pudo enviar a la papelera. %s"
+msgstr "Não foi possível mover para a lixeira. %s"
+
+#: src/fs.asm:124
+msgid "No se pudo enviar a la papelera. El original se conserva."
+msgstr "Não foi possível mover para a lixeira. O original foi mantido."
+
+#: visor/src/ffi.rs:403 visor/src/ffi.rs:414 visor/src/ffi.rs:418
+msgid "fotogramas"
+msgstr "quadros"
+
+#: visor/src/decode.rs:96
+msgid "La imagen ya no está en la carpeta."
+msgstr "A imagem não está mais na pasta."
+
+#: visor/src/decode.rs:98
+msgid "Solo se muestran archivos de imagen normales."
+msgstr "Apenas arquivos de imagem comuns são exibidos."
+
+#: visor/src/decode.rs:99
+msgid "La imagen cambió en el disco. Pulsa F5 para actualizar."
+msgstr "A imagem mudou no disco. Pressione F5 para atualizar."
+
+#: visor/src/decode.rs:100
+msgid "La imagen supera los 256 MiB que admite el visor."
+msgstr "A imagem excede o limite de 256 MiB do visualizador."
+
+#: visor/src/decode.rs:101
+msgid "La imagen supera los 100 megapíxeles que admite el visor."
+msgstr "A imagem excede o limite de 100 megapixels do visualizador."
+
+#: visor/src/decode.rs:102
+msgid "Faro no puede leer este formato de imagen."
+msgstr "O Faro não consegue ler este formato de imagem."
+
+#: visor/src/decode.rs:103
+msgid "La imagen está dañada o incompleta."
+msgstr "A imagem está danificada ou incompleta."
+
+#: visor/src/decode.rs:104
+msgid "No hay memoria suficiente para abrir la imagen."
+msgstr "Não há memória suficiente para abrir a imagem."
+
+#: visor/src/decode.rs:105
+msgid "Para este formato hacen falta bubblewrap y FFmpeg."
+msgstr "Este formato requer bubblewrap e FFmpeg."
+
+#: visor/src/decode.rs:106
+msgid "El lector tardó demasiado en abrir la imagen."
+msgstr "O leitor demorou demais para abrir a imagem."
+
+#: visor/src/decode.rs:107
+msgid "Este RAW no incluye una vista previa JPEG que Faro pueda mostrar."
+msgstr "Este RAW não inclui uma pré-visualização JPEG que o Faro possa exibir."
+
+#: visor/src/decode.rs:97
+msgid "No tienes permiso para leer esta imagen."
+msgstr "Você não tem permissão para ler esta imagem."
+
+#: visor/src/ffi.rs:143 visor/src/ffi.rs:402
+msgid "bytes"
+msgstr "bytes"

@@ -11,6 +11,7 @@ use std::time::Instant;
 use crate::format::{self, MAX_FILE_BYTES};
 use crate::pixels::Pixels;
 use crate::state::{key_from, Area, Key, Paint, Viewer};
+use crate::tr;
 
 /// Copia de `struc Item` en src/light/light.inc.
 #[repr(C)]
@@ -139,12 +140,26 @@ fn arm(at: Option<Instant>) {
 fn size_label(bytes: i64) -> String {
     let b = bytes.max(0) as f64;
     let (value, unit) = match b {
-        b if b < 1e3 => return format!("{bytes} bytes"),
+        b if b < 1e3 => return format!("{bytes} {}", tr(ui!("bytes")).to_string_lossy()),
         b if b < 1e6 => (b / 1e3, "kB"),
         b if b < 1e9 => (b / 1e6, "MB"),
         b => (b / 1e9, "GB"),
     };
-    format!("{value:.1} {unit}").replace('.', ",")
+    format!("{value:.1} {unit}").replace('.', &decimal_point())
+}
+
+/// Separador decimal del locale del proceso, el mismo que usa g_format_size en
+/// el resto de Faro.
+fn decimal_point() -> String {
+    // SAFETY: localeconv devuelve un puntero no nulo a datos estáticos de la
+    // libc, válidos hasta el siguiente setlocale; el texto se copia en el acto.
+    let point = unsafe { (*libc::localeconv()).decimal_point };
+    if point.is_null() {
+        return ".".into();
+    }
+    // SAFETY: decimal_point es una cadena C terminada en NUL.
+    let point = unsafe { CStr::from_ptr(point) }.to_string_lossy();
+    if point.is_empty() { ".".into() } else { point.into_owned() }
 }
 
 /// SAFETY: `item` es nulo o apunta a un `Item` válido durante la llamada.
@@ -395,10 +410,29 @@ pub extern "C" fn fv_zoom_percent() -> c_int {
 mod tests {
     use super::*;
 
+    extern "C" fn fake(text: *const c_char) -> *const c_char {
+        // SAFETY: `tr` pasa un texto de `ui!`, terminado en NUL.
+        match unsafe { CStr::from_ptr(text) }.to_bytes() {
+            b"bytes" => c"octets".as_ptr(),
+            b"fotogramas" => c"frames".as_ptr(),
+            _ => text,
+        }
+    }
+
+    // Una sola prueba: el traductor es global.
     #[test]
-    fn sizes_in_spanish() {
+    fn sizes_in_spanish_or_translated() {
         assert_eq!(size_label(512), "512 bytes");
-        assert_eq!(size_label(2_201_107), "2,2 MB");
-        assert_eq!(size_label(1500), "1,5 kB");
+        // Las pruebas corren en el locale C, cuyo separador decimal es el punto.
+        assert_eq!(size_label(2_201_107), "2.2 MB");
+        assert_eq!(size_label(1500), "1.5 kB");
+        assert_eq!(tr(ui!("fotogramas")), c"fotogramas");
+        // SAFETY: `fake` devuelve literales estáticos o el puntero recibido.
+        unsafe { crate::fv_set_translator(Some(fake)) };
+        assert_eq!(size_label(512), "512 octets");
+        assert_eq!(tr(ui!("fotogramas")), c"frames");
+        // SAFETY: `None` no tiene requisitos.
+        unsafe { crate::fv_set_translator(None) };
+        assert_eq!(size_label(512), "512 bytes");
     }
 }

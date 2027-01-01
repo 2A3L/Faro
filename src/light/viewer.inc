@@ -9,9 +9,9 @@ v_dim:         dq 0.62
 v_one:         dd 1.0
 v_minus_one:   dd -1.0
 v_codes:       db 0, 5, 6, 2              ; VIEW_FIT, VIEW_IN, VIEW_OUT, VIEW_ROTATE
-v_count_fmt:   db "%u de %u",0
-v_hint_window: db "←  →  Recorrer     Rueda  Ampliar     Supr  Papelera     Esc  Volver",0
-v_hint_card:   db "Intro  Abrir     ←  →  Recorrer     Espacio  Cerrar",0
+msg v_count_fmt, "%u de %u"
+msg v_hint_window, "←  →  Recorrer     Rueda  Ampliar     Supr  Papelera     Esc  Volver"
+msg v_hint_card, "Intro  Abrir     ←  →  Recorrer     Espacio  Cerrar"
 ui_zoom_in:    db "ui-zoom-in",0
 ui_zoom_out:   db "ui-zoom-out",0
 ui_fit:        db "ui-fit",0
@@ -360,7 +360,7 @@ func viewer_count
     mov [viewer_total], r12d
     lea rdi, [v_text]
     mov esi, 64
-    lea rdx, [v_count_fmt]
+    ltr rdx, v_count_fmt
     mov ecx, r13d
     mov r8d, r12d
     xor eax, eax

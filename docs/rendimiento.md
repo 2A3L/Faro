@@ -1,3 +1,5 @@
+[English](rendimiento.en.md) · [中文](rendimiento.zh-CN.md) · [हिन्दी](rendimiento.hi.md) · **Español** · [العربية](rendimiento.ar.md) · [Français](rendimiento.fr.md) · [বাংলা](rendimiento.bn.md) · [Português](rendimiento.pt-BR.md) · [Русский](rendimiento.ru.md) · [Bahasa Indonesia](rendimiento.id.md)
+
 # Rendimiento de Faro · 12 de diciembre de 2026
 
 Mediciones de Faro 0.2.1 frente a sus propias variantes. Las cifras de Faro 1.0 y la comparación con otros exploradores están en [comparativa.md](comparativa.md).

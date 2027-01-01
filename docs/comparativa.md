@@ -1,3 +1,5 @@
+[English](comparativa.en.md) · [中文](comparativa.zh-CN.md) · [हिन्दी](comparativa.hi.md) · **Español** · [العربية](comparativa.ar.md) · [Français](comparativa.fr.md) · [বাংলা](comparativa.bn.md) · [Português](comparativa.pt-BR.md) · [Русский](comparativa.ru.md) · [Bahasa Indonesia](comparativa.id.md)
+
 # Faro 1.0 frente a otros exploradores · 31 de diciembre de 2026
 
 Dos pruebas en el mismo equipo, con perfiles nuevos y en un servidor X virtual (Xvfb) de 1440 × 960, sin compositor. Las ventanas miden 1170 × 744. Las cifras son medianas; entre corchetes, el mínimo y el máximo de las rondas.

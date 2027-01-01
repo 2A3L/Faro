@@ -93,25 +93,25 @@ zoom_levels:
     db  76, 134, 30, 48, 14, 13, 0, 0
     db  92, 158, 36, 56, 15, 14, 0, 0
     db 112, 184, 42, 64, 16, 15, 0, 0
-header_name:    db "Nombre",0
-header_size:    db "Tamaño",0
-header_date:    db "Modificación",0
+msg header_name, "Nombre"
+msg header_size, "Tamaño"
+msg header_date, "Modificación"
 arr_up:         db "↑",0
 arr_down:       db "↓",0
 size_dir:       db "—",0
 date_fmt:       db "%d %b %Y, %H:%M",0
 word_break:     db " -/",0        ; Pango también parte las rutas tras «/»
 ic_folder_link: db "folder-link",0
-links_title:    db "Aún no hay accesos directos",0
-links_hint:     db "Haz clic derecho en un archivo o carpeta y elige «Agregar a accesos directos».",0
-empty_title:    db "La carpeta está vacía",0
-empty_hint:     db "Pulsa Ctrl+Mayús+N para crear una carpeta",0
-empty_search:   db "Sin coincidencias",0
-search_hint:    db "Prueba con otro nombre o pulsa Esc para salir del filtro",0
-gallery_empty:  db "No hay imágenes",0
-gallery_hint:   db "Prueba con más subcarpetas (Alt++) o pulsa Esc para salir de la galería",0
-gallery_none:   db "Tampoco en sus subcarpetas. Pulsa Esc para salir de la galería",0
-loading_title:  db "Leyendo la carpeta…",0
+msg links_title, "Aún no hay accesos directos"
+msg links_hint, "Haz clic derecho en un archivo o carpeta y elige «Agregar a accesos directos»."
+msg empty_title, "La carpeta está vacía"
+msg empty_hint, "Pulsa Ctrl+Mayús+N para crear una carpeta"
+msg empty_search, "Sin coincidencias"
+msg search_hint, "Prueba con otro nombre o pulsa Esc para salir del filtro"
+msg gallery_empty, "No hay imágenes"
+msg gallery_hint, "Prueba con más subcarpetas (Alt++) o pulsa Esc para salir de la galería"
+msg gallery_none, "Tampoco en sus subcarpetas. Pulsa Esc para salir de la galería"
+msg loading_title, "Leyendo la carpeta…"
 
 %macro icon 2
 ic_%1: db %2,0
@@ -1143,17 +1143,22 @@ func heading
     cmp r14d, [sort_kind]
     jne .label
     mov r15d, ACCENT
-    mov edi, ebx
+    ; La flecha sigue al título, que cambia de ancho con el idioma.
+    mov rdi, r13
+    mov esi, 13 | BOLD
+    ccall text_width
     test r14d, r14d
     jnz .right
-    add edi, 58
+    lea edi, [rbx + rax + 8]
+    lea ecx, [rbx + r12 - 18]
+    cmp edi, ecx
+    cmovg edi, ecx
     jmp .arrow
 .right:
-    add edi, r12d
-    sub edi, 80
-    cmp r14d, 2
-    je .arrow
-    sub edi, 39
+    lea edi, [rbx + r12 - 28]
+    sub edi, eax
+    cmp edi, ebx
+    cmovl edi, ebx
 .arrow:
     mov esi, [view_y]
     add esi, 8

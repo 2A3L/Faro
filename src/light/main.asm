@@ -25,6 +25,7 @@ extern menu_draw, popup_menu, menu_click, menu_motion, menu_close, menu_key, men
 extern edit_drag, edit_release
 extern edit_mode, edit_text, edit_draw, edit_start, edit_end, edit_key, edit_click, edit_insert
 extern do_action, action_busy, g_free
+extern i18n_init, i18n_select, language_menu
 extern appearance_init, appearance_open, appearance_draw, appearance_key, appearance_click
 extern appearance_zoom, appearance_active, appearance_target
 extern transfer_tick, transfer_draw, transfer_click, transfer_key, conflict_active, progress_shown
@@ -45,11 +46,11 @@ key_wm: db "SDL_VIDEO_X11_NET_WM_BYPASS_COMPOSITOR",0
 key_click: db "SDL_MOUSE_FOCUS_CLICKTHROUGH",0
 key_zero: db "0",0
 key_one: db "1",0
-err_sdl: db "Faro no pudo abrir la ventana o su superficie. %s",10,0
+msg err_sdl, "Faro no pudo abrir la ventana o su superficie. %s",10
 key_logo: db "logo",0
 empty: db 0
 root_dir: db "/",0
-wait_op: db "Hay una operación en curso. Pulsa Esc para cancelarla antes de salir.",0
+msg wait_op, "Hay una operación en curso. Pulsa Esc para cancelarla antes de salir."
 wheel_scale: dd -66.0
 
 section .bss
@@ -102,6 +103,9 @@ func main
     ccall g_set_application_name
     lea rdi, [app_id]
     ccall g_set_prgname
+    call i18n_init                 ; antes de cualquier error de arranque
+    lea rdi, [tr]                  ; el visor traduce sus palabras compuestas
+    ccall fv_set_translator
     cmp ebx, 2
     jb .init
     mov rdi, [r12+8]
@@ -309,7 +313,7 @@ func main
 func print_failure
     ccall SDL_GetError
     mov rsi, rax
-    lea rdi, [err_sdl]
+    ltr rdi, err_sdl
     xor eax, eax
     ccall g_printerr
     finish
@@ -452,6 +456,8 @@ func dismiss_notice
 
 func notify_user
     mov [notice_error], esi
+    call tr                        ; la copia ya no estaría en tr_strings
+    mov rdi, rax
     ccall g_strdup
     mov rbx, rax
     call dismiss_notice

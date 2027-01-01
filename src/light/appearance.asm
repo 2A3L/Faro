@@ -23,8 +23,8 @@ section .rodata
 folder:        db "faro",0
 filename:      db "appearance.v1",0
 filename_at:   db "/proc/self/fd/%d/appearance.v1",0
-load_error:    db "No se pudo leer la apariencia. Se conserva el archivo original.",0
-save_error:    db "No se guardó la apariencia. Revisa el archivo y los permisos de Faro.",0
+msg load_error, "No se pudo leer la apariencia. Se conserva el archivo original."
+msg save_error, "No se guardó la apariencia. Revisa el archivo y los permisos de Faro."
 ; En disco se usan índices desde cero. La base convierte cada índice en su
 ; valor de ejecución, incluida la densidad (-1,0,+1) y el zoom (-2…+2).
 profile:       db "# Faro appearance v1",10,"theme="
@@ -329,7 +329,12 @@ struc Choice
 endstruc
 %macro choice 7
     section .rodata
-    %%label: db %7,0
+%strlen %%largo %7
+%if %%largo
+    msg %%label, %7
+%else
+    %%label: db 0
+%endif
     section .data.rel.ro
     dd %1,%2,%3,%4,%5,%6
     dq %%label
@@ -566,13 +571,13 @@ align 8
 shade:         dq 0.48
 swatches:      dd 0x66e2c4,0x7ac1ff,0xc3adff,0xffa58f
                dd 0x006958,0x165b9e,0x7344ac,0xa33c27
-heading:       db "Apariencia",0
-hint:          db "Tab para navegar   ·   ← → para elegir",0
-theme_title:   db "Tema",0
-accent_title:  db "Acento",0
-density_title: db "Densidad",0
-zoom_title:    db "Iconos",0
-zoom_hint:     db "Ctrl + rueda para ajustar el tamaño",0
+msg heading, "Apariencia"
+msg hint, "Tab para navegar   ·   ← → para elegir"
+msg theme_title, "Tema"
+msg accent_title, "Acento"
+msg density_title, "Densidad"
+msg zoom_title, "Iconos"
+msg zoom_hint, "Ctrl + rueda para ajustar el tamaño"
 cross:         db "ui-close",0
 folder_icon:   db "folder",0
 
@@ -621,8 +626,32 @@ func appearance_draw
     mov r13d,edx
     box -1,-1,W+2,H+2,0x37495c,18
     box 0,0,W,H,PANEL,17
-    caption_at 24,14,153,heading,INK,23|BOLD
-    caption_at 167,22,339,hint,MUTED,13
+    ; La ayuda se aparta solo si el título, según el idioma, llega hasta ella.
+    lea rdi,[heading]
+    mov esi,23|BOLD
+    ccall text_width
+    lea ebx,[rax+40]
+    mov eax,167
+    cmp ebx,eax
+    cmovl ebx,eax
+    mov eax,W-124
+    cmp ebx,eax
+    cmovg ebx,eax
+    lea edi,[r12+24]
+    lea esi,[r13+14]
+    lea edx,[rbx-36]
+    lea rcx,[heading]
+    mov r8d,INK
+    mov r9d,23|BOLD
+    call text
+    lea edi,[r12+rbx]
+    lea esi,[r13+22]
+    mov edx,W-24
+    sub edx,ebx
+    lea rcx,[hint]
+    mov r8d,MUTED
+    mov r9d,13
+    call text
     caption_at 24,83,118,theme_title,INK,15|BOLD
     caption_at 24,153,118,accent_title,INK,15|BOLD
     caption_at 24,211,118,density_title,INK,15|BOLD

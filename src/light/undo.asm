@@ -19,6 +19,7 @@ global undo_begin, undo_before, undo_after, undo_request
 global undo_cancel, undo_available, undo_clear
 global undo_receipt:data, undo_before_publish:function, undo_interrupt:function
 extern action_busy, faro_fs_action, notify_user, refresh_view, queue_update, fm_path
+extern tr:weak                   ; las pruebas enlazan este módulo sin i18n.asm
 
 %define DIR_NEW        1
 %define FILE_NEW       2
@@ -85,19 +86,19 @@ info_suffix: db ".trashinfo",0
 info_group:  db "Trash Info",0
 info_path:   db "Path",0
 info_date:   db "DeletionDate",0
-busy_msg:    db "Hay una operación de archivos en curso.",0
-empty_msg:   db "No hay acciones que deshacer en esta ventana.",0
-working_msg: db "Comprobando el último cambio…",0
-stop_msg:    db "Cancelando…",0
-stopped_msg: db "Se canceló Deshacer.",0
-stale_msg:   db "El elemento o su ubicación cambió. No se deshizo la acción.",0
-lost_msg:    db "No se pudo comprobar el último cambio. No se modificó nada.",0
-trash_msg:   db "No se identificó el elemento con certeza. Revisa la papelera del sistema.",0
-taken_msg:   db "El nombre original está ocupado. Libéralo y vuelve a pulsar Ctrl+Z.",0
-failed_msg:  db "No se pudo recuperar el elemento en su ubicación original.",0
-sent_msg:    db "«%s» se movió a la papelera.",0
-restored_msg:db "Se recuperó «%s».",0
-info_msg:    db "Se recuperó el elemento. No se retiró su recibo de la papelera.",0
+msg busy_msg, "Hay una operación de archivos en curso."
+msg empty_msg, "No hay acciones que deshacer en esta ventana."
+msg working_msg, "Comprobando el último cambio…"
+msg stop_msg, "Cancelando…"
+msg stopped_msg, "Se canceló Deshacer."
+msg stale_msg, "El elemento o su ubicación cambió. No se deshizo la acción."
+msg lost_msg, "No se pudo comprobar el último cambio. No se modificó nada."
+msg trash_msg, "No se identificó el elemento con certeza. Revisa la papelera del sistema."
+msg taken_msg, "El nombre original está ocupado. Libéralo y vuelve a pulsar Ctrl+Z."
+msg failed_msg, "No se pudo recuperar el elemento en su ubicación original."
+msg sent_msg, "«%s» se movió a la papelera."
+msg restored_msg, "Se recuperó «%s»."
+msg info_msg, "Se recuperó el elemento. No se retiró su recibo de la papelera."
 
 section .bss
 alignb 16
@@ -111,6 +112,17 @@ changed:      resd 1
 receipt_left: resd 1
 
 section .text
+
+; rdi = su traducción, antes de copiar o usar como formato un texto de msg.
+; Solo cambia rax, rdi y las banderas.
+translate:
+    mov rax, [rel tr wrt ..got]
+    test rax, rax
+    jz .done
+    call rax
+    mov rdi, rax
+.done:
+    ret
 
 ; Estas funciones solo se invocan con action_busy a cero en el hilo gráfico,
 ; o desde el único trabajador autorizado a mutar el historial.
@@ -1271,6 +1283,7 @@ func undo_worker
 .cancelled:
     lea rdi, [stopped_msg]
 .error:
+    call translate                ; notify_user no reconoce la copia
     ccall g_strdup
 .result:
     mov rdi, r12
@@ -1339,6 +1352,7 @@ func undo_finished
     cmp dword [receipt_left], 0
     je .choose
     lea rdi, [info_msg]
+    call translate
     ccall g_strdup
     mov r12, rax
     jmp .error
@@ -1357,8 +1371,9 @@ func undo_finished
 .format:
     ccall g_filename_display_basename
     mov r14, rax
-    mov rdi, r13
     mov rsi, rax
+    mov rdi, r13
+    call translate
     xor eax, eax
     ccall g_strdup_printf
     mov r12, rax

@@ -32,9 +32,9 @@ key_surface: db "SDL.window.wayland.surface",0
 shm_name:    db "wl_shm",0
 decor_name:  db "zxdg_decoration_manager_v1",0
 fd_name:     db "faro",0
-error_init:  db "Wayland no proporcionó una superficie y memoria compartida.",0
-error_map:   db "No se pudo reservar el búfer de dibujo de Wayland.",0
-error_link:  db "Se perdió la conexión con el compositor Wayland.",0
+msg error_init, "Wayland no proporcionó una superficie y memoria compartida."
+msg error_map, "No se pudo reservar el búfer de dibujo de Wayland."
+msg error_link, "Se perdió la conexión con el compositor Wayland."
 align 8
 interval:    dq 0, 25000000         ; 25 ms, sólo al descubrir los servicios
 
@@ -216,7 +216,7 @@ func wl_init
     finish
 .fail:
     call wl_shutdown
-    lea rdi, [error_init]
+    ltr rdi, error_init
     xor eax, eax
     ccall SDL_SetError
     xor eax, eax
@@ -406,6 +406,8 @@ func wl_acquire
 .link:
     lea rdi, [error_link]
 .message:
+    call tr
+    mov rdi, rax
     xor eax, eax
     ccall SDL_SetError
     xor eax, eax
@@ -456,7 +458,7 @@ func wl_present
     mov eax, 1
     finish
 .error:
-    lea rdi, [error_link]
+    ltr rdi, error_link
     xor eax, eax
     ccall SDL_SetError
     xor eax, eax

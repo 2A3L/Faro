@@ -103,10 +103,10 @@ def run(binary):
         app.wait(lambda: color(app, light) and color(app, blue), "Recuperar colores y acento")
         check(metrics(app) == large, "Se perdió la geometría al reiniciar")
         # Abrir el menú de opciones y seleccionar Apariencia, justo antes
-        # de la ayuda y de Salir. El botón no se activa por Ctrl+coma aquí.
+        # de Idioma, la ayuda y Salir. El botón no se activa por Ctrl+coma aquí.
         x, y, w, _ = app.geometry()
         xdo("mousemove", x + w - 28, y + 27, "click", 1)
-        app.key("End", "Up", "Up", "Return")
+        app.key("End", "Up", "Up", "Up", "Return")
         choose(app, (80, 360))
         app.wait(lambda: color(app, (102, 226, 196)), "Previsualizar el acento inicial desde el menú")
         choose(app, (362, 360))

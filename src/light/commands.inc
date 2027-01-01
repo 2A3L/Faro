@@ -643,10 +643,10 @@ section .rodata
 code_bin: db "code",0
 term_bin: db "konsole",0
 workdir_arg: db "--workdir",0
-code_error: db "No se pudo iniciar Code. Comprueba que esté instalado.",0
-term_error: db "No se pudo iniciar Konsole. Comprueba que esté instalado.",0
-folder_error: db "Actualiza la carpeta antes de abrirla.",0
-gallery_create: db "La galería solo muestra imágenes. Sal con Esc para crear carpetas o archivos.",0
+msg code_error, "No se pudo iniciar Code. Comprueba que esté instalado."
+msg term_error, "No se pudo iniciar Konsole. Comprueba que esté instalado."
+msg folder_error, "Actualiza la carpeta antes de abrirla."
+msg gallery_create, "La galería solo muestra imágenes. Sal con Esc para crear carpetas o archivos."
 
 section .text
 ; El fondo siempre usa la carpeta del panel, incluso si queda una selección.
@@ -728,6 +728,11 @@ func dispatch
     call queue_update
     cmp ebx, REVEAL_ITEM
     je .reveal
+    cmp ebx, LANG_MENU
+    je .languages
+    lea eax, [rbx-LANG_BASE]
+    cmp eax, LANGUAGES
+    jb .language
     cmp ebx, SIDE_BASE
     jae .side
     ; Nueva carpeta (1) y Nuevo archivo (2) no se verían en la galería.
@@ -800,6 +805,17 @@ func dispatch
     jmp .out
 .reveal:
     call reveal_item
+    jmp .out
+.languages:
+    call language_menu
+    jmp .out
+.language:
+    ; Los nombres de la ruta, los lugares y el título se vuelven a componer.
+    mov edi, eax
+    call i18n_select
+    mov qword [count_items], 0     ; el visor vuelve a componer «n de m»
+    call dismiss_notice            ; su copia seguiría en el idioma anterior
+    call update_location
     jmp .out
 .external:
     call external_open

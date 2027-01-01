@@ -34,28 +34,28 @@ extern dispatch
 section .rodata
 xdg_ids:       db 0,2,1,4,3,7
 root:          db '/',0
-heading_places: db 'LUGARES',0
-heading_favs:   db 'FAVORITOS',0
-heading_drives: db 'EQUIPO',0
-title_visits:  db "Visitas",0
+msg heading_places, 'LUGARES'
+msg heading_favs, 'FAVORITOS'
+msg heading_drives, 'EQUIPO'
+msg title_visits, "Visitas"
 ic_visits:     db "ui-visits",0
-title_recent:  db "Recientes",0
+msg title_recent, "Recientes"
 ic_recent:     db "ui-recent",0
-title_trash:   db "Papelera",0
+msg title_trash, "Papelera"
 ic_trash:      db "ui-trash",0
 trash_folder:  db "Trash/files",0
-trash_error:   db "No se pudo abrir la papelera local.",0
-title_links:   db "Accesos directos",0
+msg trash_error, "No se pudo abrir la papelera local."
+msg title_links, "Accesos directos"
 ic_links:      db "ui-shortcut",0
-title_home:    db 'Inicio',0
-title_desktop: db 'Escritorio',0
-title_down:    db 'Descargas',0
-title_docs:    db 'Documentos',0
-title_pics:    db 'Imágenes',0
-title_music:   db 'Música',0
-title_video:   db 'Vídeos',0
-title_root:    db 'Sistema de archivos',0
-title_disk:    db 'Almacenamiento',0
+msg title_home, 'Inicio'
+msg title_desktop, 'Escritorio'
+msg title_down, 'Descargas'
+msg title_docs, 'Documentos'
+msg title_pics, 'Imágenes'
+msg title_music, 'Música'
+msg title_video, 'Vídeos'
+msg title_root, 'Sistema de archivos'
+msg title_disk, 'Almacenamiento'
 ic_home:       db 'ui-home',0
 ic_desktop:    db 'ui-desktop',0
 ic_down:       db 'ui-download',0
@@ -73,17 +73,17 @@ sig_changed:   db 'mount-changed',0
 sig_volume_added: db 'volume-added',0
 sig_volume_removed: db 'volume-removed',0
 sig_volume_changed: db 'volume-changed',0
-unmounted: db 'No montado',0
-mount_failed: db 'No se pudo montar el volumen.',0
-mount_busy_msg: db 'Montando unidad…',0
+msg unmounted, 'No montado'
+msg mount_failed, 'No se pudo montar el volumen.'
+msg mount_busy_msg, 'Montando unidad…'
 sig_ask_password: db 'ask-password',0
-password_unsupported: db 'El desbloqueo de unidades cifradas no está disponible en Faro.',0
+msg password_unsupported, 'El desbloqueo de unidades cifradas no está disponible en Faro.'
 attrs:         db 'filesystem::size,filesystem::free',0
 size_key:      db 'filesystem::size',0
 free_key:      db 'filesystem::free',0
-space_fmt:     db '%s libres de %s',0
-checking:      db 'Consultando espacio…',0
-unavailable:   db 'Espacio no disponible',0
+msg space_fmt, '%s libres de %s'
+msg checking, 'Consultando espacio…'
+msg unavailable, 'Espacio no disponible'
 
 section .data.rel.ro
 titles: dq title_home, title_desktop, title_down, title_docs, title_pics, title_music, title_video, title_root
@@ -477,7 +477,7 @@ func space_ready
     mov rdi, [space_total]
     call g_format_size wrt ..plt
     mov r15, rax
-    lea rdi, [space_fmt]
+    ltr rdi, space_fmt
     mov rsi, r14
     mov rdx, r15
     xor eax, eax

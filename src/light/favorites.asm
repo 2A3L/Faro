@@ -3,6 +3,7 @@
 ; que no son UTF-8. Los nombres de pantalla nunca se convierten en rutas.
 bits 64
 default rel
+%include "abi.inc"
 
 global favorites_init, favorites_update, favorites_toggle, favorites_remove
 global favorite_paths, favorite_active
@@ -29,10 +30,10 @@ signature:      db '# Faro favorites v1',10
 signature_size  equ $-signature
                 db 0
 lf:             db 10,0
-read_error:     db 'No se pudieron leer los favoritos de Faro. Se conserva el archivo original.',0
-write_error:    db 'No se pudieron guardar los favoritos. Revisa los permisos e inténtalo de nuevo.',0
-busy_error:     db 'Otra ventana está guardando los favoritos. Inténtalo de nuevo.',0
-too_many:       db 'Ya tienes 64 favoritos. Quita uno antes de añadir otra carpeta.',0
+msg read_error, 'No se pudieron leer los favoritos de Faro. Se conserva el archivo original.'
+msg write_error, 'No se pudieron guardar los favoritos. Revisa los permisos e inténtalo de nuevo.'
+msg busy_error, 'Otra ventana está guardando los favoritos. Inténtalo de nuevo.'
+msg too_many, 'Ya tienes 64 favoritos. Quita uno antes de añadir otra carpeta.'
 
 section .bss
 alignb 8

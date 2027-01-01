@@ -1,0 +1,2051 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Faro 1.0\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#, c-format
+msgid "Faro no pudo abrir la ventana o su superficie. %s\n"
+msgstr "تعذّر على Faro فتح النافذة أو سطحها. %s\n"
+
+#: src/light/main.asm:53
+msgid "Hay una operación en curso. Pulsa Esc para cancelarla antes de salir."
+msgstr "هناك عملية جارية. اضغط Esc لإلغائها قبل الإنهاء."
+
+#: src/light/nav_light.inc:5
+msgid "Inicio"
+msgstr "المنزل"
+
+#: src/light/nav_light.inc:6
+msgid "Sistema de archivos"
+msgstr "نظام الملفات"
+
+#: src/light/nav_light.inc:7
+msgid "No se puede abrir esa carpeta. Comprueba la ruta y los permisos."
+msgstr "تعذّر فتح ذلك المجلد. تحقّق من المسار والأذونات."
+
+#: src/light/nav_light.inc:8
+msgid "Selecciona un único elemento para abrirlo."
+msgstr "حدّد عنصرًا واحدًا لفتحه."
+
+#: src/light/nav_light.inc:9
+msgid "Este elemento ha cambiado. Actualiza la carpeta."
+msgstr "تغيّر هذا العنصر. حدّث المجلد."
+
+#: src/light/commands.inc:646
+msgid "No se pudo iniciar Code. Comprueba que esté instalado."
+msgstr "تعذّر تشغيل Code. تأكد من أنه مثبّت."
+
+#: src/light/commands.inc:647
+msgid "No se pudo iniciar Konsole. Comprueba que esté instalado."
+msgstr "تعذّر تشغيل Konsole. تأكد من أنه مثبّت."
+
+#: src/light/commands.inc:648
+msgid "Actualiza la carpeta antes de abrirla."
+msgstr "حدّث المجلد قبل فتحه."
+
+#: src/light/commands.inc:649
+msgid "La galería solo muestra imágenes. Sal con Esc para crear carpetas o archivos."
+msgstr "المعرض يعرض الصور فقط. اخرج بالضغط على Esc لإنشاء مجلدات أو ملفات."
+
+#: src/light/chrome.inc:32
+msgid "Nuevo"
+msgstr "جديد"
+
+#: src/light/menu.asm:81 src/light/menu.asm:96 src/light/menu.asm:176
+msgid "Nueva pestaña"
+msgstr "تبويب جديد"
+
+#: src/light/chrome.inc:34
+msgid "Pestaña"
+msgstr "تبويب"
+
+#: src/light/menu.asm:90 src/light/views.asm:96 src/light/chrome.inc:35
+msgid "Nombre"
+msgstr "الاسم"
+
+#: src/light/chrome.inc:36
+msgid "Fecha"
+msgstr "التاريخ"
+
+#: src/light/inspector.asm:55 src/light/menu.asm:92 src/light/views.asm:97
+msgid "Tamaño"
+msgstr "الحجم"
+
+#: src/light/inspector.asm:47 src/light/chrome.inc:38
+#, c-format
+msgid "%u elementos"
+msgstr "العناصر: %u"
+
+#: src/light/inspector.asm:48 src/light/chrome.inc:39
+msgid "1 elemento"
+msgstr "عنصر واحد"
+
+#: src/light/chrome.inc:40
+#, c-format
+msgid "%u coincidencias"
+msgstr "النتائج المطابقة: %u"
+
+#: src/light/chrome.inc:41
+msgid "1 coincidencia"
+msgstr "نتيجة مطابقة واحدة"
+
+#: src/light/chrome.inc:42
+#, c-format
+msgid "%u seleccionados   ·   %u elementos"
+msgstr "المحددة: %u   ·   العناصر: %u"
+
+#: src/light/chrome.inc:43
+msgid "1 elemento seleccionado"
+msgstr "عنصر واحد محدد"
+
+#: src/light/chrome.inc:44
+#, c-format
+msgid "1 seleccionado   ·   %u elementos"
+msgstr "المحددة: 1   ·   العناصر: %u"
+
+#: src/light/chrome.inc:45
+msgid "Leyendo carpeta…"
+msgstr "جارٍ قراءة المجلد…"
+
+#: src/light/chrome.inc:46
+msgid "Operación en curso   ·   Esc para cancelar"
+msgstr "عملية جارية   ·   Esc للإلغاء"
+
+#: src/light/chrome.inc:47
+#, c-format
+msgid "%u imágenes"
+msgstr "الصور: %u"
+
+#: src/light/chrome.inc:48
+msgid "1 imagen"
+msgstr "صورة واحدة"
+
+#: src/light/chrome.inc:49
+#, c-format
+msgid "%u seleccionadas   ·   %u imágenes"
+msgstr "المحددة: %u   ·   الصور: %u"
+
+#: src/light/chrome.inc:50
+#, c-format
+msgid "1 seleccionada   ·   %u imágenes"
+msgstr "المحددة: 1   ·   الصور: %u"
+
+#: src/light/chrome.inc:51
+msgid "1 imagen seleccionada"
+msgstr "صورة واحدة محددة"
+
+#: src/light/chrome.inc:52
+#, c-format
+msgid "%u imágenes coinciden"
+msgstr "الصور المطابقة: %u"
+
+#: src/light/chrome.inc:53
+msgid "1 imagen coincide"
+msgstr "صورة مطابقة واحدة"
+
+#: src/light/pointer.inc:17
+msgid "Atrás   Alt+←"
+msgstr "رجوع   Alt+←"
+
+#: src/light/pointer.inc:18
+msgid "Adelante   Alt+→"
+msgstr "تقدّم   Alt+→"
+
+#: src/light/pointer.inc:19
+msgid "Ir a Inicio   Alt+Inicio"
+msgstr "الذهاب إلى المنزل   Alt+Home"
+
+#: src/light/pointer.inc:20
+msgid "Subir un nivel   Alt+↑"
+msgstr "صعود مستوى   Alt+↑"
+
+#: src/light/pointer.inc:21
+msgid "Editar la ruta   Ctrl+L"
+msgstr "تحرير المسار   Ctrl+L"
+
+#: src/light/pointer.inc:22
+msgid "Alternar favorito   Ctrl+D"
+msgstr "إضافة إلى المفضلة أو الإزالة منها   Ctrl+D"
+
+#: src/light/pointer.inc:23
+msgid "Quitar de favoritos   Ctrl+D"
+msgstr "إزالة من المفضلة   Ctrl+D"
+
+#: src/light/pointer.inc:24
+msgid "Mostrar u ocultar Lugares   F9"
+msgstr "إظهار أو إخفاء الأماكن   F9"
+
+#: src/light/pointer.inc:25
+msgid "Filtrar por nombre   Ctrl+F"
+msgstr "ترشيح بالاسم   Ctrl+F"
+
+#: src/light/pointer.inc:26
+msgid "Mostrar u ocultar detalles   F4"
+msgstr "إظهار أو إخفاء التفاصيل   F4"
+
+#: src/light/pointer.inc:27
+msgid "Ver como iconos   Ctrl+1"
+msgstr "عرض كأيقونات   Ctrl+1"
+
+#: src/light/pointer.inc:28
+msgid "Ver como lista   Ctrl+2"
+msgstr "عرض كقائمة   Ctrl+2"
+
+#: src/light/pointer.inc:29
+msgid "Ver solo imágenes, también de subcarpetas   Ctrl+3"
+msgstr "عرض الصور فقط، ومنها صور المجلدات الفرعية   Ctrl+3"
+
+#: src/light/pointer.inc:30
+msgid "Más opciones"
+msgstr "خيارات إضافية"
+
+#: src/light/pointer.inc:31
+msgid "Nueva pestaña   Ctrl+T"
+msgstr "تبويب جديد   Ctrl+T"
+
+#: src/light/pointer.inc:32
+msgid "Pestaña siguiente   Ctrl+Tab"
+msgstr "التبويب التالي   Ctrl+Tab"
+
+#: src/light/pointer.inc:33
+msgid "Dividir o unir paneles   F3"
+msgstr "تقسيم العرض أو دمج اللوحتين   F3"
+
+#: src/light/pointer.inc:34
+msgid "Activar panel izquierdo"
+msgstr "تنشيط اللوحة اليسرى"
+
+#: src/light/pointer.inc:35
+msgid "Activar panel derecho"
+msgstr "تنشيط اللوحة اليمنى"
+
+#: src/light/pointer.inc:36
+msgid "Ordenar archivos"
+msgstr "فرز الملفات"
+
+#: src/light/pointer.inc:37
+msgid "Crear o pegar"
+msgstr "إنشاء أو لصق"
+
+#: src/light/pointer.inc:38
+msgid "Actualizar   F5"
+msgstr "تحديث   F5"
+
+#: src/light/pointer.inc:39
+msgid "Copiar ruta   Ctrl+Mayús+C"
+msgstr "نسخ المسار   Ctrl+Shift+C"
+
+#: src/light/pointer.inc:40
+msgid "Minimizar"
+msgstr "تصغير"
+
+#: src/light/pointer.inc:41
+msgid "Maximizar o restaurar"
+msgstr "تكبير أو استعادة"
+
+#: src/light/pointer.inc:42
+msgid "Cerrar   Ctrl+Q"
+msgstr "إغلاق   Ctrl+Q"
+
+#: src/light/menu.asm:39 src/light/pointer.inc:43
+msgid "Quitar de favoritos"
+msgstr "إزالة من المفضلة"
+
+#: src/light/pointer.inc:44
+msgid "Cerrar el visor   Esc"
+msgstr "إغلاق العارض   Esc"
+
+#: src/light/pointer.inc:45
+msgid "Imagen anterior   ←"
+msgstr "الصورة السابقة   ←"
+
+#: src/light/pointer.inc:46
+msgid "Imagen siguiente   →"
+msgstr "الصورة التالية   →"
+
+#: src/light/pointer.inc:47
+msgid "Ajustar a la ventana   0"
+msgstr "ملاءمة النافذة   0"
+
+#: src/light/pointer.inc:48
+msgid "Acercar   +"
+msgstr "تقريب   +"
+
+#: src/light/pointer.inc:49
+msgid "Alejar   −"
+msgstr "إبعاد   −"
+
+#: src/light/pointer.inc:50
+msgid "Girar   R"
+msgstr "تدوير   R"
+
+#: src/light/pointer.inc:51
+msgid "Pantalla completa   F"
+msgstr "ملء الشاشة   F"
+
+#: src/light/pointer.inc:52
+msgid "Abrir en el visor   Intro"
+msgstr "فتح في العارض   Enter"
+
+#: src/light/pointer.inc:53
+msgid "Menos niveles de subcarpetas   Alt+−"
+msgstr "مستويات فرعية أقل   Alt+−"
+
+#: src/light/pointer.inc:54
+msgid "Más niveles de subcarpetas   Alt++"
+msgstr "مستويات فرعية أكثر   Alt++"
+
+#: src/light/pointer.inc:55
+msgid "Salir de la galería   Esc"
+msgstr "الخروج من المعرض   Esc"
+
+#: src/light/workspaces.inc:23
+msgid "Puedes tener hasta ocho pestañas abiertas."
+msgstr "يمكنك فتح ثمانية تبويبات كحد أقصى."
+
+#: src/light/workspaces.inc:24
+msgid "Selecciona una carpeta para abrirla en otra pestaña."
+msgstr "حدّد مجلدًا لفتحه في تبويب آخر."
+
+#: src/light/workspaces.inc:25
+msgid "Panel dividido"
+msgstr "لوحة مقسّمة"
+
+#: src/light/workspaces.inc:26
+msgid "Paneles"
+msgstr "اللوحات"
+
+#: src/light/drop.inc:5
+msgid "Copiar aquí"
+msgstr "نسخ إلى هنا"
+
+#: src/light/drop.inc:6
+msgid "Arrastra para copiar"
+msgstr "اسحب للنسخ"
+
+#: src/light/drop.inc:7
+msgid "No se pudo aceptar la selección. Usa archivos locales."
+msgstr "تعذّر قبول التحديد. استخدم ملفات محلية."
+
+#: src/light/drop.inc:8
+msgid "La selección cambió durante el arrastre."
+msgstr "تغيّر التحديد أثناء السحب."
+
+#: src/light/sidebar.asm:42 src/light/activity.inc:20
+msgid "Recientes"
+msgstr "الأخيرة"
+
+#: src/light/sidebar.asm:40 src/light/activity.inc:21
+msgid "Visitas"
+msgstr "الزيارات"
+
+#: src/light/activity.inc:22
+msgid "Cerrar"
+msgstr "إغلاق"
+
+#: src/light/activity.inc:23
+msgid "Últimos 7 días"
+msgstr "آخر 7 أيام"
+
+#: src/light/activity.inc:24
+msgid "Por carpeta"
+msgstr "حسب المجلد"
+
+#: src/light/activity.inc:25
+msgid "Historial"
+msgstr "السجل"
+
+#: src/light/activity.inc:26
+#, c-format
+msgid "%u visitas"
+msgstr "الزيارات: %u"
+
+#: src/light/activity.inc:27
+msgid "1 visita"
+msgstr "زيارة واحدة"
+
+#: src/light/activity.inc:28
+msgid "Sin visitas en este período"
+msgstr "لا زيارات في هذه الفترة"
+
+#: src/light/activity.inc:29
+msgid "Reanudar"
+msgstr "استئناف"
+
+#: src/light/activity.inc:30
+msgid "Pausar"
+msgstr "إيقاف مؤقت"
+
+#: src/light/activity.inc:31
+msgid "Borrar historial"
+msgstr "مسح السجل"
+
+#: src/light/activity.inc:32
+#, c-format
+msgid "Límite · %u"
+msgstr "الحد · %u"
+
+#: src/light/activity.inc:33
+#, c-format
+msgid "%u guardadas"
+msgstr "المحفوظة: %u"
+
+#: src/light/activity.inc:34
+msgid "1 guardada"
+msgstr "المحفوظة: 1"
+
+#: src/light/appearance.asm:360 src/light/transfer.asm:37 src/light/activity.inc:37
+msgid "Cancelar"
+msgstr "إلغاء"
+
+#: src/light/appearance.asm:361 src/light/activity.inc:38
+msgid "Guardar"
+msgstr "حفظ"
+
+#: src/light/activity.inc:39
+msgid "Confirmar"
+msgstr "تأكيد"
+
+#: src/light/activity.inc:40
+msgid "Límite de visitas"
+msgstr "حد الزيارات"
+
+#: src/light/activity.inc:41
+msgid "Escribe un número entre 1 y 1.000.000. El valor inicial es 50.000."
+msgstr "اكتب عددًا بين 1 و1,000,000. القيمة الافتراضية هي 50,000."
+
+#: src/light/activity.inc:42
+msgid "Elige un límite entre 1 y 1.000.000."
+msgstr "اختر حدًا بين 1 و1,000,000."
+
+#: src/light/activity.inc:44
+msgid "¿Borrar el historial de visitas?"
+msgstr "أتريد مسح سجل الزيارات؟"
+
+#: src/light/activity.inc:45
+msgid "Se eliminarán todos los registros. Tus carpetas y archivos se conservan."
+msgstr "ستُحذف كل السجلات. ستبقى مجلداتك وملفاتك."
+
+#: src/light/activity.inc:46
+msgid "¿Reducir el historial?"
+msgstr "أتريد تقليص السجل؟"
+
+#: src/light/activity.inc:47
+#, c-format
+msgid "Se conservarán las %u visitas más recientes. Se perderán %u registros."
+msgstr "سيُحتفظ بأحدث الزيارات وعددها %u. وستُفقد سجلات عددها %u."
+
+#: src/light/activity.inc:48
+msgid "No se pudo acceder al historial de visitas."
+msgstr "تعذّر الوصول إلى سجل الزيارات."
+
+#: src/light/activity.inc:49
+msgid "En pausa"
+msgstr "متوقف مؤقتًا"
+
+#: src/light/viewer.inc:12
+#, c-format
+msgid "%u de %u"
+msgstr "%u من %u"
+
+#: src/light/viewer.inc:13
+msgid "←  →  Recorrer     Rueda  Ampliar     Supr  Papelera     Esc  Volver"
+msgstr "←  →  تنقّل     العجلة  تقريب     Delete  سلة المهملات     Esc  رجوع"
+
+#: src/light/viewer.inc:14
+msgid "Intro  Abrir     ←  →  Recorrer     Espacio  Cerrar"
+msgstr "Enter  فتح     ←  →  تنقّل     مسافة  إغلاق"
+
+#: src/light/gallery.inc:7
+msgid "Subcarpetas"
+msgstr "المجلدات الفرعية"
+
+#: src/light/gallery.inc:8
+msgid "Todas"
+msgstr "الكل"
+
+#: src/light/gallery.inc:9
+msgid "Ninguna"
+msgstr "لا شيء"
+
+#: src/light/gallery.inc:10
+msgid "1 nivel"
+msgstr "مستوى واحد"
+
+#: src/light/gallery.inc:11
+#, c-format
+msgid "%u niveles"
+msgstr "المستويات: %u"
+
+#: src/light/wayland.asm:35
+msgid "Wayland no proporcionó una superficie y memoria compartida."
+msgstr "لم يوفّر Wayland سطحًا وذاكرة مشتركة."
+
+#: src/light/wayland.asm:36
+msgid "No se pudo reservar el búfer de dibujo de Wayland."
+msgstr "تعذّر حجز مخزن الرسم المؤقت في Wayland."
+
+#: src/light/wayland.asm:37
+msgid "Se perdió la conexión con el compositor Wayland."
+msgstr "انقطع الاتصال بمُركِّب Wayland."
+
+#: src/light/views.asm:98
+msgid "Modificación"
+msgstr "التعديل"
+
+#: src/light/views.asm:105
+msgid "Aún no hay accesos directos"
+msgstr "لا توجد اختصارات بعد"
+
+#: src/light/views.asm:106
+msgid "Haz clic derecho en un archivo o carpeta y elige «Agregar a accesos directos»."
+msgstr "انقر بالزر الأيمن على ملف أو مجلد واختر «إضافة إلى الاختصارات»."
+
+#: src/light/views.asm:107
+msgid "La carpeta está vacía"
+msgstr "المجلد فارغ"
+
+#: src/light/views.asm:108
+msgid "Pulsa Ctrl+Mayús+N para crear una carpeta"
+msgstr "اضغط Ctrl+Shift+N لإنشاء مجلد"
+
+#: src/light/views.asm:109
+msgid "Sin coincidencias"
+msgstr "لا توجد نتائج مطابقة"
+
+#: src/light/views.asm:110
+msgid "Prueba con otro nombre o pulsa Esc para salir del filtro"
+msgstr "جرّب اسمًا آخر أو اضغط Esc للخروج من الترشيح"
+
+#: src/light/views.asm:111
+msgid "No hay imágenes"
+msgstr "لا توجد صور"
+
+#: src/light/views.asm:112
+msgid "Prueba con más subcarpetas (Alt++) o pulsa Esc para salir de la galería"
+msgstr "جرّب مستويات فرعية أكثر (Alt++) أو اضغط Esc للخروج من المعرض"
+
+#: src/light/views.asm:113
+msgid "Tampoco en sus subcarpetas. Pulsa Esc para salir de la galería"
+msgstr "ولا في مجلداته الفرعية. اضغط Esc للخروج من المعرض"
+
+#: src/light/views.asm:114
+msgid "Leyendo la carpeta…"
+msgstr "جارٍ قراءة المجلد…"
+
+#: src/light/model.asm:76
+msgid "La carpeta cambió durante la lectura. Pulsa F5 para actualizar."
+msgstr "تغيّر المجلد أثناء قراءته. اضغط F5 للتحديث."
+
+#: src/light/model.asm:78
+msgid "La selección cambió en el disco. Vuelve a seleccionar los archivos."
+msgstr "تغيّر التحديد على القرص. حدّد الملفات من جديد."
+
+#: src/light/model.asm:79
+#, c-format
+msgid "No se pudo leer la carpeta completa. %s"
+msgstr "تعذّرت قراءة المجلد بالكامل. %s"
+
+#: src/light/model.asm:80
+msgid "No se pudo registrar la visita. Revisa el almacenamiento local."
+msgstr "تعذّر تسجيل الزيارة. تحقّق من التخزين المحلي."
+
+#: src/light/model.asm:81
+msgid "La carpeta ya no existe."
+msgstr "لم يعد المجلد موجودًا."
+
+#: src/light/model.asm:82
+msgid "No tienes permiso para leer todo el contenido de esta carpeta."
+msgstr "لا تملك إذنًا لقراءة كل محتويات هذا المجلد."
+
+#: src/light/model.asm:83
+msgid "La ruta no corresponde a una carpeta."
+msgstr "المسار لا يشير إلى مجلد."
+
+#: src/light/model.asm:84 src/fs.asm:120
+msgid "La ruta contiene un bucle de enlaces simbólicos."
+msgstr "يحتوي المسار على حلقة من الوصلات الرمزية."
+
+#: src/light/search.inc:15
+msgid "Resultados parciales. Se alcanzó el límite de búsqueda. Prueba en una subcarpeta."
+msgstr "نتائج جزئية. بلغ البحث حدّه الأقصى. جرّب في مجلد فرعي."
+
+#: src/light/search.inc:16
+msgid "Resultados parciales. No se pudo leer alguna subcarpeta."
+msgstr "نتائج جزئية. تعذّرت قراءة بعض المجلدات الفرعية."
+
+#: src/light/search.inc:17
+msgid "Algunas subcarpetas no se actualizarán automáticamente. Pulsa F5 para revisar los cambios."
+msgstr "لن تُحدَّث بعض المجلدات الفرعية تلقائيًا. اضغط F5 لمراجعة التغييرات."
+
+msgid "Filtrar por nombre…"
+msgstr "ترشيح بالاسم…"
+
+msgid "Buscar en subcarpetas…"
+msgstr "بحث في المجلدات الفرعية…"
+
+msgid "Crear"
+msgstr "إنشاء"
+
+msgid "Renombrar"
+msgstr "إعادة تسمية"
+
+msgid "Mover"
+msgstr "نقل"
+
+msgid "Puedes recuperar los archivos desde la papelera."
+msgstr "يمكنك استعادة الملفات من سلة المهملات."
+
+msgid "Usa texto de una sola línea y una longitud válida."
+msgstr "استخدم نصًا من سطر واحد وبطول صالح."
+
+msgid "El portapapeles no está disponible."
+msgstr "الحافظة غير متاحة."
+
+#: src/light/menu.asm:40
+msgid "Cerrar ventana"
+msgstr "إغلاق النافذة"
+
+#: src/light/menu.asm:41
+msgid "Abrir segundo panel"
+msgstr "فتح لوحة ثانية"
+
+#: src/light/menu.asm:42 src/light/menu.asm:244
+msgid "Salir de la galería"
+msgstr "الخروج من المعرض"
+
+#: src/light/menu.asm:43
+msgid "Atajos"
+msgstr "المفاتيح"
+
+#: src/light/menu.asm:44 src/light/menu.asm:191 src/light/menu.asm:224
+msgid "Esc"
+msgstr "Esc"
+
+#: src/light/menu.asm:79 src/light/menu.asm:186
+msgid "Nueva carpeta"
+msgstr "مجلد جديد"
+
+#: src/light/menu.asm:79 src/light/menu.asm:186
+msgid "Ctrl+Mayús+N"
+msgstr "Ctrl+Shift+N"
+
+#: src/light/menu.asm:80 src/light/menu.asm:187
+msgid "Nuevo archivo"
+msgstr "ملف جديد"
+
+#: src/light/menu.asm:80 src/light/menu.asm:187
+msgid "Ctrl+N"
+msgstr "Ctrl+N"
+
+#: src/light/menu.asm:81 src/light/menu.asm:96 src/light/menu.asm:176
+msgid "Ctrl+T"
+msgstr "Ctrl+T"
+
+#: src/light/menu.asm:82 src/light/menu.asm:123 src/light/menu.asm:198
+msgid "Pegar"
+msgstr "لصق"
+
+#: src/light/menu.asm:82 src/light/menu.asm:123 src/light/menu.asm:198
+msgid "Ctrl+V"
+msgstr "Ctrl+V"
+
+#: src/light/menu.asm:83 src/light/menu.asm:117
+msgid "Abrir con Code"
+msgstr "فتح باستخدام Code"
+
+#: src/light/menu.asm:84 src/light/menu.asm:118
+msgid "Abrir terminal aquí"
+msgstr "فتح الطرفية هنا"
+
+#: src/light/menu.asm:85 src/light/menu.asm:119
+msgid "Ver imágenes"
+msgstr "عرض الصور"
+
+#: src/light/menu.asm:85 src/light/menu.asm:236
+msgid "Ctrl+G"
+msgstr "Ctrl+G"
+
+#: src/light/menu.asm:86 src/light/menu.asm:104 src/light/menu.asm:212
+msgid "Mostrar ocultos"
+msgstr "إظهار المخفية"
+
+#: src/light/menu.asm:86 src/light/menu.asm:104 src/light/menu.asm:212
+msgid "Ctrl+H"
+msgstr "Ctrl+H"
+
+#: src/light/menu.asm:87 src/light/menu.asm:102 src/light/menu.asm:174
+msgid "Actualizar"
+msgstr "تحديث"
+
+#: src/light/menu.asm:87 src/light/menu.asm:102 src/light/menu.asm:174
+msgid "F5"
+msgstr "F5"
+
+#: src/light/menu.asm:91
+msgid "Fecha de modificación"
+msgstr "تاريخ التعديل"
+
+#: src/light/menu.asm:93
+msgid "Descendente"
+msgstr "تنازلي"
+
+#: src/light/menu.asm:97 src/light/menu.asm:177
+msgid "Cerrar pestaña"
+msgstr "إغلاق التبويب"
+
+#: src/light/menu.asm:97 src/light/menu.asm:177
+msgid "Ctrl+W"
+msgstr "Ctrl+W"
+
+#: src/light/menu.asm:98 src/light/menu.asm:181
+msgid "Vista dividida"
+msgstr "عرض مقسّم"
+
+#: src/light/menu.asm:98 src/light/menu.asm:181
+msgid "F3"
+msgstr "F3"
+
+#: src/light/menu.asm:99 src/light/menu.asm:182
+msgid "Cambiar de panel"
+msgstr "تبديل اللوحة"
+
+#: src/light/menu.asm:99 src/light/menu.asm:182
+msgid "F6"
+msgstr "F6"
+
+#: src/light/menu.asm:100 src/light/menu.asm:169
+msgid "Buscar en subcarpetas"
+msgstr "بحث في المجلدات الفرعية"
+
+#: src/light/menu.asm:100 src/light/menu.asm:169
+msgid "Ctrl+Mayús+F"
+msgstr "Ctrl+Shift+F"
+
+#: src/light/menu.asm:101 src/light/menu.asm:190
+msgid "Deshacer"
+msgstr "تراجع"
+
+#: src/light/menu.asm:101 src/light/menu.asm:190
+msgid "Ctrl+Z"
+msgstr "Ctrl+Z"
+
+#: src/light/menu.asm:103
+msgid "Añadir a favoritos"
+msgstr "إضافة إلى المفضلة"
+
+#: src/light/menu.asm:103 src/light/menu.asm:183
+msgid "Ctrl+D"
+msgstr "Ctrl+D"
+
+#: src/light/menu.asm:105 src/light/menu.asm:213
+msgid "Panel lateral"
+msgstr "اللوحة الجانبية"
+
+#: src/light/menu.asm:105 src/light/menu.asm:213
+msgid "F9"
+msgstr "F9"
+
+#: src/light/inspector.asm:36 src/light/menu.asm:106 src/light/menu.asm:126
+msgid "Detalles"
+msgstr "التفاصيل"
+
+#: src/light/inspector.asm:37 src/light/menu.asm:106 src/light/menu.asm:126
+msgid "F4"
+msgstr "F4"
+
+#: src/light/appearance.asm:574 src/light/menu.asm:107 src/light/menu.asm:206
+msgid "Apariencia"
+msgstr "المظهر"
+
+#: src/light/menu.asm:107 src/light/menu.asm:206
+msgid "Ctrl+,"
+msgstr "Ctrl+,"
+
+#: src/light/menu.asm:108
+msgid "Idioma"
+msgstr "اللغة"
+
+#: src/light/menu.asm:109
+msgid "Atajos y gestos"
+msgstr "مفاتيح الاختصار والإيماءات"
+
+#: src/light/menu.asm:109 src/light/menu.asm:222
+msgid "F1"
+msgstr "F1"
+
+#: src/light/menu.asm:110
+msgid "Salir"
+msgstr "إنهاء"
+
+#: src/light/menu.asm:110 src/light/menu.asm:184
+msgid "Ctrl+Q"
+msgstr "Ctrl+Q"
+
+#: src/light/menu.asm:113 src/light/menu.asm:166
+msgid "Abrir"
+msgstr "فتح"
+
+#: src/light/menu.asm:113 src/light/menu.asm:166 src/light/menu.asm:227
+msgid "Intro"
+msgstr "Enter"
+
+#: src/light/menu.asm:114 src/light/menu.asm:180
+msgid "Abrir en otra pestaña"
+msgstr "فتح في تبويب آخر"
+
+#: src/light/menu.asm:114 src/light/menu.asm:180
+msgid "Clic central"
+msgstr "نقر أوسط"
+
+#: src/light/menu.asm:115
+msgid "Abrir ubicación"
+msgstr "فتح الموقع"
+
+#: src/light/menu.asm:116
+msgid "Agregar a accesos directos"
+msgstr "إضافة إلى الاختصارات"
+
+#: src/light/menu.asm:120
+msgid "Abrir con otra aplicación"
+msgstr "فتح بتطبيق آخر"
+
+#: src/light/menu.asm:121 src/light/menu.asm:196
+msgid "Copiar"
+msgstr "نسخ"
+
+#: src/light/menu.asm:121 src/light/menu.asm:196
+msgid "Ctrl+C"
+msgstr "Ctrl+C"
+
+#: src/light/menu.asm:122 src/light/menu.asm:197
+msgid "Cortar"
+msgstr "قص"
+
+#: src/light/menu.asm:122 src/light/menu.asm:197
+msgid "Ctrl+X"
+msgstr "Ctrl+X"
+
+#: src/light/inspector.asm:71 src/light/menu.asm:124 src/light/menu.asm:199
+msgid "Copiar ruta"
+msgstr "نسخ المسار"
+
+#: src/light/menu.asm:124 src/light/menu.asm:199
+msgid "Ctrl+Mayús+C"
+msgstr "Ctrl+Shift+C"
+
+#: src/light/menu.asm:125 src/light/menu.asm:188
+msgid "Cambiar nombre"
+msgstr "إعادة تسمية"
+
+#: src/light/menu.asm:125 src/light/menu.asm:188
+msgid "F2"
+msgstr "F2"
+
+#: src/light/menu.asm:127 src/light/menu.asm:189 src/light/menu.asm:243
+msgid "Mover a la papelera"
+msgstr "نقل إلى سلة المهملات"
+
+#: src/light/menu.asm:127 src/light/menu.asm:189 src/light/menu.asm:243
+msgid "Supr"
+msgstr "Delete"
+
+#: src/light/menu.asm:131
+msgid "Inglés"
+msgstr "الإنجليزية"
+
+#: src/light/menu.asm:132
+msgid "Chino"
+msgstr "الصينية"
+
+#: src/light/menu.asm:133
+msgid "Hindi"
+msgstr "الهندية"
+
+#: src/light/menu.asm:134
+msgid "Español"
+msgstr "الإسبانية"
+
+#: src/light/menu.asm:135
+msgid "Árabe"
+msgstr "العربية"
+
+#: src/light/menu.asm:136
+msgid "Francés"
+msgstr "الفرنسية"
+
+#: src/light/menu.asm:137
+msgid "Bengalí"
+msgstr "البنغالية"
+
+#: src/light/menu.asm:138
+msgid "Portugués"
+msgstr "البرتغالية"
+
+#: src/light/menu.asm:139
+msgid "Ruso"
+msgstr "الروسية"
+
+#: src/light/menu.asm:140
+msgid "Indonesio"
+msgstr "الإندونيسية"
+
+#: src/light/inspector.asm:73 src/light/menu.asm:167
+msgid "Editar ruta"
+msgstr "تحرير المسار"
+
+#: src/light/menu.asm:167
+msgid "Ctrl+L"
+msgstr "Ctrl+L"
+
+#: src/light/menu.asm:168
+msgid "Filtrar esta carpeta"
+msgstr "ترشيح هذا المجلد"
+
+#: src/light/menu.asm:168 src/light/menu.asm:240
+msgid "Ctrl+F"
+msgstr "Ctrl+F"
+
+#: src/light/menu.asm:170
+msgid "Ir a los resultados"
+msgstr "الانتقال إلى النتائج"
+
+#: src/light/menu.asm:170
+msgid "Tab o ↓"
+msgstr "Tab أو ↓"
+
+#: src/light/menu.asm:171
+msgid "Atrás y adelante"
+msgstr "رجوع وتقدّم"
+
+#: src/light/menu.asm:171
+msgid "Alt+← / →"
+msgstr "Alt+← / →"
+
+#: src/light/menu.asm:172
+msgid "Subir un nivel"
+msgstr "صعود مستوى"
+
+#: src/light/menu.asm:172
+msgid "Alt+↑"
+msgstr "Alt+↑"
+
+#: src/light/menu.asm:173
+msgid "Ir al inicio"
+msgstr "الذهاب إلى المنزل"
+
+#: src/light/menu.asm:173
+msgid "Alt+Inicio"
+msgstr "Alt+Home"
+
+#: src/light/menu.asm:178
+msgid "Pestaña siguiente"
+msgstr "التبويب التالي"
+
+#: src/light/menu.asm:178
+msgid "Ctrl+Tab"
+msgstr "Ctrl+Tab"
+
+#: src/light/menu.asm:179
+msgid "Pestaña anterior"
+msgstr "التبويب السابق"
+
+#: src/light/menu.asm:179
+msgid "Ctrl+Mayús+Tab"
+msgstr "Ctrl+Shift+Tab"
+
+#: src/light/menu.asm:183
+msgid "Alternar favorito"
+msgstr "إضافة إلى المفضلة أو الإزالة منها"
+
+#: src/light/menu.asm:184
+msgid "Salir de Faro"
+msgstr "إنهاء Faro"
+
+#: src/light/menu.asm:191
+msgid "Cancelar operación"
+msgstr "إلغاء العملية"
+
+#: src/light/menu.asm:192
+msgid "Seleccionar todo"
+msgstr "تحديد الكل"
+
+#: src/light/menu.asm:192
+msgid "Ctrl+A"
+msgstr "Ctrl+A"
+
+#: src/light/menu.asm:193
+msgid "Quitar selección"
+msgstr "إلغاء التحديد"
+
+#: src/light/menu.asm:193
+msgid "Ctrl+Mayús+A"
+msgstr "Ctrl+Shift+A"
+
+#: src/light/menu.asm:194
+msgid "Menú contextual"
+msgstr "قائمة السياق"
+
+#: src/light/menu.asm:194 src/light/menu.asm:237
+msgid "Clic derecho"
+msgstr "نقر أيمن"
+
+#: src/light/menu.asm:200
+msgid "Alternar selección"
+msgstr "تبديل التحديد"
+
+#: src/light/menu.asm:200
+msgid "Ctrl+clic"
+msgstr "Ctrl+نقر"
+
+#: src/light/menu.asm:201
+msgid "Elegir un intervalo"
+msgstr "تحديد نطاق"
+
+#: src/light/menu.asm:201
+msgid "Mayús+clic"
+msgstr "Shift+نقر"
+
+#: src/light/menu.asm:202
+msgid "Recorrer los archivos"
+msgstr "التنقل بين الملفات"
+
+#: src/light/menu.asm:202
+msgid "Flechas"
+msgstr "الأسهم"
+
+#: src/light/menu.asm:203
+msgid "Primer elemento"
+msgstr "العنصر الأول"
+
+#: src/light/menu.asm:203
+msgctxt "tecla"
+msgid "Inicio"
+msgstr "Home"
+
+#: src/light/menu.asm:204
+msgid "Último elemento"
+msgstr "العنصر الأخير"
+
+#: src/light/menu.asm:204
+msgctxt "tecla"
+msgid "Fin"
+msgstr "End"
+
+#: src/light/menu.asm:207
+msgid "Vista de iconos"
+msgstr "عرض الأيقونات"
+
+#: src/light/menu.asm:207
+msgid "Ctrl+1"
+msgstr "Ctrl+1"
+
+#: src/light/menu.asm:208
+msgid "Vista de lista"
+msgstr "عرض القائمة"
+
+#: src/light/menu.asm:208
+msgid "Ctrl+2"
+msgstr "Ctrl+2"
+
+#: src/light/menu.asm:209
+msgid "Vista de imágenes"
+msgstr "عرض الصور"
+
+#: src/light/menu.asm:209
+msgid "Ctrl+3"
+msgstr "Ctrl+3"
+
+#: src/light/menu.asm:210
+msgid "Tamaño de iconos"
+msgstr "حجم الأيقونات"
+
+#: src/light/menu.asm:210
+msgid "Ctrl + (+) / (−)"
+msgstr "Ctrl + (+) / (−)"
+
+#: src/light/menu.asm:211
+msgid "Tamaño original"
+msgstr "الحجم الأصلي"
+
+#: src/light/menu.asm:211
+msgid "Ctrl+0"
+msgstr "Ctrl+0"
+
+#: src/light/menu.asm:216
+msgid "Control siguiente"
+msgstr "عنصر التحكم التالي"
+
+#: src/light/menu.asm:216
+msgid "Tab"
+msgstr "Tab"
+
+#: src/light/menu.asm:217
+msgid "Control anterior"
+msgstr "عنصر التحكم السابق"
+
+#: src/light/menu.asm:217
+msgid "Mayús+Tab"
+msgstr "Shift+Tab"
+
+#: src/light/menu.asm:218
+msgid "Activar un control"
+msgstr "تفعيل عنصر تحكم"
+
+#: src/light/menu.asm:218
+msgid "Intro o espacio"
+msgstr "Enter أو مسافة"
+
+#: src/light/menu.asm:219
+msgid "Página anterior"
+msgstr "الصفحة السابقة"
+
+#: src/light/menu.asm:219
+msgid "Re Pág"
+msgstr "PgUp"
+
+#: src/light/menu.asm:220
+msgid "Página siguiente"
+msgstr "الصفحة التالية"
+
+#: src/light/menu.asm:220
+msgid "Av Pág"
+msgstr "PgDn"
+
+#: src/light/menu.asm:221
+msgid "Recorrer un menú"
+msgstr "التنقل في قائمة"
+
+#: src/light/menu.asm:221
+msgid "↑ / ↓"
+msgstr "↑ / ↓"
+
+#: src/light/menu.asm:222
+msgid "Abrir esta guía"
+msgstr "فتح هذا الدليل"
+
+#: src/light/menu.asm:223
+msgid "Cambiar de sección"
+msgstr "تبديل القسم"
+
+#: src/light/menu.asm:223 src/light/menu.asm:228
+msgid "← / →"
+msgstr "← / →"
+
+#: src/light/menu.asm:224
+msgid "Cerrar la guía"
+msgstr "إغلاق الدليل"
+
+#: src/light/menu.asm:226
+msgid "Vista previa"
+msgstr "معاينة"
+
+#: src/light/menu.asm:226
+msgid "Espacio"
+msgstr "مسافة"
+
+#: src/light/menu.asm:227
+msgid "Abrir en el visor"
+msgstr "فتح في العارض"
+
+#: src/light/menu.asm:228
+msgid "Anterior o siguiente"
+msgstr "السابق أو التالي"
+
+#: src/light/menu.asm:229
+msgid "Primera o última"
+msgstr "الأولى أو الأخيرة"
+
+#: src/light/menu.asm:229
+msgid "Inicio / Fin"
+msgstr "Home / End"
+
+#: src/light/menu.asm:230
+msgid "Ajustar o tamaño real"
+msgstr "ملاءمة أو حجم فعلي"
+
+#: src/light/menu.asm:230
+msgid "0 / 1"
+msgstr "0 / 1"
+
+#: src/light/menu.asm:231
+msgid "Acercar o alejar"
+msgstr "تقريب أو إبعاد"
+
+#: src/light/menu.asm:231
+msgid "+ / −"
+msgstr "+ / −"
+
+#: src/light/menu.asm:232
+msgid "Girar"
+msgstr "تدوير"
+
+#: src/light/menu.asm:232
+msgid "R / Mayús+R"
+msgstr "R / Shift+R"
+
+#: src/light/menu.asm:233
+msgid "Pantalla completa"
+msgstr "ملء الشاشة"
+
+#: src/light/menu.asm:233
+msgid "F o F11"
+msgstr "F أو F11"
+
+#: src/light/menu.asm:234
+msgid "Volver a la carpeta"
+msgstr "العودة إلى المجلد"
+
+#: src/light/menu.asm:236
+msgid "Abrir o cerrar la galería"
+msgstr "فتح المعرض أو إغلاقه"
+
+#: src/light/menu.asm:237
+msgid "Galería de una carpeta"
+msgstr "معرض مجلد"
+
+#: src/light/menu.asm:238
+msgid "Menos subcarpetas"
+msgstr "مستويات فرعية أقل"
+
+#: src/light/menu.asm:238
+msgid "Alt+−"
+msgstr "Alt+−"
+
+#: src/light/menu.asm:239
+msgid "Más subcarpetas"
+msgstr "مستويات فرعية أكثر"
+
+#: src/light/menu.asm:239
+msgid "Alt++"
+msgstr "Alt++"
+
+#: src/light/menu.asm:240
+msgid "Filtrar por nombre o ruta"
+msgstr "ترشيح بالاسم أو المسار"
+
+#: src/light/menu.asm:241
+msgid "Miniaturas más grandes"
+msgstr "مصغّرات أكبر"
+
+#: src/light/menu.asm:241
+msgid "Ctrl+rueda"
+msgstr "Ctrl+العجلة"
+
+#: src/light/menu.asm:242
+msgid "Marcar sin vista previa"
+msgstr "تحديد دون معاينة"
+
+#: src/light/menu.asm:242
+msgid "Ctrl+Espacio"
+msgstr "Ctrl+مسافة"
+
+#: src/light/menu.asm:268
+msgid "Explorar"
+msgstr "التصفح"
+
+#: src/light/menu.asm:268
+msgid "CARPETAS Y BÚSQUEDA"
+msgstr "المجلدات والبحث"
+
+#: src/light/menu.asm:268
+msgid "PESTAÑAS Y PANELES"
+msgstr "التبويبات واللوحات"
+
+#: src/light/menu.asm:269
+msgid "Ctrl+F filtra la carpeta actual. Ctrl+Mayús+F también busca en sus subcarpetas."
+msgstr "Ctrl+F يرشّح المجلد الحالي. Ctrl+Shift+F يبحث أيضًا في مجلداته الفرعية."
+
+#: src/light/menu.asm:270
+msgid "Puedes omitir las tildes. Por ejemplo, «musica» encuentra «Música»."
+msgstr "يمكنك إغفال التشكيل والهمزات. مثلًا، البحث عن «احمد» يعثر على «أحمد»."
+
+#: src/light/inspector.asm:62 src/light/menu.asm:271
+msgid "Archivos"
+msgstr "الملفات"
+
+#: src/light/menu.asm:271
+msgid "OPERACIONES"
+msgstr "العمليات"
+
+#: src/light/menu.asm:271
+msgid "PORTAPAPELES Y SELECCIÓN"
+msgstr "الحافظة والتحديد"
+
+#: src/light/menu.asm:272
+msgid "Arrastra archivos al otro panel o desde otra aplicación para copiarlos."
+msgstr "اسحب الملفات إلى اللوحة الأخرى أو من تطبيق آخر لنسخها."
+
+#: src/light/menu.asm:273
+msgid "Arrastra desde un hueco para seleccionar. Usa Ctrl para sumar elementos."
+msgstr "اسحب من مساحة فارغة للتحديد. استخدم Ctrl لإضافة عناصر."
+
+#: src/light/inspector.asm:60 src/light/menu.asm:274
+msgid "Vista"
+msgstr "العرض"
+
+#: src/light/menu.asm:274
+msgid "ASPECTO Y PANELES"
+msgstr "المظهر واللوحات"
+
+#: src/light/menu.asm:274
+msgid "CONTROLES Y AYUDA"
+msgstr "التحكم والمساعدة"
+
+#: src/light/menu.asm:275
+msgid "Elige color y densidad en Apariencia. Ajusta los iconos con Ctrl y la rueda."
+msgstr "اختر اللون والكثافة في «المظهر». اضبط الأيقونات بمفتاح Ctrl والعجلة."
+
+#: src/light/menu.asm:276
+msgid "Para ordenar la carpeta, pulsa Nombre, Fecha o Tamaño."
+msgstr "لفرز المجلد، انقر «الاسم» أو «التاريخ» أو «الحجم»."
+
+#: src/light/inspector.asm:68 src/light/menu.asm:277
+msgid "Imágenes"
+msgstr "الصور"
+
+#: src/light/menu.asm:277
+msgid "VISOR"
+msgstr "العارض"
+
+#: src/light/menu.asm:277
+msgid "GALERÍA"
+msgstr "المعرض"
+
+#: src/light/menu.asm:278
+msgid "El botón Imágenes, junto a Iconos y Lista, reúne también las subcarpetas."
+msgstr "زر «الصور»، بجوار «أيقونات» و«قائمة»، يجمع أيضًا صور المجلدات الفرعية."
+
+#: src/light/menu.asm:279
+msgid "El control Subcarpetas de la barra fija cuántos niveles se recorren."
+msgstr "عنصر «المجلدات الفرعية» في الشريط يحدد عدد المستويات المشمولة."
+
+msgid "Nombre de la carpeta"
+msgstr "اسم المجلد"
+
+msgid "Nombre del archivo"
+msgstr "اسم الملف"
+
+msgid "Nuevo nombre"
+msgstr "الاسم الجديد"
+
+#, c-format
+msgid "¿Mover «%s» a la papelera?"
+msgstr "أتريد نقل «%s» إلى سلة المهملات؟"
+
+#, c-format
+msgid "¿Mover los %u elementos seleccionados a la papelera?"
+msgstr "أتريد نقل العناصر المحددة (%u) إلى سلة المهملات؟"
+
+msgid "Usa un nombre de 1 a 255 bytes, sin / y distinto de . y .."
+msgstr "استخدم اسمًا من 1 إلى 255 بايت، دون / ومختلفًا عن . و .."
+
+msgid "Selecciona un solo elemento para cambiar su nombre."
+msgstr "حدّد عنصرًا واحدًا لإعادة تسميته."
+
+msgid "Selecciona uno o más elementos."
+msgstr "حدّد عنصرًا واحدًا أو أكثر."
+
+msgid "El portapapeles no contiene archivos locales para pegar."
+msgstr "لا تحتوي الحافظة على ملفات محلية للصقها."
+
+msgid "Usa rutas locales absolutas, sin repeticiones ni componentes relativos."
+msgstr "استخدم مسارات محلية مطلقة، دون تكرار أو مكوّنات نسبية."
+
+#, c-format
+msgid "Nuevo nombre en «%s»"
+msgstr "اسم جديد في «%s»"
+
+msgid "El origen cambió o ya no está disponible. Vuelve a seleccionarlo."
+msgstr "تغيّر المصدر أو لم يعد متاحًا. حدّده من جديد."
+
+msgid "La carpeta cambió o ya no está disponible. Revisa la ubicación e inténtalo otra vez."
+msgstr "تغيّر المجلد أو لم يعد متاحًا. تحقّق من الموقع ثم أعد المحاولة."
+
+msgid "No se pudo copiar al portapapeles del sistema."
+msgstr "تعذّر النسخ إلى حافظة النظام."
+
+msgid "La ruta contiene bytes que no se pueden copiar como texto."
+msgstr "يحتوي المسار على بايتات لا يمكن نسخها كنص."
+
+msgid "Ruta copiada al portapapeles."
+msgstr "نُسخ المسار إلى الحافظة."
+
+msgid "Selección lista para copiar. Pega con Ctrl+V en otra carpeta."
+msgstr "التحديد جاهز للنسخ. الصقه بالضغط على Ctrl+V في مجلد آخر."
+
+msgid "Selección lista para mover. Pega con Ctrl+V en otra carpeta."
+msgstr "التحديد جاهز للنقل. الصقه بالضغط على Ctrl+V في مجلد آخر."
+
+msgid "Copia disponible solo en esta ventana de Faro."
+msgstr "العناصر المنسوخة متاحة للصق في نافذة Faro هذه فقط."
+
+msgid "Corte disponible solo en esta ventana de Faro."
+msgstr "العناصر المقصوصة متاحة للصق في نافذة Faro هذه فقط."
+
+#: src/light/undo.asm:89
+msgid "Hay una operación de archivos en curso."
+msgstr "هناك عملية ملفات جارية."
+
+msgid "Copiando…"
+msgstr "جارٍ النسخ…"
+
+msgid "Moviendo…"
+msgstr "جارٍ النقل…"
+
+msgid "Moviendo a la papelera…"
+msgstr "جارٍ النقل إلى سلة المهملات…"
+
+msgid "Cancelando la operación…"
+msgstr "جارٍ إلغاء العملية…"
+
+#: src/fs.asm:113
+msgid "Operación cancelada."
+msgstr "أُلغيت العملية."
+
+msgid "Carpeta creada."
+msgstr "أُنشئ المجلد."
+
+msgid "Archivo creado."
+msgstr "أُنشئ الملف."
+
+msgid "Nombre cambiado."
+msgstr "تغيّر الاسم."
+
+msgid "Copia completada."
+msgstr "اكتمل النسخ."
+
+msgid "Traslado completado."
+msgstr "اكتمل النقل."
+
+msgid "Selección enviada a la papelera."
+msgstr "نُقل التحديد إلى سلة المهملات."
+
+#, c-format
+msgid "Completados %u de %u. %s"
+msgstr "اكتمل %u من %u. %s"
+
+#, c-format
+msgid "Completados %u  ·  Omitidos %u"
+msgstr "المكتملة: %u  ·  المتخطاة: %u"
+
+msgid " (copia)"
+msgstr " (نسخة)"
+
+#, c-format
+msgid " (copia %u)"
+msgstr " (نسخة %u)"
+
+msgid "No se encontró un nombre disponible. Cambia el nombre de origen."
+msgstr "لم يُعثر على اسم متاح. غيّر اسم المصدر."
+
+#: src/light/inspector.asm:41
+msgid "Carpeta actual"
+msgstr "المجلد الحالي"
+
+#: src/light/inspector.asm:42
+msgid "Carpeta"
+msgstr "مجلد"
+
+#: src/light/inspector.asm:43
+msgid "Archivo especial"
+msgstr "ملف خاص"
+
+#: src/light/inspector.asm:44
+msgid "Enlace simbólico"
+msgstr "وصلة رمزية"
+
+#: src/light/inspector.asm:45
+msgid "Archivo"
+msgstr "ملف"
+
+#: src/light/inspector.asm:46
+msgid "Selección múltiple"
+msgstr "تحديد متعدد"
+
+#: src/light/inspector.asm:49 visor/src/state.rs:511 visor/src/state.rs:563
+msgid "Cargando…"
+msgstr "جارٍ التحميل…"
+
+#: src/light/inspector.asm:54
+msgid "Contenido"
+msgstr "المحتوى"
+
+#: src/light/inspector.asm:56
+msgid "Modificado"
+msgstr "آخر تعديل"
+
+#: src/light/inspector.asm:57
+msgid "Permisos"
+msgstr "الأذونات"
+
+#: src/light/inspector.asm:58
+msgid "Ubicación"
+msgstr "الموقع"
+
+#: src/light/inspector.asm:59
+msgid "Ruta actual"
+msgstr "المسار الحالي"
+
+#: src/light/inspector.asm:61
+msgid "Ocultos"
+msgstr "المخفية"
+
+#: src/light/inspector.asm:63
+msgid "Carpetas"
+msgstr "المجلدات"
+
+#: src/light/inspector.asm:64
+msgid "Otros"
+msgstr "أخرى"
+
+#: src/light/inspector.asm:65
+msgid "En archivos"
+msgstr "في الملفات"
+
+#: src/light/appearance.asm:579 src/light/inspector.asm:66
+msgid "Iconos"
+msgstr "أيقونات"
+
+#: src/light/inspector.asm:67
+msgid "Lista"
+msgstr "قائمة"
+
+#: src/light/inspector.asm:69
+msgid "Visibles"
+msgstr "الظاهرة"
+
+#: src/light/inspector.asm:70
+msgid "No visibles"
+msgstr "غير الظاهرة"
+
+#: src/light/inspector.asm:72
+msgid "Copiar rutas"
+msgstr "نسخ المسارات"
+
+#: src/light/inspector.asm:74
+msgid "Ctrl Mayús C"
+msgstr "Ctrl Shift C"
+
+#: src/light/inspector.asm:75
+msgid "Ctrl L"
+msgstr "Ctrl L"
+
+#: src/light/inspector.asm:92
+msgid "Texto"
+msgstr "نص"
+
+#: src/light/inspector.asm:93
+msgid "Código fuente"
+msgstr "شيفرة مصدرية"
+
+#: src/light/inspector.asm:94
+msgid "Documento PDF"
+msgstr "مستند PDF"
+
+#: src/light/inspector.asm:95
+msgid "Imagen"
+msgstr "صورة"
+
+#: src/light/inspector.asm:96
+msgid "Vídeo"
+msgstr "فيديو"
+
+#: src/light/inspector.asm:97
+msgid "Audio"
+msgstr "صوت"
+
+#: src/light/inspector.asm:98
+msgid "Archivo comprimido"
+msgstr "ملف مضغوط"
+
+#: src/light/inspector.asm:99
+msgid "Hoja de cálculo"
+msgstr "جدول بيانات"
+
+#: src/light/inspector.asm:100
+msgid "Binario"
+msgstr "ملف ثنائي"
+
+msgid "LUGARES"
+msgstr "الأماكن"
+
+msgid "FAVORITOS"
+msgstr "المفضلة"
+
+msgid "EQUIPO"
+msgstr "الحاسوب"
+
+#: src/light/sidebar.asm:44
+msgid "Papelera"
+msgstr "سلة المهملات"
+
+#: src/light/sidebar.asm:47
+msgid "No se pudo abrir la papelera local."
+msgstr "تعذّر فتح سلة المهملات المحلية."
+
+#: src/light/shortcuts.asm:9 src/light/sidebar.asm:48
+msgid "Accesos directos"
+msgstr "الاختصارات"
+
+msgid "Escritorio"
+msgstr "سطح المكتب"
+
+msgid "Descargas"
+msgstr "التنزيلات"
+
+msgid "Documentos"
+msgstr "المستندات"
+
+msgid "Música"
+msgstr "الموسيقى"
+
+msgid "Vídeos"
+msgstr "الفيديو"
+
+msgid "Almacenamiento"
+msgstr "التخزين"
+
+msgid "No montado"
+msgstr "غير موصول"
+
+msgid "No se pudo montar el volumen."
+msgstr "تعذّر وصل القرص."
+
+msgid "Montando unidad…"
+msgstr "جارٍ وصل القرص…"
+
+msgid "El desbloqueo de unidades cifradas no está disponible en Faro."
+msgstr "فتح قفل الأقراص المشفّرة غير متاح في Faro."
+
+#, c-format
+msgid "%s libres de %s"
+msgstr "متاح %s من %s"
+
+msgid "Consultando espacio…"
+msgstr "جارٍ فحص المساحة…"
+
+msgid "Espacio no disponible"
+msgstr "المساحة غير معروفة"
+
+#: src/light/shortcuts.asm:10
+msgid "No se pudo abrir la carpeta de accesos directos."
+msgstr "تعذّر فتح مجلد الاختصارات."
+
+#: src/light/shortcuts.asm:11
+#, c-format
+msgid "Accesos directos creados: %u"
+msgstr "الاختصارات المُنشأة: %u"
+
+#: src/light/shortcuts.asm:12
+msgid "La selección ya está en Accesos directos."
+msgstr "التحديد موجود بالفعل في «الاختصارات»."
+
+#: src/light/shortcuts.asm:13
+#, c-format
+msgid "Accesos creados: %u. No se pudo completar la selección."
+msgstr "الاختصارات المُنشأة: %u. تعذّر إنشاء اختصارات لبقية التحديد."
+
+msgid "No se pudieron leer los favoritos de Faro. Se conserva el archivo original."
+msgstr "تعذّرت قراءة مفضلة Faro. سيبقى الملف الأصلي كما هو."
+
+msgid "No se pudieron guardar los favoritos. Revisa los permisos e inténtalo de nuevo."
+msgstr "تعذّر حفظ المفضلة. تحقّق من الأذونات ثم أعد المحاولة."
+
+msgid "Otra ventana está guardando los favoritos. Inténtalo de nuevo."
+msgstr "هناك نافذة أخرى تحفظ المفضلة. أعد المحاولة."
+
+msgid "Ya tienes 64 favoritos. Quita uno antes de añadir otra carpeta."
+msgstr "لديك 64 عنصرًا في المفضلة. أزل أحدها قبل إضافة مجلد آخر."
+
+#: src/light/appearance.asm:26
+msgid "No se pudo leer la apariencia. Se conserva el archivo original."
+msgstr "تعذّرت قراءة إعدادات المظهر. سيبقى الملف الأصلي كما هو."
+
+#: src/light/appearance.asm:27
+msgid "No se guardó la apariencia. Revisa el archivo y los permisos de Faro."
+msgstr "لم يُحفظ المظهر. تحقّق من ملف Faro وأذوناته."
+
+#: src/light/appearance.asm:345
+msgid "Oscuro"
+msgstr "داكن"
+
+#: src/light/appearance.asm:346
+msgid "Claro"
+msgstr "فاتح"
+
+#: src/light/appearance.asm:347
+msgid "Menta"
+msgstr "نعناعي"
+
+#: src/light/appearance.asm:348
+msgid "Azul"
+msgstr "أزرق"
+
+#: src/light/appearance.asm:349
+msgid "Lila"
+msgstr "ليلكي"
+
+#: src/light/appearance.asm:350
+msgid "Coral"
+msgstr "مرجاني"
+
+#: src/light/appearance.asm:351
+msgid "Compacta"
+msgstr "مدمجة"
+
+#: src/light/appearance.asm:352
+msgid "Normal"
+msgstr "عادية"
+
+#: src/light/appearance.asm:353
+msgid "Holgada"
+msgstr "متباعدة"
+
+#: src/light/appearance.asm:354
+msgid "Muy pequeños"
+msgstr "صغيرة جدًا"
+
+#: src/light/appearance.asm:355
+msgid "Pequeños"
+msgstr "صغيرة"
+
+#: src/light/appearance.asm:356
+msgid "Medianos"
+msgstr "متوسطة"
+
+#: src/light/appearance.asm:357
+msgid "Grandes"
+msgstr "كبيرة"
+
+#: src/light/appearance.asm:358
+msgid "Muy grandes"
+msgstr "كبيرة جدًا"
+
+#: src/light/appearance.asm:359
+msgid "Restablecer"
+msgstr "إعادة الضبط"
+
+#: src/light/appearance.asm:575
+msgid "Tab para navegar   ·   ← → para elegir"
+msgstr "Tab للتنقل   ·   ← → للاختيار"
+
+#: src/light/appearance.asm:576
+msgid "Tema"
+msgstr "السمة"
+
+#: src/light/appearance.asm:577
+msgid "Acento"
+msgstr "لون التمييز"
+
+#: src/light/appearance.asm:578
+msgid "Densidad"
+msgstr "الكثافة"
+
+#: src/light/appearance.asm:580
+msgid "Ctrl + rueda para ajustar el tamaño"
+msgstr "Ctrl + العجلة لضبط الحجم"
+
+#: src/light/transfer.asm:35
+msgid "Ya existe un elemento con ese nombre"
+msgstr "يوجد عنصر بهذا الاسم"
+
+#: src/light/transfer.asm:36
+msgid "Para conservar ambos, Faro dará otro nombre al nuevo elemento."
+msgstr "للاحتفاظ بكليهما، سيعطي Faro العنصر الجديد اسمًا آخر."
+
+#: src/light/transfer.asm:38
+msgid "Omitir"
+msgstr "تخطٍّ"
+
+#: src/light/transfer.asm:39
+msgid "Conservar ambos"
+msgstr "الاحتفاظ بكليهما"
+
+#: src/light/transfer.asm:40 src/light/undo.asm:92
+msgid "Cancelando…"
+msgstr "جارٍ الإلغاء…"
+
+#: src/light/transfer.asm:41
+msgid "Copiando"
+msgstr "جارٍ النسخ"
+
+#: src/light/transfer.asm:42
+msgid "Moviendo"
+msgstr "جارٍ النقل"
+
+#: src/light/transfer.asm:43
+msgid "Moviendo a la papelera"
+msgstr "جارٍ النقل إلى سلة المهملات"
+
+#: src/light/transfer.asm:44
+msgid "Procesando"
+msgstr "جارٍ المعالجة"
+
+#: src/light/transfer.asm:48
+msgid "Preparando los archivos…"
+msgstr "جارٍ تحضير الملفات…"
+
+#: src/light/transfer.asm:49
+#, c-format
+msgid "%s   ·   %u de %u"
+msgstr "%s   ·   %u من %u"
+
+#: src/light/transfer.asm:51
+#, c-format
+msgid "%s de %s"
+msgstr "%s من %s"
+
+#: src/light/transfer.asm:52
+#, c-format
+msgid "Procesados %u de %u"
+msgstr "تمت معالجة %u من %u"
+
+#: src/light/transfer.asm:53
+#, c-format
+msgid "%s/s"
+msgstr "%s/ث"
+
+#: src/light/transfer.asm:54
+#, c-format
+msgid "%lu elem./s"
+msgstr "%lu عنصر/ث"
+
+#: src/light/transfer.asm:55
+msgid "< 1 elem./s"
+msgstr "< 1 عنصر/ث"
+
+#: src/light/transfer.asm:56
+#, c-format
+msgid "%s copiados"
+msgstr "نُسخ %s"
+
+#: src/light/transfer.asm:57
+#, c-format
+msgid "≈ %lu s"
+msgstr "≈ %lu ث"
+
+#: src/light/transfer.asm:58
+#, c-format
+msgid "≈ %lu min %02lu s"
+msgstr "≈ %lu د %02lu ث"
+
+#: src/light/transfer.asm:59
+#, c-format
+msgid "≈ %lu h %02lu min"
+msgstr "≈ %lu س %02lu د"
+
+#: src/light/transfer.asm:60
+msgid "Calculando…"
+msgstr "جارٍ الحساب…"
+
+#: src/light/transfer.asm:61
+msgid "Sin estimación"
+msgstr "لا يوجد تقدير"
+
+#: src/light/transfer.asm:62
+msgid "Finalizando…"
+msgstr "جارٍ الإنهاء…"
+
+#: src/light/undo.asm:90
+msgid "No hay acciones que deshacer en esta ventana."
+msgstr "لا توجد إجراءات للتراجع عنها في هذه النافذة."
+
+#: src/light/undo.asm:91
+msgid "Comprobando el último cambio…"
+msgstr "جارٍ التحقق من آخر تغيير…"
+
+#: src/light/undo.asm:93
+msgid "Se canceló Deshacer."
+msgstr "أُلغي التراجع."
+
+#: src/light/undo.asm:94
+msgid "El elemento o su ubicación cambió. No se deshizo la acción."
+msgstr "تغيّر العنصر أو موقعه. لم يتم التراجع عن الإجراء."
+
+#: src/light/undo.asm:95
+msgid "No se pudo comprobar el último cambio. No se modificó nada."
+msgstr "تعذّر التحقق من آخر تغيير. لم يُعدَّل شيء."
+
+#: src/light/undo.asm:96
+msgid "No se identificó el elemento con certeza. Revisa la papelera del sistema."
+msgstr "تعذّر تحديد العنصر بشكل مؤكد. تحقّق من سلة مهملات النظام."
+
+#: src/light/undo.asm:97
+msgid "El nombre original está ocupado. Libéralo y vuelve a pulsar Ctrl+Z."
+msgstr "الاسم الأصلي مستخدم. أخلِه ثم اضغط Ctrl+Z مرة أخرى."
+
+#: src/light/undo.asm:98
+msgid "No se pudo recuperar el elemento en su ubicación original."
+msgstr "تعذّرت استعادة العنصر إلى موقعه الأصلي."
+
+#: src/light/undo.asm:99
+#, c-format
+msgid "«%s» se movió a la papelera."
+msgstr "نُقل «%s» إلى سلة المهملات."
+
+#: src/light/undo.asm:100
+#, c-format
+msgid "Se recuperó «%s»."
+msgstr "استُعيد «%s»."
+
+#: src/light/undo.asm:101
+msgid "Se recuperó el elemento. No se retiró su recibo de la papelera."
+msgstr "استُعيد العنصر. لم يُزَل سجله من سلة المهملات."
+
+#: src/light/i18n.asm:26
+msgid "No se pudo leer el idioma guardado. Se conserva el archivo original."
+msgstr "تعذّرت قراءة اللغة المحفوظة. سيبقى الملف الأصلي كما هو."
+
+#: src/light/i18n.asm:27
+msgid "No se guardó el idioma. Revisa el archivo y los permisos de Faro."
+msgstr "لم تُحفظ اللغة. تحقّق من ملف Faro وأذوناته."
+
+#: src/fs.asm:101
+msgid "La ruta no es válida. Elige un nombre dentro de una carpeta."
+msgstr "المسار غير صالح. اختر اسمًا داخل مجلد."
+
+#: src/fs.asm:102
+msgid "Ya existe un elemento con ese nombre. Elige otro nombre."
+msgstr "يوجد عنصر بهذا الاسم. اختر اسمًا آخر."
+
+#: src/fs.asm:103
+msgid "Faltan permisos para realizar esta operación."
+msgstr "لا تتوفر الأذونات اللازمة لتنفيذ هذه العملية."
+
+#: src/fs.asm:104
+msgid "El elemento o la carpeta ya no existe."
+msgstr "لم يعد العنصر أو المجلد موجودًا."
+
+#: src/fs.asm:105
+msgid "No queda espacio suficiente en el destino."
+msgstr "لا توجد مساحة كافية في الوجهة."
+
+#: src/fs.asm:106
+msgid "La unidad es de solo lectura."
+msgstr "القرص للقراءة فقط."
+
+#: src/fs.asm:107
+msgid "Para mover entre unidades, copia primero y comprueba el resultado. Se conserva el original."
+msgstr "للنقل بين الأقراص، انسخ أولًا وتحقّق من النتيجة. سيبقى الأصل."
+
+#: src/fs.asm:108
+msgid "No puedes copiar o mover una carpeta dentro de sí misma."
+msgstr "لا يمكنك نسخ مجلد أو نقله إلى داخل نفسه."
+
+#: src/fs.asm:109
+msgid "Este tipo de archivo especial no se puede copiar."
+msgstr "لا يمكن نسخ هذا النوع من الملفات الخاصة."
+
+#: src/fs.asm:110
+msgid "El origen cambió durante la copia. Vuelve a intentarlo."
+msgstr "تغيّر المصدر أثناء النسخ. أعد المحاولة."
+
+#: src/fs.asm:111
+msgid "Cambió la carpeta de destino. Comprueba la ubicación y vuelve a intentarlo."
+msgstr "تغيّر مجلد الوجهة. تحقّق من الموقع ثم أعد المحاولة."
+
+#: src/fs.asm:112
+msgid "La carpeta supera los 128 niveles de copia admitidos."
+msgstr "يتجاوز المجلد 128 مستوى، وهو الحد المدعوم للنسخ."
+
+#: src/fs.asm:114
+msgid "El nombre o la ruta es demasiado largo."
+msgstr "الاسم أو المسار طويل جدًا."
+
+#: src/fs.asm:115
+msgid "La copia falló y quedó una carpeta temporal .faro- en el destino."
+msgstr "فشل النسخ وبقي مجلد مؤقت .faro- في الوجهة."
+
+#: src/fs.asm:116
+msgid "La unidad no admite esta operación sin reemplazar archivos."
+msgstr "لا يدعم القرص هذه العملية دون استبدال ملفات."
+
+#: src/fs.asm:117
+msgid "Algún componente de la ruta dejó de ser una carpeta."
+msgstr "لم يعد أحد مكوّنات المسار مجلدًا."
+
+#: src/fs.asm:118
+msgid "Se alcanzó el límite de archivos abiertos. Cierra otras aplicaciones o copia en grupos más pequeños."
+msgstr "بلغ عدد الملفات المفتوحة حدّه الأقصى. أغلق تطبيقات أخرى أو انسخ على دفعات أصغر."
+
+#: src/fs.asm:119
+msgid "El archivo supera el tamaño máximo de la unidad de destino."
+msgstr "يتجاوز الملف الحجم الأقصى الذي يدعمه قرص الوجهة."
+
+#: src/fs.asm:121
+msgid "La unidad devolvió un error de lectura o escritura."
+msgstr "أعاد القرص خطأ في القراءة أو الكتابة."
+
+#: src/fs.asm:122
+#, c-format
+msgid "No se pudo completar la operación (%s)."
+msgstr "تعذّر إكمال العملية (%s)."
+
+#: src/fs.asm:123
+#, c-format
+msgid "No se pudo enviar a la papelera. %s"
+msgstr "تعذّر النقل إلى سلة المهملات. %s"
+
+#: src/fs.asm:124
+msgid "No se pudo enviar a la papelera. El original se conserva."
+msgstr "تعذّر النقل إلى سلة المهملات. سيبقى الأصل."
+
+#: visor/src/ffi.rs:403 visor/src/ffi.rs:414 visor/src/ffi.rs:418
+msgid "fotogramas"
+msgstr "إطارات"
+
+#: visor/src/decode.rs:96
+msgid "La imagen ya no está en la carpeta."
+msgstr "لم تعد الصورة في المجلد."
+
+#: visor/src/decode.rs:98
+msgid "Solo se muestran archivos de imagen normales."
+msgstr "لا تُعرض إلا ملفات الصور العادية."
+
+#: visor/src/decode.rs:99
+msgid "La imagen cambió en el disco. Pulsa F5 para actualizar."
+msgstr "تغيّرت الصورة على القرص. اضغط F5 للتحديث."
+
+#: visor/src/decode.rs:100
+msgid "La imagen supera los 256 MiB que admite el visor."
+msgstr "تتجاوز الصورة 256 MiB، وهو الحد الذي يدعمه العارض."
+
+#: visor/src/decode.rs:101
+msgid "La imagen supera los 100 megapíxeles que admite el visor."
+msgstr "تتجاوز الصورة 100 ميغابكسل، وهو الحد الذي يدعمه العارض."
+
+#: visor/src/decode.rs:102
+msgid "Faro no puede leer este formato de imagen."
+msgstr "لا يستطيع Faro قراءة تنسيق الصورة هذا."
+
+#: visor/src/decode.rs:103
+msgid "La imagen está dañada o incompleta."
+msgstr "الصورة تالفة أو غير مكتملة."
+
+#: visor/src/decode.rs:104
+msgid "No hay memoria suficiente para abrir la imagen."
+msgstr "لا توجد ذاكرة كافية لفتح الصورة."
+
+#: visor/src/decode.rs:105
+msgid "Para este formato hacen falta bubblewrap y FFmpeg."
+msgstr "يتطلب هذا التنسيق bubblewrap وFFmpeg."
+
+#: visor/src/decode.rs:106
+msgid "El lector tardó demasiado en abrir la imagen."
+msgstr "استغرق القارئ وقتًا طويلًا في فتح الصورة."
+
+#: visor/src/decode.rs:107
+msgid "Este RAW no incluye una vista previa JPEG que Faro pueda mostrar."
+msgstr "لا يتضمن ملف RAW هذا معاينة JPEG يمكن لـ Faro عرضها."
+
+#: visor/src/decode.rs:97
+msgid "No tienes permiso para leer esta imagen."
+msgstr "لا تملك إذنًا لقراءة هذه الصورة."
+
+#: visor/src/ffi.rs:143 visor/src/ffi.rs:402
+msgid "bytes"
+msgstr "بايت"

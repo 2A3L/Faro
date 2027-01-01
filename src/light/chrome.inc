@@ -29,28 +29,28 @@ ui_sort: db "ui-sort",0
 ui_plus: db "ui-plus",0
 ui_clipboard: db "ui-clipboard",0
 ui_close: db "ui-close",0
-label_new: db "Nuevo",0
-label_tab: db "Nueva pestaña",0
-label_tab_short: db "Pestaña",0
-name_sort: db "Nombre",0
-date_sort: db "Fecha",0
-size_sort: db "Tamaño",0
-count_fmt: db "%u elementos",0
-one_fmt: db "1 elemento",0
-filter_fmt: db "%u coincidencias",0
-one_filter: db "1 coincidencia",0
-sel_fmt: db "%u seleccionados   ·   %u elementos",0
-only_sel: db "1 elemento seleccionado",0
-one_sel: db "1 seleccionado   ·   %u elementos",0
-reading: db "Leyendo carpeta…",0
-working: db "Operación en curso   ·   Esc para cancelar",0
-gallery_count: db "%u imágenes",0
-gallery_one: db "1 imagen",0
-gallery_sel: db "%u seleccionadas   ·   %u imágenes",0
-gallery_one_sel: db "1 seleccionada   ·   %u imágenes",0
-gallery_only: db "1 imagen seleccionada",0
-gallery_filter: db "%u imágenes coinciden",0
-gallery_one_filter: db "1 imagen coincide",0
+msg label_new, "Nuevo"
+msg label_tab, "Nueva pestaña"
+msg label_tab_short, "Pestaña"
+msg name_sort, "Nombre"
+msg date_sort, "Fecha"
+msg size_sort, "Tamaño"
+msg count_fmt, "%u elementos"
+msg one_fmt, "1 elemento"
+msg filter_fmt, "%u coincidencias"
+msg one_filter, "1 coincidencia"
+msg sel_fmt, "%u seleccionados   ·   %u elementos"
+msg only_sel, "1 elemento seleccionado"
+msg one_sel, "1 seleccionado   ·   %u elementos"
+msg reading, "Leyendo carpeta…"
+msg working, "Operación en curso   ·   Esc para cancelar"
+msg gallery_count, "%u imágenes"
+msg gallery_one, "1 imagen"
+msg gallery_sel, "%u seleccionadas   ·   %u imágenes"
+msg gallery_one_sel, "1 seleccionada   ·   %u imágenes"
+msg gallery_only, "1 imagen seleccionada"
+msg gallery_filter, "%u imágenes coinciden"
+msg gallery_one_filter, "1 imagen coincide"
 section .data.rel.ro
 align 8
 gallery_words:
@@ -832,6 +832,9 @@ func draw_footer
 .swap:
     mov rdx, [rax+8]
 .print:
+    mov rdi, rdx                   ; el formato elegido, ya traducido
+    call tr
+    mov rdx, rax
     lea rdi, [status_buf]
     mov esi, 192
     xor eax, eax

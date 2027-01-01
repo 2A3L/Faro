@@ -18,7 +18,7 @@ extern pango_layout_set_wrap, pango_layout_set_text, pango_layout_set_spacing
 extern pango_layout_get_pixel_size
 extern cairo_save, cairo_restore, cairo_move_to, paint_color
 extern g_date_time_new_from_unix_local, g_date_time_format, g_date_time_unref
-extern g_format_size, strcmp, strlen, strrchr
+extern g_format_size, strcmp, strrchr
 
 %define TOP_Y       62
 %define BODY_Y      111
@@ -33,62 +33,73 @@ extern g_format_size, strcmp, strlen, strrchr
 %endif
 
 section .rodata
-details:     db "Detalles",0
+msg details, "Detalles"
 shortcut:    db "F4",0
 close_key:   db "ui-close",0
 folder_key:  db "folder",0
 sheet_key:   db "file",0
-current:     db "Carpeta actual",0
-folder:      db "Carpeta",0
-special:     db "Archivo especial",0
-symlink:     db "Enlace simbólico",0
-generic:     db "Archivo",0
-multiple:    db "Selección múltiple",0
-count_fmt:   db "%u elementos",0
-single:      db "1 elemento",0
-pending:     db "Cargando…",0
+msg current, "Carpeta actual"
+msg folder, "Carpeta"
+msg special, "Archivo especial"
+msg symlink, "Enlace simbólico"
+msg generic, "Archivo"
+msg multiple, "Selección múltiple"
+msg count_fmt, "%u elementos"
+msg single, "1 elemento"
+msg pending, "Cargando…"
 number_fmt:  db "%u",0
 time_fmt:    db "%d/%m/%Y  %H:%M",0
 mode_fmt:    db "%s  ·  %04o",0
 bits_rw:     db "rwxrwxrwx"
-k_type:      db "Contenido",0
-k_size:      db "Tamaño",0
-k_date:      db "Modificado",0
-k_mode:      db "Permisos",0
-k_place:     db "Ubicación",0
-k_route:     db "Ruta actual",0
-k_view:      db "Vista",0
-k_hidden:    db "Ocultos",0
-k_files:     db "Archivos",0
-k_dirs:      db "Carpetas",0
-k_other:     db "Otros",0
-k_total:     db "En archivos",0
-grid_name:   db "Iconos",0
-list_name:   db "Lista",0
-pictures_name: db "Imágenes",0
-visible_str: db "Visibles",0
-hidden_str:  db "No visibles",0
-copy_one:    db "Copiar ruta",0
-copy_many:   db "Copiar rutas",0
-go_path:     db "Editar ruta",0
-key_copy:    db "Ctrl Mayús C",0
-key_go:      db "Ctrl L",0
+msg k_type, "Contenido"
+msg k_size, "Tamaño"
+msg k_date, "Modificado"
+msg k_mode, "Permisos"
+msg k_place, "Ubicación"
+msg k_route, "Ruta actual"
+msg k_view, "Vista"
+msg k_hidden, "Ocultos"
+msg k_files, "Archivos"
+msg k_dirs, "Carpetas"
+msg k_other, "Otros"
+msg k_total, "En archivos"
+msg grid_name, "Iconos"
+msg list_name, "Lista"
+msg pictures_name, "Imágenes"
+msg visible_str, "Visibles"
+msg hidden_str, "No visibles"
+msg copy_one, "Copiar ruta"
+msg copy_many, "Copiar rutas"
+msg go_path, "Editar ruta"
+msg key_copy, "Ctrl Mayús C"
+msg key_go, "Ctrl L"
 sample_font: db "Monospace 12px",0
 align 8
 ctrl_chars:  db 9,10,13,0
 
 ; Claves devueltas por item_icon. No se adivina el tipo leyendo el archivo.
+; Pares (clave, texto) terminados en NULL. El texto queda en tr_strings.
+%macro description 2
+section .rodata
+%%key: db %1,0
+msg %%label, %2
+section .data.rel.ro
+    dq %%key, %%label
+%endmacro
+section .data.rel.ro
+align 8
 descriptions:
-    db "text",0,    "Texto",0
-    db "code",0,    "Código fuente",0
-    db "pdf",0,     "Documento PDF",0
-    db "image",0,   "Imagen",0
-    db "video",0,   "Vídeo",0
-    db "audio",0,   "Audio",0
-    db "archive",0, "Archivo comprimido",0
-    db "sheet",0,   "Hoja de cálculo",0
-    db "binary",0,  "Binario",0
-    db 0
+    description "text",    "Texto"
+    description "code",    "Código fuente"
+    description "pdf",     "Documento PDF"
+    description "image",   "Imagen"
+    description "video",   "Vídeo"
+    description "audio",   "Audio"
+    description "archive", "Archivo comprimido"
+    description "sheet",   "Hoja de cálculo"
+    description "binary",  "Binario"
+    dq 0
+%unmacro description 2
 
 section .bss
 alignb 8
@@ -249,8 +260,8 @@ func inspector_draw
     mov [rsp+16], rax
     jmp .layout
 .multiple:
-    lea rdi, [count_fmt]
     mov esi, eax
+    ltr rdi, count_fmt
     xor eax, eax
     call g_strdup_printf wrt ..plt
     lea rcx, [multiple]
@@ -380,23 +391,17 @@ func describe_item
     mov r12, rdi
     lea r13, [descriptions]
 .loop:
-    cmp byte [r13], 0
-    je .generic
+    mov rsi, [r13]
+    test rsi, rsi
+    jz .generic
     mov rdi, r12
-    mov rsi, r13
     call strcmp wrt ..plt
-    mov r14d, eax
-    mov rdi, r13
-    call strlen wrt ..plt
-    lea r13, [r13+rax+1]
-    test r14d, r14d
+    test eax, eax
     jz .match
-    mov rdi, r13
-    call strlen wrt ..plt
-    lea r13, [r13+rax+1]
+    add r13, 16
     jmp .loop
 .match:
-    mov rax, r13
+    mov rax, [r13+8]
     jmp .end
 .folder:
     lea rax, [folder]
@@ -798,7 +803,7 @@ func display_directory
     mov esi, [item_count]
     cmp esi, 1
     je .one
-    lea rdi, [count_fmt]
+    ltr rdi, count_fmt
     xor eax, eax
     call g_strdup_printf wrt ..plt
     owned_row k_type

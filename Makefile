@@ -8,8 +8,10 @@ APP_ID := io.github.faroasm.Faro
 HARDEN := -pie -Wl,-z,relro,-z,now,-z,noexecstack
 LIGHT_PKGS := sqlite3 sdl3 x11 wayland-client pangocairo gio-2.0 gdk-pixbuf-2.0
 LIGHT := main wayland paint views model editor menu actions inspector preview sidebar visits shortcuts favorites \
-         appearance transfer undo clipboard drag_x drag_wl
-LIGHT_OBJECTS := $(addprefix build/light/,$(addsuffix .o,$(LIGHT))) build/fs.o
+         appearance transfer undo clipboard drag_x drag_wl i18n
+LIGHT_OBJECTS := $(addprefix build/light/,$(addsuffix .o,$(LIGHT))) build/light/catalog.o build/fs.o
+# Traducciones de la interfaz. El español es el original de los textos.
+I18N_PO := $(sort $(wildcard i18n/*.po))
 ICONS := $(sort $(wildcard assets/icons/*.svg assets/ui/*.svg))
 PNG := $(addprefix build/light/icons/,$(notdir $(ICONS:.svg=.png)))
 CARGO ?= cargo
@@ -21,7 +23,7 @@ RUST_LIBS := -lgcc_s -lutil -lrt -lpthread -lm -ldl
 GTK_OBJECTS := $(addprefix build/,main.o views.o model.o actions.o fs.o inspector.o preview.o storage.o favorites.o)
 ASSETS := assets/window.ui assets/faro.css $(sort $(wildcard assets/icons/*.svg))
 
-.PHONY: all clean run check install uninstall infografias test test-fs test-ui test-light-preview test-light-open test-preview test-open test-favorites gtk test-gtk bench
+.PHONY: all clean run check install uninstall infografias pot test-i18n test test-fs test-ui test-light-preview test-light-open test-preview test-open test-favorites gtk test-gtk bench
 all: build/faro
 build build/light build/light/icons:
 	mkdir -p $@
@@ -36,6 +38,11 @@ build/light/icons.inc: $(PNG) Makefile | build/light
 build/light/paint.o: build/light/icons.inc $(PNG)
 build/light/%.o: src/light/%.asm src/abi.inc $(wildcard src/light/*.inc) | build/light
 	$(NASM) $(NASMFLAGS) -I src/light/ -I src/ -I build/light/ -o $@ $<
+# Los archivos PO se convierten en tablas dentro del ejecutable.
+build/light/catalog.asm: tools/i18n/catalogo.py tools/i18n/po.py $(I18N_PO) | build/light
+	python3 -I tools/i18n/catalogo.py $@ $(I18N_PO)
+build/light/catalog.o: build/light/catalog.asm
+	$(NASM) $(NASMFLAGS) -o $@ $<
 # El visor de imágenes se compila con Cargo y se enlaza estáticamente.
 # La información de depuración de la biblioteca estándar no se instala.
 $(VISOR_BUILD): $(VISOR_SOURCES)
@@ -76,6 +83,11 @@ infografias: tools/infografias/generar.py tools/infografias/animar.py tools/info
 	for s in $(INFOGRAFIAS); do \
 		python3 -I tools/infografias/animar.py build/infografias/$$s.svg docs/infografias/$$s.gif --fps 24 --pausa 8.5 || exit 1; \
 	done
+# Plantilla con los textos visibles del ejecutable, para traducir.
+pot: build/faro
+	python3 -I tools/i18n/extraer.py build/faro i18n/faro.pot
+test-i18n: build/faro
+	python3 -B tests/i18n.py build/faro
 test-fs: build/fs.o
 	python3 -B tests/fs.py $<
 test-ui: build/faro
@@ -89,6 +101,7 @@ test-ui: build/faro
 	python3 -B tests/marquee.py $<
 	python3 -B tests/foreign_actions.py $<
 	python3 -B tests/appearance.py $<
+	python3 -B tests/language.py $<
 test-clipboard: build/light/clipboard.o
 	python3 -B tests/clipboard.py $<
 test-undo: build/light/undo.o build/fs.o
@@ -108,7 +121,7 @@ test-gallery: build/faro
 .PHONY: test-visits
 test-visits: build/light/visits.o
 	python3 -B tests/visits.py $<
-test: check test-visor test-visits test-fs test-undo test-clipboard test-light-preview test-ui test-light-open test-viewer test-gallery
+test: check test-i18n test-visor test-visits test-fs test-undo test-clipboard test-light-preview test-ui test-light-open test-viewer test-gallery
 test-preview: build/preview.o
 	python3 -B tests/preview.py $<
 test-open: build/faro-gtk

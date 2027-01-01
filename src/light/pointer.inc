@@ -7,10 +7,9 @@ point_target: resd 1               ; acción, 0 fondo, -(índice+1) archivo
 tip_visible: resd 1
 section .rodata
 %macro tip 2
-    section .rodata
-    %%msg: db %2,0
+    msg %%tip, %2
     section .data.rel.ro
-    dq %1, %%msg
+    dq %1, %%tip
 %endmacro
 section .data.rel.ro
 align 8

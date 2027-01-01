@@ -20,10 +20,10 @@ struc Pane
 endstruc
 
 section .rodata
-tab_limit: db "Puedes tener hasta ocho pestañas abiertas.",0
-tab_folder: db "Selecciona una carpeta para abrirla en otra pestaña.",0
-split_title: db "Panel dividido",0
-short_title: db "Paneles",0
+msg tab_limit, "Puedes tener hasta ocho pestañas abiertas."
+msg tab_folder, "Selecciona una carpeta para abrirla en otra pestaña."
+msg split_title, "Panel dividido"
+msg short_title, "Paneles"
 ui_tab: db "ui-tab",0
 ui_split: db "ui-split",0
 section .data
@@ -125,6 +125,25 @@ func other_model_changed
     ; El caché contiene también imágenes de paneles sin foco.
     call preview_reset
     call queue_update
+.done:
+    finish
+
+; rax = título de la ranura rax. Inicio y la raíz se devuelven como texto de
+; tr_strings para que también las otras pestañas cambien de idioma.
+func pane_title
+    mov rbx, rax
+    mov rdi, [rbx+Pane.path]
+    mov rsi, [home_dir]
+    ccall g_strcmp0
+    mov edx, eax
+    lea rax, [home_label]
+    test edx, edx
+    jz .done
+    mov rdx, [rbx+Pane.path]
+    lea rax, [root_label]
+    cmp byte [rdx+1], 0
+    je .done
+    mov rax, [rbx+Pane.label]
 .done:
     finish
 
@@ -589,7 +608,8 @@ func draw_tabs
     lea rax, [tab_slots]
     mov edi, [rax+rbx*4]
     call pane_at
-    mov r14, [rax+Pane.label]
+    call pane_title
+    mov r14, rax
     lea edi, [rbx+TAB_BASE]
     mov esi, r12d
     mov edx, 133
@@ -688,7 +708,8 @@ func pane_header
     call rect
     mov edi, [current_slot]
     call pane_at
-    mov rcx, [rax+Pane.label]
+    call pane_title
+    mov rcx, rax
     lea edi, [rbx+16]
     lea esi, [r12+6]
     lea edx, [r13-32]

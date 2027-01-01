@@ -68,6 +68,14 @@ fonts:  resq 512                  ; tamaño en píxeles y bit BOLD
 ; Datos PNG inmutables. Las dos superficies de cada entrada se crean bajo
 ; demanda. El ejecutable no depende de la carpeta de trabajo al arrancar.
 section .data
+; Idioma que conoce Pango: elige la variante de las fuentes CJK y la forma de
+; otras escrituras. Seis bytes por código, en el orden de i18n.
+pango_tags: db "en",0,0,0,0,"zh-cn",0,"hi",0,0,0,0,"es",0,0,0,0,"ar",0,0,0,0
+            db "fr",0,0,0,0,"bn",0,0,0,0,"pt-br",0,"ru",0,0,0,0,"id",0,0,0,0
+%if ($ - pango_tags) != LANGUAGES * 6
+%error "pango_tags no cubre todos los idiomas"
+%endif
+layout_language: dd -1
 align 8
 icons:
 %macro PIC 1
@@ -257,10 +265,31 @@ func rect
 .done:
     finish
 
+; RDI = layout de Pango. Le da el idioma activo, con el que Pango elige la
+; variante de las fuentes CJK y la forma de otras escrituras.
+global set_layout_language
+func set_layout_language
+    mov rbx,rdi
+    mov eax,[i18n_index]
+    imul eax,eax,6
+    lea rdi,[pango_tags]
+    add rdi,rax
+    ccall pango_language_from_string
+    mov r12,rax
+    mov rdi,rbx
+    ccall pango_layout_get_context
+    mov rdi,rax
+    mov rsi,r12
+    ccall pango_context_set_language
+    mov rdi,rbx
+    ccall pango_layout_context_changed
+    finish
+
 ; RDI = UTF-8, ESI = estilo, EDX = ancho en px o -1 para medir.
 ; El contexto de fuentes también permite medir antes del primer fotograma.
 func set_line
-    mov r12,rdi
+    call tr                           ; textos de la interfaz en el idioma activo
+    mov r12,rax
     mov r13d,esi
     mov r14d,edx
     mov rbx,[layout]
@@ -299,6 +328,13 @@ func set_line
     xor esi,esi                   ; respetar los márgenes aun con nombres RTL
     ccall pango_layout_set_auto_dir
 .sync:
+    mov eax,[i18n_index]
+    cmp eax,[layout_language]
+    je .draw
+    mov [layout_language],eax
+    mov rdi,rbx
+    call set_layout_language
+.draw:
     mov rdi,[cr]
     test rdi,rdi
     jz .font

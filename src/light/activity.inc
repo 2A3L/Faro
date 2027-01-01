@@ -17,36 +17,36 @@ extern visits_refresh, visits_clear, visits_discard, visits_set_cap, visits_set_
 %define A_STEP 56
 
 section .rodata
-act_recent: db "Recientes",0
-act_title: db "Visitas",0
-act_close: db "Cerrar",0
-act_week: db "Últimos 7 días",0
-act_all: db "Por carpeta",0
-act_log: db "Historial",0
-act_total_fmt: db "%u visitas",0
-act_one: db "1 visita",0
-act_none: db "Sin visitas en este período",0
-act_resume: db "Reanudar",0
-act_pause: db "Pausar",0
-act_clear: db "Borrar historial",0
-act_cap_fmt: db "Límite · %u",0
-act_stored_fmt: db "%u guardadas",0
-act_stored_one: db "1 guardada",0
+msg act_recent, "Recientes"
+msg act_title, "Visitas"
+msg act_close, "Cerrar"
+msg act_week, "Últimos 7 días"
+msg act_all, "Por carpeta"
+msg act_log, "Historial"
+msg act_total_fmt, "%u visitas"
+msg act_one, "1 visita"
+msg act_none, "Sin visitas en este período"
+msg act_resume, "Reanudar"
+msg act_pause, "Pausar"
+msg act_clear, "Borrar historial"
+msg act_cap_fmt, "Límite · %u"
+msg act_stored_fmt, "%u guardadas"
+msg act_stored_one, "1 guardada"
 act_counter: db "%u / %u",0
 act_date: db "%d/%m/%Y  %H:%M:%S",0
-act_cancel: db "Cancelar",0
-act_save: db "Guardar",0
-act_confirm: db "Confirmar",0
-act_limit_title: db "Límite de visitas",0
-act_limit_hint: db "Escribe un número entre 1 y 1.000.000. El valor inicial es 50.000.",0
-act_invalid: db "Elige un límite entre 1 y 1.000.000.",0
+msg act_cancel, "Cancelar"
+msg act_save, "Guardar"
+msg act_confirm, "Confirmar"
+msg act_limit_title, "Límite de visitas"
+msg act_limit_hint, "Escribe un número entre 1 y 1.000.000. El valor inicial es 50.000."
+msg act_invalid, "Elige un límite entre 1 y 1.000.000."
 act_limit_field: db "%u",0
-act_reset: db "¿Borrar el historial de visitas?",0
-act_reset_hint: db "Se eliminarán todos los registros. Tus carpetas y archivos se conservan.",0
-act_cut: db "¿Reducir el historial?",0
-act_cut_hint: db "Se conservarán las %u visitas más recientes. Se perderán %u registros.",0
-act_failed: db "No se pudo acceder al historial de visitas.",0
-act_paused: db "En pausa",0
+msg act_reset, "¿Borrar el historial de visitas?"
+msg act_reset_hint, "Se eliminarán todos los registros. Tus carpetas y archivos se conservan."
+msg act_cut, "¿Reducir el historial?"
+msg act_cut_hint, "Se conservarán las %u visitas más recientes. Se perderán %u registros."
+msg act_failed, "No se pudo acceder al historial de visitas."
+msg act_paused, "En pausa"
 act_ic: db "ui-visits",0
 act_folder: db "folder",0
 act_dim: dq 0.58
@@ -235,16 +235,27 @@ func activity_draw
     lea ebx, [r12+22]
     lea eax, [r13+22]
     symbol ebx,eax,24,act_ic
+    ; El título se mide: en otros idiomas no cabe en 100 px. Deja sitio al
+    ; recuento de la derecha y al aviso de pausa.
+    lea rdi, [act_title]
+    mov esi, 23|BOLD
+    ccall text_width
+    lea ecx, [r14-474]
+    cmp eax, ecx
+    cmovg eax, ecx
+    mov ebx, 100
+    cmp eax, ebx
+    cmovg ebx, eax
     lea edi, [r12+56]
     lea esi, [r13+16]
-    mov edx, 100
+    mov edx, ebx
     lea rcx, [act_title]
     mov r8d, INK
     mov r9d, 23|BOLD
     call text
     cmp dword [visits_paused], 0
     je .number
-    lea eax, [r12+158]
+    lea eax, [r12+rbx+58]
     lea ecx, [r13+24]
     label eax,ecx,90,act_paused,ALERT,13|BOLD
 .number:
@@ -394,6 +405,9 @@ act_format_count:
     jne act_fmt
     lea rdx, [act_one]
 act_fmt:
+    mov rdi, rdx
+    call tr
+    mov rdx, rax
     lea rdi, [act_buf]
     mov esi, 192
     xor eax, eax

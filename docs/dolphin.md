@@ -1,3 +1,5 @@
+[English](dolphin.en.md) · [中文](dolphin.zh-CN.md) · [हिन्दी](dolphin.hi.md) · **Español** · [العربية](dolphin.ar.md) · [Français](dolphin.fr.md) · [বাংলা](dolphin.bn.md) · [Português](dolphin.pt-BR.md) · [Русский](dolphin.ru.md) · [Bahasa Indonesia](dolphin.id.md)
+
 # Faro y Dolphin en el mismo equipo
 
 ## Faro 0.2.2 y Dolphin 26.08.3

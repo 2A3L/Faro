@@ -2,10 +2,10 @@
 ; cortar. Cada oferta entrante se reúne completa antes de iniciar un lote.
 extern action_import_into
 section .rodata
-drop_label: db "Copiar aquí",0
-drag_label: db "Arrastra para copiar",0
-drop_bad: db "No se pudo aceptar la selección. Usa archivos locales.",0
-drop_stale: db "La selección cambió durante el arrastre.",0
+msg drop_label, "Copiar aquí"
+msg drag_label, "Arrastra para copiar"
+msg drop_bad, "No se pudo aceptar la selección. Usa archivos locales."
+msg drop_stale, "La selección cambió durante el arrastre."
 drag_icon: db "ui-transfer",0
 section .bss
 alignb 8

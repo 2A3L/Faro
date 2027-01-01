@@ -1,0 +1,2051 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Faro 1.0\n"
+"Language: hi\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#, c-format
+msgid "Faro no pudo abrir la ventana o su superficie. %s\n"
+msgstr "Faro विंडो या उसकी सतह नहीं खोल सका। %s\n"
+
+#: src/light/main.asm:53
+msgid "Hay una operación en curso. Pulsa Esc para cancelarla antes de salir."
+msgstr "एक कार्रवाई जारी है। बाहर निकलने से पहले उसे रद्द करने के लिए Esc दबाएँ।"
+
+#: src/light/nav_light.inc:5
+msgid "Inicio"
+msgstr "होम"
+
+#: src/light/nav_light.inc:6
+msgid "Sistema de archivos"
+msgstr "फ़ाइल सिस्टम"
+
+#: src/light/nav_light.inc:7
+msgid "No se puede abrir esa carpeta. Comprueba la ruta y los permisos."
+msgstr "वह फ़ोल्डर नहीं खोला जा सकता। पथ और अनुमतियाँ जाँचें।"
+
+#: src/light/nav_light.inc:8
+msgid "Selecciona un único elemento para abrirlo."
+msgstr "खोलने के लिए केवल एक आइटम चुनें।"
+
+#: src/light/nav_light.inc:9
+msgid "Este elemento ha cambiado. Actualiza la carpeta."
+msgstr "यह आइटम बदल गया है। फ़ोल्डर रीफ़्रेश करें।"
+
+#: src/light/commands.inc:646
+msgid "No se pudo iniciar Code. Comprueba que esté instalado."
+msgstr "Code शुरू नहीं हो सका। जाँचें कि वह इंस्टॉल है।"
+
+#: src/light/commands.inc:647
+msgid "No se pudo iniciar Konsole. Comprueba que esté instalado."
+msgstr "Konsole शुरू नहीं हो सका। जाँचें कि वह इंस्टॉल है।"
+
+#: src/light/commands.inc:648
+msgid "Actualiza la carpeta antes de abrirla."
+msgstr "खोलने से पहले फ़ोल्डर रीफ़्रेश करें।"
+
+#: src/light/commands.inc:649
+msgid "La galería solo muestra imágenes. Sal con Esc para crear carpetas o archivos."
+msgstr "गैलरी केवल छवियाँ दिखाती है। फ़ोल्डर या फ़ाइलें बनाने के लिए Esc से बाहर निकलें।"
+
+#: src/light/chrome.inc:32
+msgid "Nuevo"
+msgstr "नया"
+
+#: src/light/menu.asm:81 src/light/menu.asm:96 src/light/menu.asm:176
+msgid "Nueva pestaña"
+msgstr "नया टैब"
+
+#: src/light/chrome.inc:34
+msgid "Pestaña"
+msgstr "टैब"
+
+#: src/light/menu.asm:90 src/light/views.asm:96 src/light/chrome.inc:35
+msgid "Nombre"
+msgstr "नाम"
+
+#: src/light/chrome.inc:36
+msgid "Fecha"
+msgstr "तारीख"
+
+#: src/light/inspector.asm:55 src/light/menu.asm:92 src/light/views.asm:97
+msgid "Tamaño"
+msgstr "आकार"
+
+#: src/light/inspector.asm:47 src/light/chrome.inc:38
+#, c-format
+msgid "%u elementos"
+msgstr "%u आइटम"
+
+#: src/light/inspector.asm:48 src/light/chrome.inc:39
+msgid "1 elemento"
+msgstr "1 आइटम"
+
+#: src/light/chrome.inc:40
+#, c-format
+msgid "%u coincidencias"
+msgstr "%u मिलान"
+
+#: src/light/chrome.inc:41
+msgid "1 coincidencia"
+msgstr "1 मिलान"
+
+#: src/light/chrome.inc:42
+#, c-format
+msgid "%u seleccionados   ·   %u elementos"
+msgstr "%u चयनित   ·   %u आइटम"
+
+#: src/light/chrome.inc:43
+msgid "1 elemento seleccionado"
+msgstr "1 आइटम चयनित"
+
+#: src/light/chrome.inc:44
+#, c-format
+msgid "1 seleccionado   ·   %u elementos"
+msgstr "1 चयनित   ·   %u आइटम"
+
+#: src/light/chrome.inc:45
+msgid "Leyendo carpeta…"
+msgstr "फ़ोल्डर पढ़ा जा रहा है…"
+
+#: src/light/chrome.inc:46
+msgid "Operación en curso   ·   Esc para cancelar"
+msgstr "कार्रवाई जारी   ·   रद्द करने के लिए Esc"
+
+#: src/light/chrome.inc:47
+#, c-format
+msgid "%u imágenes"
+msgstr "%u छवियाँ"
+
+#: src/light/chrome.inc:48
+msgid "1 imagen"
+msgstr "1 छवि"
+
+#: src/light/chrome.inc:49
+#, c-format
+msgid "%u seleccionadas   ·   %u imágenes"
+msgstr "%u चयनित   ·   %u छवियाँ"
+
+#: src/light/chrome.inc:50
+#, c-format
+msgid "1 seleccionada   ·   %u imágenes"
+msgstr "1 चयनित   ·   %u छवियाँ"
+
+#: src/light/chrome.inc:51
+msgid "1 imagen seleccionada"
+msgstr "1 छवि चयनित"
+
+#: src/light/chrome.inc:52
+#, c-format
+msgid "%u imágenes coinciden"
+msgstr "%u छवियाँ मेल खाती हैं"
+
+#: src/light/chrome.inc:53
+msgid "1 imagen coincide"
+msgstr "1 छवि मेल खाती है"
+
+#: src/light/pointer.inc:17
+msgid "Atrás   Alt+←"
+msgstr "पीछे   Alt+←"
+
+#: src/light/pointer.inc:18
+msgid "Adelante   Alt+→"
+msgstr "आगे   Alt+→"
+
+#: src/light/pointer.inc:19
+msgid "Ir a Inicio   Alt+Inicio"
+msgstr "होम पर जाएँ   Alt+Home"
+
+#: src/light/pointer.inc:20
+msgid "Subir un nivel   Alt+↑"
+msgstr "एक स्तर ऊपर   Alt+↑"
+
+#: src/light/pointer.inc:21
+msgid "Editar la ruta   Ctrl+L"
+msgstr "पथ संपादित करें   Ctrl+L"
+
+#: src/light/pointer.inc:22
+msgid "Alternar favorito   Ctrl+D"
+msgstr "पसंदीदा टॉगल करें   Ctrl+D"
+
+#: src/light/pointer.inc:23
+msgid "Quitar de favoritos   Ctrl+D"
+msgstr "पसंदीदा से हटाएँ   Ctrl+D"
+
+#: src/light/pointer.inc:24
+msgid "Mostrar u ocultar Lugares   F9"
+msgstr "स्थान दिखाएँ या छिपाएँ   F9"
+
+#: src/light/pointer.inc:25
+msgid "Filtrar por nombre   Ctrl+F"
+msgstr "नाम से फ़िल्टर करें   Ctrl+F"
+
+#: src/light/pointer.inc:26
+msgid "Mostrar u ocultar detalles   F4"
+msgstr "विवरण दिखाएँ या छिपाएँ   F4"
+
+#: src/light/pointer.inc:27
+msgid "Ver como iconos   Ctrl+1"
+msgstr "आइकन के रूप में देखें   Ctrl+1"
+
+#: src/light/pointer.inc:28
+msgid "Ver como lista   Ctrl+2"
+msgstr "सूची के रूप में देखें   Ctrl+2"
+
+#: src/light/pointer.inc:29
+msgid "Ver solo imágenes, también de subcarpetas   Ctrl+3"
+msgstr "केवल छवियाँ देखें, उप-फ़ोल्डरों की भी   Ctrl+3"
+
+#: src/light/pointer.inc:30
+msgid "Más opciones"
+msgstr "अधिक विकल्प"
+
+#: src/light/pointer.inc:31
+msgid "Nueva pestaña   Ctrl+T"
+msgstr "नया टैब   Ctrl+T"
+
+#: src/light/pointer.inc:32
+msgid "Pestaña siguiente   Ctrl+Tab"
+msgstr "अगला टैब   Ctrl+Tab"
+
+#: src/light/pointer.inc:33
+msgid "Dividir o unir paneles   F3"
+msgstr "पैनल बाँटें या जोड़ें   F3"
+
+#: src/light/pointer.inc:34
+msgid "Activar panel izquierdo"
+msgstr "बायाँ पैनल सक्रिय करें"
+
+#: src/light/pointer.inc:35
+msgid "Activar panel derecho"
+msgstr "दायाँ पैनल सक्रिय करें"
+
+#: src/light/pointer.inc:36
+msgid "Ordenar archivos"
+msgstr "फ़ाइलें क्रमित करें"
+
+#: src/light/pointer.inc:37
+msgid "Crear o pegar"
+msgstr "बनाएँ या चिपकाएँ"
+
+#: src/light/pointer.inc:38
+msgid "Actualizar   F5"
+msgstr "रीफ़्रेश करें   F5"
+
+#: src/light/pointer.inc:39
+msgid "Copiar ruta   Ctrl+Mayús+C"
+msgstr "पथ कॉपी करें   Ctrl+Shift+C"
+
+#: src/light/pointer.inc:40
+msgid "Minimizar"
+msgstr "छोटा करें"
+
+#: src/light/pointer.inc:41
+msgid "Maximizar o restaurar"
+msgstr "बड़ा या पुनर्स्थापित करें"
+
+#: src/light/pointer.inc:42
+msgid "Cerrar   Ctrl+Q"
+msgstr "बंद करें   Ctrl+Q"
+
+#: src/light/menu.asm:39 src/light/pointer.inc:43
+msgid "Quitar de favoritos"
+msgstr "पसंदीदा से हटाएँ"
+
+#: src/light/pointer.inc:44
+msgid "Cerrar el visor   Esc"
+msgstr "दर्शक बंद करें   Esc"
+
+#: src/light/pointer.inc:45
+msgid "Imagen anterior   ←"
+msgstr "पिछली छवि   ←"
+
+#: src/light/pointer.inc:46
+msgid "Imagen siguiente   →"
+msgstr "अगली छवि   →"
+
+#: src/light/pointer.inc:47
+msgid "Ajustar a la ventana   0"
+msgstr "विंडो में फ़िट करें   0"
+
+#: src/light/pointer.inc:48
+msgid "Acercar   +"
+msgstr "ज़ूम इन   +"
+
+#: src/light/pointer.inc:49
+msgid "Alejar   −"
+msgstr "ज़ूम आउट   −"
+
+#: src/light/pointer.inc:50
+msgid "Girar   R"
+msgstr "घुमाएँ   R"
+
+#: src/light/pointer.inc:51
+msgid "Pantalla completa   F"
+msgstr "पूर्ण स्क्रीन   F"
+
+#: src/light/pointer.inc:52
+msgid "Abrir en el visor   Intro"
+msgstr "दर्शक में खोलें   Enter"
+
+#: src/light/pointer.inc:53
+msgid "Menos niveles de subcarpetas   Alt+−"
+msgstr "उप-फ़ोल्डर के कम स्तर   Alt+−"
+
+#: src/light/pointer.inc:54
+msgid "Más niveles de subcarpetas   Alt++"
+msgstr "उप-फ़ोल्डर के अधिक स्तर   Alt++"
+
+#: src/light/pointer.inc:55
+msgid "Salir de la galería   Esc"
+msgstr "गैलरी से बाहर निकलें   Esc"
+
+#: src/light/workspaces.inc:23
+msgid "Puedes tener hasta ocho pestañas abiertas."
+msgstr "आप अधिकतम आठ टैब खुले रख सकते हैं।"
+
+#: src/light/workspaces.inc:24
+msgid "Selecciona una carpeta para abrirla en otra pestaña."
+msgstr "दूसरे टैब में खोलने के लिए कोई फ़ोल्डर चुनें।"
+
+#: src/light/workspaces.inc:25
+msgid "Panel dividido"
+msgstr "विभाजित पैनल"
+
+#: src/light/workspaces.inc:26
+msgid "Paneles"
+msgstr "पैनल"
+
+#: src/light/drop.inc:5
+msgid "Copiar aquí"
+msgstr "यहाँ कॉपी करें"
+
+#: src/light/drop.inc:6
+msgid "Arrastra para copiar"
+msgstr "कॉपी हेतु खींचें"
+
+#: src/light/drop.inc:7
+msgid "No se pudo aceptar la selección. Usa archivos locales."
+msgstr "चयन स्वीकार नहीं हो सका। स्थानीय फ़ाइलें उपयोग करें।"
+
+#: src/light/drop.inc:8
+msgid "La selección cambió durante el arrastre."
+msgstr "खींचने के दौरान चयन बदल गया।"
+
+#: src/light/sidebar.asm:42 src/light/activity.inc:20
+msgid "Recientes"
+msgstr "हालिया"
+
+#: src/light/sidebar.asm:40 src/light/activity.inc:21
+msgid "Visitas"
+msgstr "विज़िट"
+
+#: src/light/activity.inc:22
+msgid "Cerrar"
+msgstr "बंद करें"
+
+#: src/light/activity.inc:23
+msgid "Últimos 7 días"
+msgstr "पिछले 7 दिन"
+
+#: src/light/activity.inc:24
+msgid "Por carpeta"
+msgstr "फ़ोल्डरवार"
+
+#: src/light/activity.inc:25
+msgid "Historial"
+msgstr "इतिहास"
+
+#: src/light/activity.inc:26
+#, c-format
+msgid "%u visitas"
+msgstr "%u विज़िट"
+
+#: src/light/activity.inc:27
+msgid "1 visita"
+msgstr "1 विज़िट"
+
+#: src/light/activity.inc:28
+msgid "Sin visitas en este período"
+msgstr "इस अवधि में कोई विज़िट नहीं"
+
+#: src/light/activity.inc:29
+msgid "Reanudar"
+msgstr "फिर शुरू करें"
+
+#: src/light/activity.inc:30
+msgid "Pausar"
+msgstr "रोकें"
+
+#: src/light/activity.inc:31
+msgid "Borrar historial"
+msgstr "इतिहास मिटाएँ"
+
+#: src/light/activity.inc:32
+#, c-format
+msgid "Límite · %u"
+msgstr "सीमा · %u"
+
+#: src/light/activity.inc:33
+#, c-format
+msgid "%u guardadas"
+msgstr "%u सहेजी गईं"
+
+#: src/light/activity.inc:34
+msgid "1 guardada"
+msgstr "1 सहेजी गई"
+
+#: src/light/appearance.asm:360 src/light/transfer.asm:37 src/light/activity.inc:37
+msgid "Cancelar"
+msgstr "रद्द करें"
+
+#: src/light/appearance.asm:361 src/light/activity.inc:38
+msgid "Guardar"
+msgstr "सहेजें"
+
+#: src/light/activity.inc:39
+msgid "Confirmar"
+msgstr "पुष्टि करें"
+
+#: src/light/activity.inc:40
+msgid "Límite de visitas"
+msgstr "विज़िट सीमा"
+
+#: src/light/activity.inc:41
+msgid "Escribe un número entre 1 y 1.000.000. El valor inicial es 50.000."
+msgstr "1 से 10,00,000 के बीच कोई संख्या लिखें। आरंभिक मान 50,000 है।"
+
+#: src/light/activity.inc:42
+msgid "Elige un límite entre 1 y 1.000.000."
+msgstr "1 से 10,00,000 के बीच सीमा चुनें।"
+
+#: src/light/activity.inc:44
+msgid "¿Borrar el historial de visitas?"
+msgstr "विज़िट इतिहास मिटाएँ?"
+
+#: src/light/activity.inc:45
+msgid "Se eliminarán todos los registros. Tus carpetas y archivos se conservan."
+msgstr "सभी रिकॉर्ड हटा दिए जाएँगे। आपके फ़ोल्डर और फ़ाइलें सुरक्षित रहेंगे।"
+
+#: src/light/activity.inc:46
+msgid "¿Reducir el historial?"
+msgstr "इतिहास छोटा करें?"
+
+#: src/light/activity.inc:47
+#, c-format
+msgid "Se conservarán las %u visitas más recientes. Se perderán %u registros."
+msgstr "सबसे हाल की %u विज़िट रखी जाएँगी। %u रिकॉर्ड हट जाएँगे।"
+
+#: src/light/activity.inc:48
+msgid "No se pudo acceder al historial de visitas."
+msgstr "विज़िट इतिहास तक नहीं पहुँचा जा सका।"
+
+#: src/light/activity.inc:49
+msgid "En pausa"
+msgstr "रुका हुआ"
+
+#: src/light/viewer.inc:12
+#, c-format
+msgid "%u de %u"
+msgstr "%2$u में से %1$u"
+
+#: src/light/viewer.inc:13
+msgid "←  →  Recorrer     Rueda  Ampliar     Supr  Papelera     Esc  Volver"
+msgstr "←  →  ब्राउज़     व्हील  ज़ूम     Delete  रद्दी     Esc  वापस"
+
+#: src/light/viewer.inc:14
+msgid "Intro  Abrir     ←  →  Recorrer     Espacio  Cerrar"
+msgstr "Enter  खोलें     ←  →  ब्राउज़     Space  बंद करें"
+
+#: src/light/gallery.inc:7
+msgid "Subcarpetas"
+msgstr "उप-फ़ोल्डर"
+
+#: src/light/gallery.inc:8
+msgid "Todas"
+msgstr "सभी"
+
+#: src/light/gallery.inc:9
+msgid "Ninguna"
+msgstr "कोई नहीं"
+
+#: src/light/gallery.inc:10
+msgid "1 nivel"
+msgstr "1 स्तर"
+
+#: src/light/gallery.inc:11
+#, c-format
+msgid "%u niveles"
+msgstr "%u स्तर"
+
+#: src/light/wayland.asm:35
+msgid "Wayland no proporcionó una superficie y memoria compartida."
+msgstr "Wayland ने सतह और साझा मेमोरी उपलब्ध नहीं कराई।"
+
+#: src/light/wayland.asm:36
+msgid "No se pudo reservar el búfer de dibujo de Wayland."
+msgstr "Wayland का ड्रॉइंग बफ़र आवंटित नहीं हो सका।"
+
+#: src/light/wayland.asm:37
+msgid "Se perdió la conexión con el compositor Wayland."
+msgstr "Wayland कंपोज़िटर से कनेक्शन टूट गया।"
+
+#: src/light/views.asm:98
+msgid "Modificación"
+msgstr "संशोधन"
+
+#: src/light/views.asm:105
+msgid "Aún no hay accesos directos"
+msgstr "अभी कोई शॉर्टकट नहीं है"
+
+#: src/light/views.asm:106
+msgid "Haz clic derecho en un archivo o carpeta y elige «Agregar a accesos directos»."
+msgstr "किसी फ़ाइल या फ़ोल्डर पर दायाँ क्लिक करें और “शॉर्टकट में जोड़ें” चुनें।"
+
+#: src/light/views.asm:107
+msgid "La carpeta está vacía"
+msgstr "फ़ोल्डर खाली है"
+
+#: src/light/views.asm:108
+msgid "Pulsa Ctrl+Mayús+N para crear una carpeta"
+msgstr "फ़ोल्डर बनाने के लिए Ctrl+Shift+N दबाएँ"
+
+#: src/light/views.asm:109
+msgid "Sin coincidencias"
+msgstr "कोई मिलान नहीं"
+
+#: src/light/views.asm:110
+msgid "Prueba con otro nombre o pulsa Esc para salir del filtro"
+msgstr "दूसरा नाम आज़माएँ या फ़िल्टर से निकलने के लिए Esc दबाएँ"
+
+#: src/light/views.asm:111
+msgid "No hay imágenes"
+msgstr "कोई छवि नहीं"
+
+#: src/light/views.asm:112
+msgid "Prueba con más subcarpetas (Alt++) o pulsa Esc para salir de la galería"
+msgstr "अधिक उप-फ़ोल्डर आज़माएँ (Alt++) या गैलरी से निकलने के लिए Esc दबाएँ"
+
+#: src/light/views.asm:113
+msgid "Tampoco en sus subcarpetas. Pulsa Esc para salir de la galería"
+msgstr "उप-फ़ोल्डरों में भी नहीं। गैलरी से निकलने के लिए Esc दबाएँ"
+
+#: src/light/views.asm:114
+msgid "Leyendo la carpeta…"
+msgstr "फ़ोल्डर पढ़ा जा रहा है…"
+
+#: src/light/model.asm:76
+msgid "La carpeta cambió durante la lectura. Pulsa F5 para actualizar."
+msgstr "पढ़ते समय फ़ोल्डर बदल गया। रीफ़्रेश करने के लिए F5 दबाएँ।"
+
+#: src/light/model.asm:78
+msgid "La selección cambió en el disco. Vuelve a seleccionar los archivos."
+msgstr "डिस्क पर चयन बदल गया। फ़ाइलें फिर से चुनें।"
+
+#: src/light/model.asm:79
+#, c-format
+msgid "No se pudo leer la carpeta completa. %s"
+msgstr "पूरा फ़ोल्डर नहीं पढ़ा जा सका। %s"
+
+#: src/light/model.asm:80
+msgid "No se pudo registrar la visita. Revisa el almacenamiento local."
+msgstr "विज़िट दर्ज नहीं हो सकी। स्थानीय स्टोरेज जाँचें।"
+
+#: src/light/model.asm:81
+msgid "La carpeta ya no existe."
+msgstr "फ़ोल्डर अब मौजूद नहीं है।"
+
+#: src/light/model.asm:82
+msgid "No tienes permiso para leer todo el contenido de esta carpeta."
+msgstr "आपको इस फ़ोल्डर की पूरी सामग्री पढ़ने की अनुमति नहीं है।"
+
+#: src/light/model.asm:83
+msgid "La ruta no corresponde a una carpeta."
+msgstr "यह पथ किसी फ़ोल्डर का नहीं है।"
+
+#: src/light/model.asm:84 src/fs.asm:120
+msgid "La ruta contiene un bucle de enlaces simbólicos."
+msgstr "पथ में सिम्बॉलिक लिंक का चक्र है।"
+
+#: src/light/search.inc:15
+msgid "Resultados parciales. Se alcanzó el límite de búsqueda. Prueba en una subcarpeta."
+msgstr "आंशिक परिणाम। खोज सीमा पूरी हो गई। किसी उप-फ़ोल्डर में आज़माएँ।"
+
+#: src/light/search.inc:16
+msgid "Resultados parciales. No se pudo leer alguna subcarpeta."
+msgstr "आंशिक परिणाम। कुछ उप-फ़ोल्डर नहीं पढ़े जा सके।"
+
+#: src/light/search.inc:17
+msgid "Algunas subcarpetas no se actualizarán automáticamente. Pulsa F5 para revisar los cambios."
+msgstr "कुछ उप-फ़ोल्डर अपने-आप अपडेट नहीं होंगे। बदलाव देखने के लिए F5 दबाएँ।"
+
+msgid "Filtrar por nombre…"
+msgstr "नाम से फ़िल्टर करें…"
+
+msgid "Buscar en subcarpetas…"
+msgstr "उप-फ़ोल्डरों में खोजें…"
+
+msgid "Crear"
+msgstr "बनाएँ"
+
+msgid "Renombrar"
+msgstr "नाम बदलें"
+
+msgid "Mover"
+msgstr "ले जाएँ"
+
+msgid "Puedes recuperar los archivos desde la papelera."
+msgstr "आप रद्दी से फ़ाइलें वापस पा सकते हैं।"
+
+msgid "Usa texto de una sola línea y una longitud válida."
+msgstr "मान्य लंबाई वाला एक-पंक्ति पाठ उपयोग करें।"
+
+msgid "El portapapeles no está disponible."
+msgstr "क्लिपबोर्ड उपलब्ध नहीं है।"
+
+#: src/light/menu.asm:40
+msgid "Cerrar ventana"
+msgstr "विंडो बंद करें"
+
+#: src/light/menu.asm:41
+msgid "Abrir segundo panel"
+msgstr "दूसरा पैनल खोलें"
+
+#: src/light/menu.asm:42 src/light/menu.asm:244
+msgid "Salir de la galería"
+msgstr "गैलरी से बाहर निकलें"
+
+#: src/light/menu.asm:43
+msgid "Atajos"
+msgstr "कुंजी शॉर्टकट"
+
+#: src/light/menu.asm:44 src/light/menu.asm:191 src/light/menu.asm:224
+msgid "Esc"
+msgstr "Esc"
+
+#: src/light/menu.asm:79 src/light/menu.asm:186
+msgid "Nueva carpeta"
+msgstr "नया फ़ोल्डर"
+
+#: src/light/menu.asm:79 src/light/menu.asm:186
+msgid "Ctrl+Mayús+N"
+msgstr "Ctrl+Shift+N"
+
+#: src/light/menu.asm:80 src/light/menu.asm:187
+msgid "Nuevo archivo"
+msgstr "नई फ़ाइल"
+
+#: src/light/menu.asm:80 src/light/menu.asm:187
+msgid "Ctrl+N"
+msgstr "Ctrl+N"
+
+#: src/light/menu.asm:81 src/light/menu.asm:96 src/light/menu.asm:176
+msgid "Ctrl+T"
+msgstr "Ctrl+T"
+
+#: src/light/menu.asm:82 src/light/menu.asm:123 src/light/menu.asm:198
+msgid "Pegar"
+msgstr "चिपकाएँ"
+
+#: src/light/menu.asm:82 src/light/menu.asm:123 src/light/menu.asm:198
+msgid "Ctrl+V"
+msgstr "Ctrl+V"
+
+#: src/light/menu.asm:83 src/light/menu.asm:117
+msgid "Abrir con Code"
+msgstr "Code से खोलें"
+
+#: src/light/menu.asm:84 src/light/menu.asm:118
+msgid "Abrir terminal aquí"
+msgstr "यहाँ टर्मिनल खोलें"
+
+#: src/light/menu.asm:85 src/light/menu.asm:119
+msgid "Ver imágenes"
+msgstr "छवियाँ देखें"
+
+#: src/light/menu.asm:85 src/light/menu.asm:236
+msgid "Ctrl+G"
+msgstr "Ctrl+G"
+
+#: src/light/menu.asm:86 src/light/menu.asm:104 src/light/menu.asm:212
+msgid "Mostrar ocultos"
+msgstr "छिपे आइटम दिखाएँ"
+
+#: src/light/menu.asm:86 src/light/menu.asm:104 src/light/menu.asm:212
+msgid "Ctrl+H"
+msgstr "Ctrl+H"
+
+#: src/light/menu.asm:87 src/light/menu.asm:102 src/light/menu.asm:174
+msgid "Actualizar"
+msgstr "रीफ़्रेश करें"
+
+#: src/light/menu.asm:87 src/light/menu.asm:102 src/light/menu.asm:174
+msgid "F5"
+msgstr "F5"
+
+#: src/light/menu.asm:91
+msgid "Fecha de modificación"
+msgstr "संशोधन तारीख"
+
+#: src/light/menu.asm:93
+msgid "Descendente"
+msgstr "अवरोही"
+
+#: src/light/menu.asm:97 src/light/menu.asm:177
+msgid "Cerrar pestaña"
+msgstr "टैब बंद करें"
+
+#: src/light/menu.asm:97 src/light/menu.asm:177
+msgid "Ctrl+W"
+msgstr "Ctrl+W"
+
+#: src/light/menu.asm:98 src/light/menu.asm:181
+msgid "Vista dividida"
+msgstr "विभाजित दृश्य"
+
+#: src/light/menu.asm:98 src/light/menu.asm:181
+msgid "F3"
+msgstr "F3"
+
+#: src/light/menu.asm:99 src/light/menu.asm:182
+msgid "Cambiar de panel"
+msgstr "पैनल बदलें"
+
+#: src/light/menu.asm:99 src/light/menu.asm:182
+msgid "F6"
+msgstr "F6"
+
+#: src/light/menu.asm:100 src/light/menu.asm:169
+msgid "Buscar en subcarpetas"
+msgstr "उप-फ़ोल्डरों में खोजें"
+
+#: src/light/menu.asm:100 src/light/menu.asm:169
+msgid "Ctrl+Mayús+F"
+msgstr "Ctrl+Shift+F"
+
+#: src/light/menu.asm:101 src/light/menu.asm:190
+msgid "Deshacer"
+msgstr "पूर्ववत करें"
+
+#: src/light/menu.asm:101 src/light/menu.asm:190
+msgid "Ctrl+Z"
+msgstr "Ctrl+Z"
+
+#: src/light/menu.asm:103
+msgid "Añadir a favoritos"
+msgstr "पसंदीदा में जोड़ें"
+
+#: src/light/menu.asm:103 src/light/menu.asm:183
+msgid "Ctrl+D"
+msgstr "Ctrl+D"
+
+#: src/light/menu.asm:105 src/light/menu.asm:213
+msgid "Panel lateral"
+msgstr "साइड पैनल"
+
+#: src/light/menu.asm:105 src/light/menu.asm:213
+msgid "F9"
+msgstr "F9"
+
+#: src/light/inspector.asm:36 src/light/menu.asm:106 src/light/menu.asm:126
+msgid "Detalles"
+msgstr "विवरण"
+
+#: src/light/inspector.asm:37 src/light/menu.asm:106 src/light/menu.asm:126
+msgid "F4"
+msgstr "F4"
+
+#: src/light/appearance.asm:574 src/light/menu.asm:107 src/light/menu.asm:206
+msgid "Apariencia"
+msgstr "रूप-रंग"
+
+#: src/light/menu.asm:107 src/light/menu.asm:206
+msgid "Ctrl+,"
+msgstr "Ctrl+,"
+
+#: src/light/menu.asm:108
+msgid "Idioma"
+msgstr "भाषा"
+
+#: src/light/menu.asm:109
+msgid "Atajos y gestos"
+msgstr "कुंजी शॉर्टकट और जेस्चर"
+
+#: src/light/menu.asm:109 src/light/menu.asm:222
+msgid "F1"
+msgstr "F1"
+
+#: src/light/menu.asm:110
+msgid "Salir"
+msgstr "बाहर निकलें"
+
+#: src/light/menu.asm:110 src/light/menu.asm:184
+msgid "Ctrl+Q"
+msgstr "Ctrl+Q"
+
+#: src/light/menu.asm:113 src/light/menu.asm:166
+msgid "Abrir"
+msgstr "खोलें"
+
+#: src/light/menu.asm:113 src/light/menu.asm:166 src/light/menu.asm:227
+msgid "Intro"
+msgstr "Enter"
+
+#: src/light/menu.asm:114 src/light/menu.asm:180
+msgid "Abrir en otra pestaña"
+msgstr "दूसरे टैब में खोलें"
+
+#: src/light/menu.asm:114 src/light/menu.asm:180
+msgid "Clic central"
+msgstr "मध्य क्लिक"
+
+#: src/light/menu.asm:115
+msgid "Abrir ubicación"
+msgstr "स्थान खोलें"
+
+#: src/light/menu.asm:116
+msgid "Agregar a accesos directos"
+msgstr "शॉर्टकट में जोड़ें"
+
+#: src/light/menu.asm:120
+msgid "Abrir con otra aplicación"
+msgstr "अन्य ऐप से खोलें"
+
+#: src/light/menu.asm:121 src/light/menu.asm:196
+msgid "Copiar"
+msgstr "कॉपी करें"
+
+#: src/light/menu.asm:121 src/light/menu.asm:196
+msgid "Ctrl+C"
+msgstr "Ctrl+C"
+
+#: src/light/menu.asm:122 src/light/menu.asm:197
+msgid "Cortar"
+msgstr "काटें"
+
+#: src/light/menu.asm:122 src/light/menu.asm:197
+msgid "Ctrl+X"
+msgstr "Ctrl+X"
+
+#: src/light/inspector.asm:71 src/light/menu.asm:124 src/light/menu.asm:199
+msgid "Copiar ruta"
+msgstr "पथ कॉपी करें"
+
+#: src/light/menu.asm:124 src/light/menu.asm:199
+msgid "Ctrl+Mayús+C"
+msgstr "Ctrl+Shift+C"
+
+#: src/light/menu.asm:125 src/light/menu.asm:188
+msgid "Cambiar nombre"
+msgstr "नाम बदलें"
+
+#: src/light/menu.asm:125 src/light/menu.asm:188
+msgid "F2"
+msgstr "F2"
+
+#: src/light/menu.asm:127 src/light/menu.asm:189 src/light/menu.asm:243
+msgid "Mover a la papelera"
+msgstr "रद्दी में डालें"
+
+#: src/light/menu.asm:127 src/light/menu.asm:189 src/light/menu.asm:243
+msgid "Supr"
+msgstr "Delete"
+
+#: src/light/menu.asm:131
+msgid "Inglés"
+msgstr "अंग्रेज़ी"
+
+#: src/light/menu.asm:132
+msgid "Chino"
+msgstr "चीनी"
+
+#: src/light/menu.asm:133
+msgid "Hindi"
+msgstr "हिन्दी"
+
+#: src/light/menu.asm:134
+msgid "Español"
+msgstr "स्पेनिश"
+
+#: src/light/menu.asm:135
+msgid "Árabe"
+msgstr "अरबी"
+
+#: src/light/menu.asm:136
+msgid "Francés"
+msgstr "फ़्रेंच"
+
+#: src/light/menu.asm:137
+msgid "Bengalí"
+msgstr "बांग्ला"
+
+#: src/light/menu.asm:138
+msgid "Portugués"
+msgstr "पुर्तगाली"
+
+#: src/light/menu.asm:139
+msgid "Ruso"
+msgstr "रूसी"
+
+#: src/light/menu.asm:140
+msgid "Indonesio"
+msgstr "इंडोनेशियाई"
+
+#: src/light/inspector.asm:73 src/light/menu.asm:167
+msgid "Editar ruta"
+msgstr "पथ संपादित करें"
+
+#: src/light/menu.asm:167
+msgid "Ctrl+L"
+msgstr "Ctrl+L"
+
+#: src/light/menu.asm:168
+msgid "Filtrar esta carpeta"
+msgstr "यह फ़ोल्डर फ़िल्टर करें"
+
+#: src/light/menu.asm:168 src/light/menu.asm:240
+msgid "Ctrl+F"
+msgstr "Ctrl+F"
+
+#: src/light/menu.asm:170
+msgid "Ir a los resultados"
+msgstr "परिणामों पर जाएँ"
+
+#: src/light/menu.asm:170
+msgid "Tab o ↓"
+msgstr "Tab या ↓"
+
+#: src/light/menu.asm:171
+msgid "Atrás y adelante"
+msgstr "पीछे और आगे"
+
+#: src/light/menu.asm:171
+msgid "Alt+← / →"
+msgstr "Alt+← / →"
+
+#: src/light/menu.asm:172
+msgid "Subir un nivel"
+msgstr "एक स्तर ऊपर"
+
+#: src/light/menu.asm:172
+msgid "Alt+↑"
+msgstr "Alt+↑"
+
+#: src/light/menu.asm:173
+msgid "Ir al inicio"
+msgstr "होम पर जाएँ"
+
+#: src/light/menu.asm:173
+msgid "Alt+Inicio"
+msgstr "Alt+Home"
+
+#: src/light/menu.asm:178
+msgid "Pestaña siguiente"
+msgstr "अगला टैब"
+
+#: src/light/menu.asm:178
+msgid "Ctrl+Tab"
+msgstr "Ctrl+Tab"
+
+#: src/light/menu.asm:179
+msgid "Pestaña anterior"
+msgstr "पिछला टैब"
+
+#: src/light/menu.asm:179
+msgid "Ctrl+Mayús+Tab"
+msgstr "Ctrl+Shift+Tab"
+
+#: src/light/menu.asm:183
+msgid "Alternar favorito"
+msgstr "पसंदीदा टॉगल करें"
+
+#: src/light/menu.asm:184
+msgid "Salir de Faro"
+msgstr "Faro से बाहर निकलें"
+
+#: src/light/menu.asm:191
+msgid "Cancelar operación"
+msgstr "कार्रवाई रद्द करें"
+
+#: src/light/menu.asm:192
+msgid "Seleccionar todo"
+msgstr "सभी चुनें"
+
+#: src/light/menu.asm:192
+msgid "Ctrl+A"
+msgstr "Ctrl+A"
+
+#: src/light/menu.asm:193
+msgid "Quitar selección"
+msgstr "चयन हटाएँ"
+
+#: src/light/menu.asm:193
+msgid "Ctrl+Mayús+A"
+msgstr "Ctrl+Shift+A"
+
+#: src/light/menu.asm:194
+msgid "Menú contextual"
+msgstr "संदर्भ मेनू"
+
+#: src/light/menu.asm:194 src/light/menu.asm:237
+msgid "Clic derecho"
+msgstr "दायाँ क्लिक"
+
+#: src/light/menu.asm:200
+msgid "Alternar selección"
+msgstr "चयन टॉगल करें"
+
+#: src/light/menu.asm:200
+msgid "Ctrl+clic"
+msgstr "Ctrl+क्लिक"
+
+#: src/light/menu.asm:201
+msgid "Elegir un intervalo"
+msgstr "रेंज चुनें"
+
+#: src/light/menu.asm:201
+msgid "Mayús+clic"
+msgstr "Shift+क्लिक"
+
+#: src/light/menu.asm:202
+msgid "Recorrer los archivos"
+msgstr "फ़ाइलों में घूमें"
+
+#: src/light/menu.asm:202
+msgid "Flechas"
+msgstr "तीर कुंजियाँ"
+
+#: src/light/menu.asm:203
+msgid "Primer elemento"
+msgstr "पहला आइटम"
+
+#: src/light/menu.asm:203
+msgctxt "tecla"
+msgid "Inicio"
+msgstr "Home"
+
+#: src/light/menu.asm:204
+msgid "Último elemento"
+msgstr "अंतिम आइटम"
+
+#: src/light/menu.asm:204
+msgctxt "tecla"
+msgid "Fin"
+msgstr "End"
+
+#: src/light/menu.asm:207
+msgid "Vista de iconos"
+msgstr "आइकन दृश्य"
+
+#: src/light/menu.asm:207
+msgid "Ctrl+1"
+msgstr "Ctrl+1"
+
+#: src/light/menu.asm:208
+msgid "Vista de lista"
+msgstr "सूची दृश्य"
+
+#: src/light/menu.asm:208
+msgid "Ctrl+2"
+msgstr "Ctrl+2"
+
+#: src/light/menu.asm:209
+msgid "Vista de imágenes"
+msgstr "छवि दृश्य"
+
+#: src/light/menu.asm:209
+msgid "Ctrl+3"
+msgstr "Ctrl+3"
+
+#: src/light/menu.asm:210
+msgid "Tamaño de iconos"
+msgstr "आइकन आकार"
+
+#: src/light/menu.asm:210
+msgid "Ctrl + (+) / (−)"
+msgstr "Ctrl + (+) / (−)"
+
+#: src/light/menu.asm:211
+msgid "Tamaño original"
+msgstr "मूल आकार"
+
+#: src/light/menu.asm:211
+msgid "Ctrl+0"
+msgstr "Ctrl+0"
+
+#: src/light/menu.asm:216
+msgid "Control siguiente"
+msgstr "अगला नियंत्रण"
+
+#: src/light/menu.asm:216
+msgid "Tab"
+msgstr "Tab"
+
+#: src/light/menu.asm:217
+msgid "Control anterior"
+msgstr "पिछला नियंत्रण"
+
+#: src/light/menu.asm:217
+msgid "Mayús+Tab"
+msgstr "Shift+Tab"
+
+#: src/light/menu.asm:218
+msgid "Activar un control"
+msgstr "नियंत्रण सक्रिय करें"
+
+#: src/light/menu.asm:218
+msgid "Intro o espacio"
+msgstr "Enter या Space"
+
+#: src/light/menu.asm:219
+msgid "Página anterior"
+msgstr "पिछला पृष्ठ"
+
+#: src/light/menu.asm:219
+msgid "Re Pág"
+msgstr "PgUp"
+
+#: src/light/menu.asm:220
+msgid "Página siguiente"
+msgstr "अगला पृष्ठ"
+
+#: src/light/menu.asm:220
+msgid "Av Pág"
+msgstr "PgDn"
+
+#: src/light/menu.asm:221
+msgid "Recorrer un menú"
+msgstr "मेनू में घूमें"
+
+#: src/light/menu.asm:221
+msgid "↑ / ↓"
+msgstr "↑ / ↓"
+
+#: src/light/menu.asm:222
+msgid "Abrir esta guía"
+msgstr "यह गाइड खोलें"
+
+#: src/light/menu.asm:223
+msgid "Cambiar de sección"
+msgstr "अनुभाग बदलें"
+
+#: src/light/menu.asm:223 src/light/menu.asm:228
+msgid "← / →"
+msgstr "← / →"
+
+#: src/light/menu.asm:224
+msgid "Cerrar la guía"
+msgstr "गाइड बंद करें"
+
+#: src/light/menu.asm:226
+msgid "Vista previa"
+msgstr "पूर्वावलोकन"
+
+#: src/light/menu.asm:226
+msgid "Espacio"
+msgstr "Space"
+
+#: src/light/menu.asm:227
+msgid "Abrir en el visor"
+msgstr "दर्शक में खोलें"
+
+#: src/light/menu.asm:228
+msgid "Anterior o siguiente"
+msgstr "पिछला या अगला"
+
+#: src/light/menu.asm:229
+msgid "Primera o última"
+msgstr "पहली या अंतिम"
+
+#: src/light/menu.asm:229
+msgid "Inicio / Fin"
+msgstr "Home / End"
+
+#: src/light/menu.asm:230
+msgid "Ajustar o tamaño real"
+msgstr "फ़िट या वास्तविक आकार"
+
+#: src/light/menu.asm:230
+msgid "0 / 1"
+msgstr "0 / 1"
+
+#: src/light/menu.asm:231
+msgid "Acercar o alejar"
+msgstr "ज़ूम इन या आउट"
+
+#: src/light/menu.asm:231
+msgid "+ / −"
+msgstr "+ / −"
+
+#: src/light/menu.asm:232
+msgid "Girar"
+msgstr "घुमाएँ"
+
+#: src/light/menu.asm:232
+msgid "R / Mayús+R"
+msgstr "R / Shift+R"
+
+#: src/light/menu.asm:233
+msgid "Pantalla completa"
+msgstr "पूर्ण स्क्रीन"
+
+#: src/light/menu.asm:233
+msgid "F o F11"
+msgstr "F या F11"
+
+#: src/light/menu.asm:234
+msgid "Volver a la carpeta"
+msgstr "फ़ोल्डर पर लौटें"
+
+#: src/light/menu.asm:236
+msgid "Abrir o cerrar la galería"
+msgstr "गैलरी खोलें या बंद करें"
+
+#: src/light/menu.asm:237
+msgid "Galería de una carpeta"
+msgstr "किसी फ़ोल्डर की गैलरी"
+
+#: src/light/menu.asm:238
+msgid "Menos subcarpetas"
+msgstr "कम उप-फ़ोल्डर"
+
+#: src/light/menu.asm:238
+msgid "Alt+−"
+msgstr "Alt+−"
+
+#: src/light/menu.asm:239
+msgid "Más subcarpetas"
+msgstr "अधिक उप-फ़ोल्डर"
+
+#: src/light/menu.asm:239
+msgid "Alt++"
+msgstr "Alt++"
+
+#: src/light/menu.asm:240
+msgid "Filtrar por nombre o ruta"
+msgstr "नाम या पथ से फ़िल्टर"
+
+#: src/light/menu.asm:241
+msgid "Miniaturas más grandes"
+msgstr "बड़े थंबनेल"
+
+#: src/light/menu.asm:241
+msgid "Ctrl+rueda"
+msgstr "Ctrl+व्हील"
+
+#: src/light/menu.asm:242
+msgid "Marcar sin vista previa"
+msgstr "बिना पूर्वावलोकन चुनें"
+
+#: src/light/menu.asm:242
+msgid "Ctrl+Espacio"
+msgstr "Ctrl+Space"
+
+#: src/light/menu.asm:268
+msgid "Explorar"
+msgstr "ब्राउज़ करें"
+
+#: src/light/menu.asm:268
+msgid "CARPETAS Y BÚSQUEDA"
+msgstr "फ़ोल्डर और खोज"
+
+#: src/light/menu.asm:268
+msgid "PESTAÑAS Y PANELES"
+msgstr "टैब और पैनल"
+
+#: src/light/menu.asm:269
+msgid "Ctrl+F filtra la carpeta actual. Ctrl+Mayús+F también busca en sus subcarpetas."
+msgstr "Ctrl+F मौजूदा फ़ोल्डर फ़िल्टर करता है। Ctrl+Shift+F उप-फ़ोल्डरों में भी खोजता है।"
+
+#: src/light/menu.asm:270
+msgid "Puedes omitir las tildes. Por ejemplo, «musica» encuentra «Música»."
+msgstr "आप उच्चारण चिह्न छोड़ सकते हैं। जैसे, “musica” से “Música” मिलता है।"
+
+#: src/light/inspector.asm:62 src/light/menu.asm:271
+msgid "Archivos"
+msgstr "फ़ाइलें"
+
+#: src/light/menu.asm:271
+msgid "OPERACIONES"
+msgstr "कार्रवाइयाँ"
+
+#: src/light/menu.asm:271
+msgid "PORTAPAPELES Y SELECCIÓN"
+msgstr "क्लिपबोर्ड और चयन"
+
+#: src/light/menu.asm:272
+msgid "Arrastra archivos al otro panel o desde otra aplicación para copiarlos."
+msgstr "कॉपी करने के लिए फ़ाइलें दूसरे पैनल में या किसी अन्य ऐप से खींचें।"
+
+#: src/light/menu.asm:273
+msgid "Arrastra desde un hueco para seleccionar. Usa Ctrl para sumar elementos."
+msgstr "चुनने के लिए खाली जगह से खींचें। आइटम जोड़ने के लिए Ctrl उपयोग करें।"
+
+#: src/light/inspector.asm:60 src/light/menu.asm:274
+msgid "Vista"
+msgstr "दृश्य"
+
+#: src/light/menu.asm:274
+msgid "ASPECTO Y PANELES"
+msgstr "रूप-रंग और पैनल"
+
+#: src/light/menu.asm:274
+msgid "CONTROLES Y AYUDA"
+msgstr "नियंत्रण और सहायता"
+
+#: src/light/menu.asm:275
+msgid "Elige color y densidad en Apariencia. Ajusta los iconos con Ctrl y la rueda."
+msgstr "रूप-रंग में रंग और घनत्व चुनें। Ctrl और व्हील से आइकन का आकार बदलें।"
+
+#: src/light/menu.asm:276
+msgid "Para ordenar la carpeta, pulsa Nombre, Fecha o Tamaño."
+msgstr "फ़ोल्डर क्रमित करने के लिए नाम, तारीख या आकार दबाएँ।"
+
+#: src/light/inspector.asm:68 src/light/menu.asm:277
+msgid "Imágenes"
+msgstr "छवियाँ"
+
+#: src/light/menu.asm:277
+msgid "VISOR"
+msgstr "दर्शक"
+
+#: src/light/menu.asm:277
+msgid "GALERÍA"
+msgstr "गैलरी"
+
+#: src/light/menu.asm:278
+msgid "El botón Imágenes, junto a Iconos y Lista, reúne también las subcarpetas."
+msgstr "आइकन और सूची के पास का छवियाँ बटन उप-फ़ोल्डर भी शामिल करता है।"
+
+#: src/light/menu.asm:279
+msgid "El control Subcarpetas de la barra fija cuántos niveles se recorren."
+msgstr "पट्टी का उप-फ़ोल्डर नियंत्रण तय करता है कि कितने स्तर देखे जाएँ।"
+
+msgid "Nombre de la carpeta"
+msgstr "फ़ोल्डर का नाम"
+
+msgid "Nombre del archivo"
+msgstr "फ़ाइल का नाम"
+
+msgid "Nuevo nombre"
+msgstr "नया नाम"
+
+#, c-format
+msgid "¿Mover «%s» a la papelera?"
+msgstr "“%s” को रद्दी में डालें?"
+
+#, c-format
+msgid "¿Mover los %u elementos seleccionados a la papelera?"
+msgstr "चयनित %u आइटम रद्दी में डालें?"
+
+msgid "Usa un nombre de 1 a 255 bytes, sin / y distinto de . y .."
+msgstr "1 से 255 बाइट का नाम उपयोग करें, जिसमें / न हो और जो . या .. न हो"
+
+msgid "Selecciona un solo elemento para cambiar su nombre."
+msgstr "नाम बदलने के लिए केवल एक आइटम चुनें।"
+
+msgid "Selecciona uno o más elementos."
+msgstr "एक या अधिक आइटम चुनें।"
+
+msgid "El portapapeles no contiene archivos locales para pegar."
+msgstr "क्लिपबोर्ड में चिपकाने के लिए कोई स्थानीय फ़ाइल नहीं है।"
+
+msgid "Usa rutas locales absolutas, sin repeticiones ni componentes relativos."
+msgstr "पूर्ण स्थानीय पथ उपयोग करें, बिना दोहराव या सापेक्ष घटकों के।"
+
+#, c-format
+msgid "Nuevo nombre en «%s»"
+msgstr "“%s” में नया नाम"
+
+msgid "El origen cambió o ya no está disponible. Vuelve a seleccionarlo."
+msgstr "स्रोत बदल गया या अब उपलब्ध नहीं है। उसे फिर से चुनें।"
+
+msgid "La carpeta cambió o ya no está disponible. Revisa la ubicación e inténtalo otra vez."
+msgstr "फ़ोल्डर बदल गया या अब उपलब्ध नहीं है। स्थान जाँचें और फिर कोशिश करें।"
+
+msgid "No se pudo copiar al portapapeles del sistema."
+msgstr "सिस्टम क्लिपबोर्ड पर कॉपी नहीं हो सका।"
+
+msgid "La ruta contiene bytes que no se pueden copiar como texto."
+msgstr "पथ में ऐसे बाइट हैं जिन्हें पाठ के रूप में कॉपी नहीं किया जा सकता।"
+
+msgid "Ruta copiada al portapapeles."
+msgstr "पथ क्लिपबोर्ड पर कॉपी हो गया।"
+
+msgid "Selección lista para copiar. Pega con Ctrl+V en otra carpeta."
+msgstr "चयन कॉपी के लिए तैयार है। दूसरे फ़ोल्डर में Ctrl+V से चिपकाएँ।"
+
+msgid "Selección lista para mover. Pega con Ctrl+V en otra carpeta."
+msgstr "चयन ले जाने के लिए तैयार है। दूसरे फ़ोल्डर में Ctrl+V से चिपकाएँ।"
+
+msgid "Copia disponible solo en esta ventana de Faro."
+msgstr "कॉपी केवल Faro की इसी विंडो में उपलब्ध है।"
+
+msgid "Corte disponible solo en esta ventana de Faro."
+msgstr "कट केवल Faro की इसी विंडो में उपलब्ध है।"
+
+#: src/light/undo.asm:89
+msgid "Hay una operación de archivos en curso."
+msgstr "एक फ़ाइल कार्रवाई जारी है।"
+
+msgid "Copiando…"
+msgstr "कॉपी हो रहा है…"
+
+msgid "Moviendo…"
+msgstr "ले जाया जा रहा है…"
+
+msgid "Moviendo a la papelera…"
+msgstr "रद्दी में डाला जा रहा है…"
+
+msgid "Cancelando la operación…"
+msgstr "कार्रवाई रद्द हो रही है…"
+
+#: src/fs.asm:113
+msgid "Operación cancelada."
+msgstr "कार्रवाई रद्द की गई।"
+
+msgid "Carpeta creada."
+msgstr "फ़ोल्डर बनाया गया।"
+
+msgid "Archivo creado."
+msgstr "फ़ाइल बनाई गई।"
+
+msgid "Nombre cambiado."
+msgstr "नाम बदल दिया गया।"
+
+msgid "Copia completada."
+msgstr "कॉपी पूरी हुई।"
+
+msgid "Traslado completado."
+msgstr "स्थानांतरण पूरा हुआ।"
+
+msgid "Selección enviada a la papelera."
+msgstr "चयन रद्दी में डाल दिया गया।"
+
+#, c-format
+msgid "Completados %u de %u. %s"
+msgstr "%2$u में से %1$u पूरे हुए। %3$s"
+
+#, c-format
+msgid "Completados %u  ·  Omitidos %u"
+msgstr "पूरे हुए %u  ·  छोड़े गए %u"
+
+msgid " (copia)"
+msgstr " (कॉपी)"
+
+#, c-format
+msgid " (copia %u)"
+msgstr " (कॉपी %u)"
+
+msgid "No se encontró un nombre disponible. Cambia el nombre de origen."
+msgstr "कोई उपलब्ध नाम नहीं मिला। स्रोत का नाम बदलें।"
+
+#: src/light/inspector.asm:41
+msgid "Carpeta actual"
+msgstr "मौजूदा फ़ोल्डर"
+
+#: src/light/inspector.asm:42
+msgid "Carpeta"
+msgstr "फ़ोल्डर"
+
+#: src/light/inspector.asm:43
+msgid "Archivo especial"
+msgstr "विशेष फ़ाइल"
+
+#: src/light/inspector.asm:44
+msgid "Enlace simbólico"
+msgstr "सिम्बॉलिक लिंक"
+
+#: src/light/inspector.asm:45
+msgid "Archivo"
+msgstr "फ़ाइल"
+
+#: src/light/inspector.asm:46
+msgid "Selección múltiple"
+msgstr "एकाधिक चयन"
+
+#: src/light/inspector.asm:49 visor/src/state.rs:511 visor/src/state.rs:563
+msgid "Cargando…"
+msgstr "लोड हो रहा है…"
+
+#: src/light/inspector.asm:54
+msgid "Contenido"
+msgstr "सामग्री"
+
+#: src/light/inspector.asm:56
+msgid "Modificado"
+msgstr "संशोधित"
+
+#: src/light/inspector.asm:57
+msgid "Permisos"
+msgstr "अनुमतियाँ"
+
+#: src/light/inspector.asm:58
+msgid "Ubicación"
+msgstr "स्थान"
+
+#: src/light/inspector.asm:59
+msgid "Ruta actual"
+msgstr "मौजूदा पथ"
+
+#: src/light/inspector.asm:61
+msgid "Ocultos"
+msgstr "छिपे आइटम"
+
+#: src/light/inspector.asm:63
+msgid "Carpetas"
+msgstr "फ़ोल्डर"
+
+#: src/light/inspector.asm:64
+msgid "Otros"
+msgstr "अन्य"
+
+#: src/light/inspector.asm:65
+msgid "En archivos"
+msgstr "फ़ाइलों में"
+
+#: src/light/appearance.asm:579 src/light/inspector.asm:66
+msgid "Iconos"
+msgstr "आइकन"
+
+#: src/light/inspector.asm:67
+msgid "Lista"
+msgstr "सूची"
+
+#: src/light/inspector.asm:69
+msgid "Visibles"
+msgstr "दृश्यमान"
+
+#: src/light/inspector.asm:70
+msgid "No visibles"
+msgstr "अदृश्य"
+
+#: src/light/inspector.asm:72
+msgid "Copiar rutas"
+msgstr "पथ कॉपी करें"
+
+#: src/light/inspector.asm:74
+msgid "Ctrl Mayús C"
+msgstr "Ctrl Shift C"
+
+#: src/light/inspector.asm:75
+msgid "Ctrl L"
+msgstr "Ctrl L"
+
+#: src/light/inspector.asm:92
+msgid "Texto"
+msgstr "पाठ"
+
+#: src/light/inspector.asm:93
+msgid "Código fuente"
+msgstr "स्रोत कोड"
+
+#: src/light/inspector.asm:94
+msgid "Documento PDF"
+msgstr "PDF दस्तावेज़"
+
+#: src/light/inspector.asm:95
+msgid "Imagen"
+msgstr "छवि"
+
+#: src/light/inspector.asm:96
+msgid "Vídeo"
+msgstr "वीडियो"
+
+#: src/light/inspector.asm:97
+msgid "Audio"
+msgstr "ऑडियो"
+
+#: src/light/inspector.asm:98
+msgid "Archivo comprimido"
+msgstr "संपीड़ित फ़ाइल"
+
+#: src/light/inspector.asm:99
+msgid "Hoja de cálculo"
+msgstr "स्प्रेडशीट"
+
+#: src/light/inspector.asm:100
+msgid "Binario"
+msgstr "बाइनरी"
+
+msgid "LUGARES"
+msgstr "स्थान"
+
+msgid "FAVORITOS"
+msgstr "पसंदीदा"
+
+msgid "EQUIPO"
+msgstr "कंप्यूटर"
+
+#: src/light/sidebar.asm:44
+msgid "Papelera"
+msgstr "रद्दी"
+
+#: src/light/sidebar.asm:47
+msgid "No se pudo abrir la papelera local."
+msgstr "स्थानीय रद्दी नहीं खोली जा सकी।"
+
+#: src/light/shortcuts.asm:9 src/light/sidebar.asm:48
+msgid "Accesos directos"
+msgstr "शॉर्टकट"
+
+msgid "Escritorio"
+msgstr "डेस्कटॉप"
+
+msgid "Descargas"
+msgstr "डाउनलोड"
+
+msgid "Documentos"
+msgstr "दस्तावेज़"
+
+msgid "Música"
+msgstr "संगीत"
+
+msgid "Vídeos"
+msgstr "वीडियो"
+
+msgid "Almacenamiento"
+msgstr "स्टोरेज"
+
+msgid "No montado"
+msgstr "माउंट नहीं है"
+
+msgid "No se pudo montar el volumen."
+msgstr "वॉल्यूम माउंट नहीं हो सका।"
+
+msgid "Montando unidad…"
+msgstr "ड्राइव माउंट हो रही है…"
+
+msgid "El desbloqueo de unidades cifradas no está disponible en Faro."
+msgstr "Faro में एन्क्रिप्ट की गई ड्राइव अनलॉक करना उपलब्ध नहीं है।"
+
+#, c-format
+msgid "%s libres de %s"
+msgstr "%2$s में से %1$s खाली"
+
+msgid "Consultando espacio…"
+msgstr "जगह जाँची जा रही है…"
+
+msgid "Espacio no disponible"
+msgstr "जगह की जानकारी नहीं"
+
+#: src/light/shortcuts.asm:10
+msgid "No se pudo abrir la carpeta de accesos directos."
+msgstr "शॉर्टकट फ़ोल्डर नहीं खोला जा सका।"
+
+#: src/light/shortcuts.asm:11
+#, c-format
+msgid "Accesos directos creados: %u"
+msgstr "बनाए गए शॉर्टकट: %u"
+
+#: src/light/shortcuts.asm:12
+msgid "La selección ya está en Accesos directos."
+msgstr "चयन पहले से शॉर्टकट में है।"
+
+#: src/light/shortcuts.asm:13
+#, c-format
+msgid "Accesos creados: %u. No se pudo completar la selección."
+msgstr "बनाए गए शॉर्टकट: %u। पूरा चयन संसाधित नहीं हो सका।"
+
+msgid "No se pudieron leer los favoritos de Faro. Se conserva el archivo original."
+msgstr "Faro के पसंदीदा नहीं पढ़े जा सके। मूल फ़ाइल सुरक्षित रखी गई है।"
+
+msgid "No se pudieron guardar los favoritos. Revisa los permisos e inténtalo de nuevo."
+msgstr "पसंदीदा सहेजे नहीं जा सके। अनुमतियाँ जाँचें और फिर कोशिश करें।"
+
+msgid "Otra ventana está guardando los favoritos. Inténtalo de nuevo."
+msgstr "दूसरी विंडो पसंदीदा सहेज रही है। फिर कोशिश करें।"
+
+msgid "Ya tienes 64 favoritos. Quita uno antes de añadir otra carpeta."
+msgstr "आपके पास पहले से 64 पसंदीदा हैं। दूसरा फ़ोल्डर जोड़ने से पहले एक हटाएँ।"
+
+#: src/light/appearance.asm:26
+msgid "No se pudo leer la apariencia. Se conserva el archivo original."
+msgstr "रूप-रंग सेटिंग नहीं पढ़ी जा सकी। मूल फ़ाइल सुरक्षित रखी गई है।"
+
+#: src/light/appearance.asm:27
+msgid "No se guardó la apariencia. Revisa el archivo y los permisos de Faro."
+msgstr "रूप-रंग सहेजा नहीं गया। Faro की फ़ाइल और अनुमतियाँ जाँचें।"
+
+#: src/light/appearance.asm:345
+msgid "Oscuro"
+msgstr "गहरा"
+
+#: src/light/appearance.asm:346
+msgid "Claro"
+msgstr "हल्का"
+
+#: src/light/appearance.asm:347
+msgid "Menta"
+msgstr "पुदीना"
+
+#: src/light/appearance.asm:348
+msgid "Azul"
+msgstr "नीला"
+
+#: src/light/appearance.asm:349
+msgid "Lila"
+msgstr "बैंगनी"
+
+#: src/light/appearance.asm:350
+msgid "Coral"
+msgstr "मूंगा"
+
+#: src/light/appearance.asm:351
+msgid "Compacta"
+msgstr "सघन"
+
+#: src/light/appearance.asm:352
+msgid "Normal"
+msgstr "सामान्य"
+
+#: src/light/appearance.asm:353
+msgid "Holgada"
+msgstr "खुला"
+
+#: src/light/appearance.asm:354
+msgid "Muy pequeños"
+msgstr "बहुत छोटे"
+
+#: src/light/appearance.asm:355
+msgid "Pequeños"
+msgstr "छोटे"
+
+#: src/light/appearance.asm:356
+msgid "Medianos"
+msgstr "मध्यम"
+
+#: src/light/appearance.asm:357
+msgid "Grandes"
+msgstr "बड़े"
+
+#: src/light/appearance.asm:358
+msgid "Muy grandes"
+msgstr "बहुत बड़े"
+
+#: src/light/appearance.asm:359
+msgid "Restablecer"
+msgstr "रीसेट करें"
+
+#: src/light/appearance.asm:575
+msgid "Tab para navegar   ·   ← → para elegir"
+msgstr "घूमने के लिए Tab   ·   चुनने के लिए ← →"
+
+#: src/light/appearance.asm:576
+msgid "Tema"
+msgstr "थीम"
+
+#: src/light/appearance.asm:577
+msgid "Acento"
+msgstr "एक्सेंट"
+
+#: src/light/appearance.asm:578
+msgid "Densidad"
+msgstr "घनत्व"
+
+#: src/light/appearance.asm:580
+msgid "Ctrl + rueda para ajustar el tamaño"
+msgstr "आकार बदलने के लिए Ctrl + व्हील"
+
+#: src/light/transfer.asm:35
+msgid "Ya existe un elemento con ese nombre"
+msgstr "इस नाम का आइटम पहले से मौजूद है"
+
+#: src/light/transfer.asm:36
+msgid "Para conservar ambos, Faro dará otro nombre al nuevo elemento."
+msgstr "दोनों रखने के लिए Faro नए आइटम को दूसरा नाम देगा।"
+
+#: src/light/transfer.asm:38
+msgid "Omitir"
+msgstr "छोड़ें"
+
+#: src/light/transfer.asm:39
+msgid "Conservar ambos"
+msgstr "दोनों रखें"
+
+#: src/light/transfer.asm:40 src/light/undo.asm:92
+msgid "Cancelando…"
+msgstr "रद्द हो रहा है…"
+
+#: src/light/transfer.asm:41
+msgid "Copiando"
+msgstr "कॉपी जारी"
+
+#: src/light/transfer.asm:42
+msgid "Moviendo"
+msgstr "ले जाना जारी"
+
+#: src/light/transfer.asm:43
+msgid "Moviendo a la papelera"
+msgstr "रद्दी में डालना जारी"
+
+#: src/light/transfer.asm:44
+msgid "Procesando"
+msgstr "संसाधन जारी"
+
+#: src/light/transfer.asm:48
+msgid "Preparando los archivos…"
+msgstr "फ़ाइलें तैयार हो रही हैं…"
+
+#: src/light/transfer.asm:49
+#, c-format
+msgid "%s   ·   %u de %u"
+msgstr "%1$s   ·   %3$u में से %2$u"
+
+#: src/light/transfer.asm:51
+#, c-format
+msgid "%s de %s"
+msgstr "%2$s में से %1$s"
+
+#: src/light/transfer.asm:52
+#, c-format
+msgid "Procesados %u de %u"
+msgstr "%2$u में से %1$u संसाधित"
+
+#: src/light/transfer.asm:53
+#, c-format
+msgid "%s/s"
+msgstr "%s/से॰"
+
+#: src/light/transfer.asm:54
+#, c-format
+msgid "%lu elem./s"
+msgstr "%lu आइटम/से॰"
+
+#: src/light/transfer.asm:55
+msgid "< 1 elem./s"
+msgstr "< 1 आइटम/से॰"
+
+#: src/light/transfer.asm:56
+#, c-format
+msgid "%s copiados"
+msgstr "%s कॉपी हुआ"
+
+#: src/light/transfer.asm:57
+#, c-format
+msgid "≈ %lu s"
+msgstr "≈ %lu से॰"
+
+#: src/light/transfer.asm:58
+#, c-format
+msgid "≈ %lu min %02lu s"
+msgstr "≈ %lu मि॰ %02lu से॰"
+
+#: src/light/transfer.asm:59
+#, c-format
+msgid "≈ %lu h %02lu min"
+msgstr "≈ %lu घं॰ %02lu मि॰"
+
+#: src/light/transfer.asm:60
+msgid "Calculando…"
+msgstr "गणना हो रही है…"
+
+#: src/light/transfer.asm:61
+msgid "Sin estimación"
+msgstr "कोई अनुमान नहीं"
+
+#: src/light/transfer.asm:62
+msgid "Finalizando…"
+msgstr "पूरा किया जा रहा है…"
+
+#: src/light/undo.asm:90
+msgid "No hay acciones que deshacer en esta ventana."
+msgstr "इस विंडो में पूर्ववत करने को कुछ नहीं है।"
+
+#: src/light/undo.asm:91
+msgid "Comprobando el último cambio…"
+msgstr "पिछला बदलाव जाँचा जा रहा है…"
+
+#: src/light/undo.asm:93
+msgid "Se canceló Deshacer."
+msgstr "पूर्ववत करना रद्द किया गया।"
+
+#: src/light/undo.asm:94
+msgid "El elemento o su ubicación cambió. No se deshizo la acción."
+msgstr "आइटम या उसका स्थान बदल गया। कार्रवाई पूर्ववत नहीं की गई।"
+
+#: src/light/undo.asm:95
+msgid "No se pudo comprobar el último cambio. No se modificó nada."
+msgstr "पिछला बदलाव जाँचा नहीं जा सका। कुछ भी नहीं बदला गया।"
+
+#: src/light/undo.asm:96
+msgid "No se identificó el elemento con certeza. Revisa la papelera del sistema."
+msgstr "आइटम की निश्चित पहचान नहीं हुई। सिस्टम की रद्दी जाँचें।"
+
+#: src/light/undo.asm:97
+msgid "El nombre original está ocupado. Libéralo y vuelve a pulsar Ctrl+Z."
+msgstr "मूल नाम पहले से उपयोग में है। उसे खाली करें और फिर Ctrl+Z दबाएँ।"
+
+#: src/light/undo.asm:98
+msgid "No se pudo recuperar el elemento en su ubicación original."
+msgstr "आइटम को मूल स्थान पर वापस नहीं लाया जा सका।"
+
+#: src/light/undo.asm:99
+#, c-format
+msgid "«%s» se movió a la papelera."
+msgstr "“%s” रद्दी में डाल दिया गया।"
+
+#: src/light/undo.asm:100
+#, c-format
+msgid "Se recuperó «%s»."
+msgstr "“%s” वापस लाया गया।"
+
+#: src/light/undo.asm:101
+msgid "Se recuperó el elemento. No se retiró su recibo de la papelera."
+msgstr "आइटम वापस लाया गया। रद्दी से उसका रिकॉर्ड नहीं हटाया गया।"
+
+#: src/light/i18n.asm:26
+msgid "No se pudo leer el idioma guardado. Se conserva el archivo original."
+msgstr "सहेजी गई भाषा नहीं पढ़ी जा सकी। मूल फ़ाइल सुरक्षित रखी गई है।"
+
+#: src/light/i18n.asm:27
+msgid "No se guardó el idioma. Revisa el archivo y los permisos de Faro."
+msgstr "भाषा सहेजी नहीं गई। Faro की फ़ाइल और अनुमतियाँ जाँचें।"
+
+#: src/fs.asm:101
+msgid "La ruta no es válida. Elige un nombre dentro de una carpeta."
+msgstr "पथ मान्य नहीं है। किसी फ़ोल्डर के भीतर का नाम चुनें।"
+
+#: src/fs.asm:102
+msgid "Ya existe un elemento con ese nombre. Elige otro nombre."
+msgstr "इस नाम का आइटम पहले से मौजूद है। दूसरा नाम चुनें।"
+
+#: src/fs.asm:103
+msgid "Faltan permisos para realizar esta operación."
+msgstr "यह कार्रवाई करने की अनुमति नहीं है।"
+
+#: src/fs.asm:104
+msgid "El elemento o la carpeta ya no existe."
+msgstr "आइटम या फ़ोल्डर अब मौजूद नहीं है।"
+
+#: src/fs.asm:105
+msgid "No queda espacio suficiente en el destino."
+msgstr "गंतव्य में पर्याप्त जगह नहीं बची है।"
+
+#: src/fs.asm:106
+msgid "La unidad es de solo lectura."
+msgstr "ड्राइव केवल पढ़ने के लिए है।"
+
+#: src/fs.asm:107
+msgid "Para mover entre unidades, copia primero y comprueba el resultado. Se conserva el original."
+msgstr "ड्राइवों के बीच ले जाने के लिए पहले कॉपी करें और परिणाम जाँचें। मूल सुरक्षित रहता है।"
+
+#: src/fs.asm:108
+msgid "No puedes copiar o mover una carpeta dentro de sí misma."
+msgstr "आप किसी फ़ोल्डर को उसी के भीतर कॉपी या स्थानांतरित नहीं कर सकते।"
+
+#: src/fs.asm:109
+msgid "Este tipo de archivo especial no se puede copiar."
+msgstr "इस प्रकार की विशेष फ़ाइल कॉपी नहीं की जा सकती।"
+
+#: src/fs.asm:110
+msgid "El origen cambió durante la copia. Vuelve a intentarlo."
+msgstr "कॉपी के दौरान स्रोत बदल गया। फिर कोशिश करें।"
+
+#: src/fs.asm:111
+msgid "Cambió la carpeta de destino. Comprueba la ubicación y vuelve a intentarlo."
+msgstr "गंतव्य फ़ोल्डर बदल गया। स्थान जाँचें और फिर कोशिश करें।"
+
+#: src/fs.asm:112
+msgid "La carpeta supera los 128 niveles de copia admitidos."
+msgstr "फ़ोल्डर कॉपी के समर्थित 128 स्तरों से अधिक गहरा है।"
+
+#: src/fs.asm:114
+msgid "El nombre o la ruta es demasiado largo."
+msgstr "नाम या पथ बहुत लंबा है।"
+
+#: src/fs.asm:115
+msgid "La copia falló y quedó una carpeta temporal .faro- en el destino."
+msgstr "कॉपी विफल रही और गंतव्य में एक अस्थायी .faro- फ़ोल्डर रह गया।"
+
+#: src/fs.asm:116
+msgid "La unidad no admite esta operación sin reemplazar archivos."
+msgstr "ड्राइव फ़ाइलें बदले बिना इस कार्रवाई का समर्थन नहीं करती।"
+
+#: src/fs.asm:117
+msgid "Algún componente de la ruta dejó de ser una carpeta."
+msgstr "पथ का एक घटक अब फ़ोल्डर नहीं रहा।"
+
+#: src/fs.asm:118
+msgid "Se alcanzó el límite de archivos abiertos. Cierra otras aplicaciones o copia en grupos más pequeños."
+msgstr "खुली फ़ाइलों की सीमा पूरी हो गई। अन्य ऐप बंद करें या छोटे समूहों में कॉपी करें।"
+
+#: src/fs.asm:119
+msgid "El archivo supera el tamaño máximo de la unidad de destino."
+msgstr "फ़ाइल गंतव्य ड्राइव के अधिकतम आकार से बड़ी है।"
+
+#: src/fs.asm:121
+msgid "La unidad devolvió un error de lectura o escritura."
+msgstr "ड्राइव ने पढ़ने या लिखने की त्रुटि दी।"
+
+#: src/fs.asm:122
+#, c-format
+msgid "No se pudo completar la operación (%s)."
+msgstr "कार्रवाई पूरी नहीं हो सकी (%s)।"
+
+#: src/fs.asm:123
+#, c-format
+msgid "No se pudo enviar a la papelera. %s"
+msgstr "रद्दी में नहीं डाला जा सका। %s"
+
+#: src/fs.asm:124
+msgid "No se pudo enviar a la papelera. El original se conserva."
+msgstr "रद्दी में नहीं डाला जा सका। मूल सुरक्षित है।"
+
+#: visor/src/ffi.rs:403 visor/src/ffi.rs:414 visor/src/ffi.rs:418
+msgid "fotogramas"
+msgstr "फ़्रेम"
+
+#: visor/src/decode.rs:96
+msgid "La imagen ya no está en la carpeta."
+msgstr "छवि अब फ़ोल्डर में नहीं है।"
+
+#: visor/src/decode.rs:98
+msgid "Solo se muestran archivos de imagen normales."
+msgstr "केवल सामान्य छवि फ़ाइलें दिखाई जाती हैं।"
+
+#: visor/src/decode.rs:99
+msgid "La imagen cambió en el disco. Pulsa F5 para actualizar."
+msgstr "डिस्क पर छवि बदल गई। रीफ़्रेश करने के लिए F5 दबाएँ।"
+
+#: visor/src/decode.rs:100
+msgid "La imagen supera los 256 MiB que admite el visor."
+msgstr "छवि दर्शक की 256 MiB सीमा से बड़ी है।"
+
+#: visor/src/decode.rs:101
+msgid "La imagen supera los 100 megapíxeles que admite el visor."
+msgstr "छवि दर्शक की 100 मेगापिक्सेल सीमा से बड़ी है।"
+
+#: visor/src/decode.rs:102
+msgid "Faro no puede leer este formato de imagen."
+msgstr "Faro यह छवि प्रारूप नहीं पढ़ सकता।"
+
+#: visor/src/decode.rs:103
+msgid "La imagen está dañada o incompleta."
+msgstr "छवि क्षतिग्रस्त या अधूरी है।"
+
+#: visor/src/decode.rs:104
+msgid "No hay memoria suficiente para abrir la imagen."
+msgstr "छवि खोलने के लिए पर्याप्त मेमोरी नहीं है।"
+
+#: visor/src/decode.rs:105
+msgid "Para este formato hacen falta bubblewrap y FFmpeg."
+msgstr "इस प्रारूप के लिए bubblewrap और FFmpeg आवश्यक हैं।"
+
+#: visor/src/decode.rs:106
+msgid "El lector tardó demasiado en abrir la imagen."
+msgstr "रीडर को छवि खोलने में बहुत अधिक समय लगा।"
+
+#: visor/src/decode.rs:107
+msgid "Este RAW no incluye una vista previa JPEG que Faro pueda mostrar."
+msgstr "इस RAW में ऐसा JPEG पूर्वावलोकन नहीं है जिसे Faro दिखा सके।"
+
+#: visor/src/decode.rs:97
+msgid "No tienes permiso para leer esta imagen."
+msgstr "आपको यह छवि पढ़ने की अनुमति नहीं है।"
+
+#: visor/src/ffi.rs:143 visor/src/ffi.rs:402
+msgid "bytes"
+msgstr "बाइट"

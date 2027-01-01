@@ -2,10 +2,11 @@
 ; Evita conservar punteros al modelo cuando una notificación cambia la carpeta.
 %include "light.inc"
 global menu_kind, popup_menu, menu_draw, menu_close, menu_key, menu_click, menu_motion
+global language_menu
 extern win_w, win_h, sort_kind, descending, hidden, inspecting, side_w
 extern favorite_active, selection_count, rect, icon, text, dispatch, queue_update
 extern items, item_count, cursor_index, split_active, tab_count
-extern viewer_mode, gallery_mode
+extern viewer_mode, gallery_mode, text_width
 
 %define PAD 7
 %define ROW_H 36
@@ -35,21 +36,41 @@ endstruc
 section .rodata
 check_pic:   db "ui-check",0
 close_pic:   db "ui-close",0
-unfavorite:  db "Quitar de favoritos",0
-last_tab:    db "Cerrar ventana",0
-new_panel:   db "Abrir segundo panel",0
-leave_gallery: db "Salir de la galería",0
-help_title:  db "Atajos",0
-help_close:  db "Esc",0
+msg unfavorite, "Quitar de favoritos"
+msg last_tab, "Cerrar ventana"
+msg new_panel, "Abrir segundo panel"
+msg leave_gallery, "Salir de la galería"
+msg help_title, "Atajos"
+msg help_close, "Esc"
 
+; Nombre y atajo se traducen al dibujar; el pictograma es una clave fija.
 %macro row 4-5 0
-section .rodata
+[section tr_strings progbits alloc noexec nowrite align=1]
 %%name: db %2,0
+%ifnidn %3,""
 %%keys: db %3,0
+%endif
+section .rodata
+%ifidn %3,""
+%%keys: db 0
+%endif
 %%pic:  db %4,0
 section .data.rel.ro
     dd %1, %5
     dq %%name, %%keys, %%pic
+%endmacro
+
+; Cada idioma aparece con su propio nombre, que no se traduce, y a la
+; derecha con el nombre que recibe en el idioma activo.
+%macro language 3
+section .rodata
+%%name: db %2,0
+%%none: db 0
+[section tr_strings progbits alloc noexec nowrite align=1]
+%%keys: db %3,0
+section .data.rel.ro
+    dd LANG_BASE+%1, 0
+    dq %%name, %%keys, %%none
 %endmacro
 
 section .data.rel.ro
@@ -84,6 +105,7 @@ more_rows:
     row SIDEBAR, "Panel lateral", "F9", "ui-panel"
     row INSPECT, "Detalles", "F4", "ui-inspect"
     row APPEARANCE, "Apariencia", "Ctrl+,", "ui-appearance"
+    row LANG_MENU, "Idioma", "", "ui-language"
     row HELP, "Atajos y gestos", "F1", "ui-info", 1
     row QUIT, "Salir", "Ctrl+Q", "ui-close"
 more_n equ ($-more_rows)/Row_size
@@ -104,14 +126,36 @@ item_rows:
     row INSPECT, "Detalles", "F4", "ui-inspect"
     row 6, "Mover a la papelera", "Supr", "ui-trash", 1
 item_n equ ($-item_rows)/Row_size
+; Mismo orden que los códigos de i18n.asm.
+language_rows:
+    language 0, "English", "Inglés"
+    language 1, "中文", "Chino"
+    language 2, "हिन्दी", "Hindi"
+    language 3, "Español", "Español"
+    language 4, "العربية", "Árabe"
+    language 5, "Français", "Francés"
+    language 6, "বাংলা", "Bengalí"
+    language 7, "Português", "Portugués"
+    language 8, "Русский", "Ruso"
+    language 9, "Bahasa Indonesia", "Indonesio"
+language_n equ ($-language_rows)/Row_size
+%if language_n != LANGUAGES
+    %error "El menú Idioma debe tener una fila por idioma."
+%endif
 ; Por cada MENU_* consecutivo desde MENU_NEW hasta MENU_ITEM.
 tables:
     dq new_rows, new_n, sort_rows, sort_n, more_rows, more_n, item_rows, item_n
 
-%macro hint 2
-section .rodata
+; Un tercer argumento da contexto a una tecla cuyo nombre coincide con otro
+; texto, como Inicio, que también es la carpeta personal (ver tr).
+%macro hint 2-3
+[section tr_strings progbits alloc noexec nowrite align=1]
 %%name: db %1,0
+%if %0 == 3
+%%keys: db %2,0,4,%3,0
+%else
 %%keys: db %2,0
+%endif
 section .data.rel.ro
     dq %%name, %%keys
 %endmacro
@@ -156,8 +200,8 @@ files:
     hint "Alternar selección", "Ctrl+clic"
     hint "Elegir un intervalo", "Mayús+clic"
     hint "Recorrer los archivos", "Flechas"
-    hint "Primer elemento", "Inicio"
-    hint "Último elemento", "Fin"
+    hint "Primer elemento", "Inicio", "tecla"
+    hint "Último elemento", "Fin", "tecla"
 appearance:
     hint "Apariencia", "Ctrl+,"
     hint "Vista de iconos", "Ctrl+1"
@@ -209,13 +253,14 @@ HINT_COUNT equ (files-navigation)/(16*2)
 %endif
 
 %macro page 7
-section .rodata
+[section tr_strings progbits alloc noexec nowrite align=1]
 %%name:  db %1,0
 %%left:  db %2,0
 %%right: db %3,0
-%%pic:   db %5,0
 %%line1: db %6,0
 %%line2: db %7,0
+section .rodata
+%%pic:   db %5,0
 section .data.rel.ro
     dq %%name, %%left, %%right, %4, %%pic, %%line1, %%line2
 %endmacro
@@ -465,6 +510,8 @@ func advance
 popup_menu:
     cmp edi,HELP
     je .help
+    cmp edi,MENU_LANG
+    je .language
     mov eax,edi
     sub eax,MENU_NEW
     cmp eax,MENU_ITEM-MENU_NEW
@@ -495,6 +542,25 @@ popup_menu:
     mov dword [focus],-1
     mov dword [row_count],0
     jmp queue_update
+.language:
+    ; El foco empieza en el idioma activo.
+    mov [menu_kind],edi
+    mov [origin_x],esi
+    mov [origin_y],edx
+    lea rax,[language_rows]
+    mov [rows],rax
+    mov dword [row_count],language_n
+    mov eax,[i18n_index]
+    dec eax
+    mov [focus],eax
+    jmp .first
+
+; Se abre desde la fila Idioma del menú Más, en el mismo sitio.
+language_menu:
+    mov edi,MENU_LANG
+    mov esi,[origin_x]
+    mov edx,[origin_y]
+    jmp popup_menu
 
 menu_close:
     mov dword [menu_kind],0
@@ -724,6 +790,14 @@ func menu_motion
 
 ; Marca de verificación en ajustes activos, independiente del foco.
 checked:
+    lea edx,[rax-LANG_BASE]
+    cmp edx,LANGUAGES
+    jae .sort
+    cmp edx,[i18n_index]
+    sete al
+    movzx eax,al
+    ret
+.sort:
     cmp eax,SORT_NAME
     jb .toggle
     cmp eax,SORT_SIZE
@@ -835,16 +909,22 @@ func menu_draw
     mov edx,18
     call icon
 .name:
+    ; El nombre ocupa lo que deja el atajo, medido ya traducido.
+    mov rdi,[rbx+Row.keys]
+    mov esi,12
+    call text_width
+    mov ecx,150
+    cmp eax,ecx
+    cmova eax,ecx
+    mov [rsp+8],eax
+    lea edx,[r14-64]
+    test eax,eax
+    jz .normal
+    sub edx,eax
+    sub edx,14
+.normal:
     lea edi,[r12+46]
     mov esi,[rsp+4]
-    lea edx,[r14-164]
-    cmp dword [rbx+Row.cmd],ADD_SHORTCUT
-    je .wide
-    cmp dword [menu_kind],MENU_SORT
-    jne .normal
-.wide:
-    lea edx,[r14-64]
-.normal:
     mov rcx,[rbx+Row.name]
     cmp dword [rbx+Row.cmd],OTHER_PANE
     jne .tab
@@ -876,14 +956,18 @@ func menu_draw
     mov r8d,[rsp]
     mov r9d,14
     call text
-    lea edi,[r12+r14-116]
+    mov edx,[rsp+8]
+    test edx,edx
+    jz .advance
+    lea edi,[r12+r14-18]
+    sub edi,edx
     mov esi,[rsp+4]
     inc esi
-    mov edx,98
     mov rcx,[rbx+Row.keys]
     mov r8d,MUTED
     mov r9d,12|RIGHT_ALIGN
     call text
+.advance:
     add rbx,Row_size
     add r13d,[row_h]
     inc r15d
@@ -949,9 +1033,15 @@ func draw_help_tabs
 ; r12, r13, r14 contienen x, y y ancho. La misma geometría se usa para
 ; todos los grupos. En el mínimo de ventana cada atajo dispone de 27 px.
 func draw_help
+    ; El título ocupa el hueco hasta las pestañas centradas.
+    lea edx,[r14-GUIDE_W*PAGE_COUNT]
+    sar edx,1
+    sub edx,36
+    mov eax,106
+    cmp edx,eax
+    cmovl edx,eax
     lea edi,[r12+24]
     lea esi,[r13+16]
-    mov edx,106
     lea rcx,[help_title]
     mov r8d,INK
     mov r9d,21|BOLD

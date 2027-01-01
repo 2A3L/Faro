@@ -8,8 +8,7 @@
 ; El bucle SDL drena el contexto GLib predeterminado en el hilo principal.
 ; GTask devuelve el resultado a ese hilo incluso si se pidió cancelar.
 
-bits 64
-default rel
+%include "light.inc"
 global do_action, action_reply, action_busy, action_import, action_import_into
 extern selection_count, fm_path, model_paths, notify_user, faro_fs_action_at, refresh_view
 extern model_directory_valid
@@ -44,50 +43,51 @@ extern undo_begin, undo_before, undo_after, undo_cancel, undo_receipt, undo_inte
 %define MAX_NAMES 10000
 
 section .rodata
-new_dir:      db 'Nueva carpeta',0
-new_file:     db 'Nuevo archivo',0
-rename_title: db 'Cambiar nombre',0
-trash_title:  db 'Mover a la papelera',0
-name_dir:     db 'Nombre de la carpeta',0
-name_file:    db 'Nombre del archivo',0
-name_new:     db 'Nuevo nombre',0
-trash_one:    db '¿Mover «%s» a la papelera?',0
-trash_many:   db '¿Mover los %u elementos seleccionados a la papelera?',0
-bad_name:     db 'Usa un nombre de 1 a 255 bytes, sin / y distinto de . y ..',0
-need_one:     db 'Selecciona un solo elemento para cambiar su nombre.',0
-need_paths:   db 'Selecciona uno o más elementos.',0
-empty_clip:   db 'El portapapeles no contiene archivos locales para pegar.',0
-bad_import:   db 'Usa rutas locales absolutas, sin repeticiones ni componentes relativos.',0
-rename_here:  db 'Nuevo nombre en «%s»',0
+msg new_dir, 'Nueva carpeta'
+msg new_file, 'Nuevo archivo'
+msg rename_title, 'Cambiar nombre'
+msg trash_title, 'Mover a la papelera'
+msg name_dir, 'Nombre de la carpeta'
+msg name_file, 'Nombre del archivo'
+msg name_new, 'Nuevo nombre'
+msg trash_one, '¿Mover «%s» a la papelera?'
+msg trash_many, '¿Mover los %u elementos seleccionados a la papelera?'
+msg bad_name, 'Usa un nombre de 1 a 255 bytes, sin / y distinto de . y ..'
+msg need_one, 'Selecciona un solo elemento para cambiar su nombre.'
+msg need_paths, 'Selecciona uno o más elementos.'
+msg empty_clip, 'El portapapeles no contiene archivos locales para pegar.'
+msg bad_import, 'Usa rutas locales absolutas, sin repeticiones ni componentes relativos.'
+msg rename_here, 'Nuevo nombre en «%s»'
 controls:     db 9,10,13,0
-expired:      db 'El origen cambió o ya no está disponible. Vuelve a seleccionarlo.',0
-dir_changed:  db 'La carpeta cambió o ya no está disponible. Revisa la ubicación e inténtalo otra vez.',0
+msg expired, 'El origen cambió o ya no está disponible. Vuelve a seleccionarlo.'
+msg dir_changed, 'La carpeta cambió o ya no está disponible. Revisa la ubicación e inténtalo otra vez.'
 fd_path:      db '/proc/self/fd/%d',0
-clip_error:   db 'No se pudo copiar al portapapeles del sistema.',0
-no_utf8:      db 'La ruta contiene bytes que no se pueden copiar como texto.',0
-copy_text_ok: db 'Ruta copiada al portapapeles.',0
-copy_clip:    db 'Selección lista para copiar. Pega con Ctrl+V en otra carpeta.',0
-move_clip:    db 'Selección lista para mover. Pega con Ctrl+V en otra carpeta.',0
-copy_local:   db 'Copia disponible solo en esta ventana de Faro.',0
-move_local:   db 'Corte disponible solo en esta ventana de Faro.',0
-in_progress:  db 'Hay una operación de archivos en curso.',0
-copying:      db 'Copiando…',0
-moving:       db 'Moviendo…',0
-trashing:     db 'Moviendo a la papelera…',0
-cancel_sent:  db 'Cancelando la operación…',0
-cancelled:    db 'Operación cancelada.',0
-done_dir:     db 'Carpeta creada.',0
-done_file:    db 'Archivo creado.',0
-done_name:    db 'Nombre cambiado.',0
-done_copy:    db 'Copia completada.',0
-done_move:    db 'Traslado completado.',0
-done_trash:   db 'Selección enviada a la papelera.',0
-partial:      db 'Completados %u de %u. %s',0
-skipped:      db 'Completados %u  ·  Omitidos %u',0
-name_suffix:  db ' (copia)',0
-number_suffix:db ' (copia %u)',0
+msg clip_error, 'No se pudo copiar al portapapeles del sistema.'
+msg no_utf8, 'La ruta contiene bytes que no se pueden copiar como texto.'
+msg copy_text_ok, 'Ruta copiada al portapapeles.'
+msg copy_clip, 'Selección lista para copiar. Pega con Ctrl+V en otra carpeta.'
+msg move_clip, 'Selección lista para mover. Pega con Ctrl+V en otra carpeta.'
+msg copy_local, 'Copia disponible solo en esta ventana de Faro.'
+msg move_local, 'Corte disponible solo en esta ventana de Faro.'
+msg in_progress, 'Hay una operación de archivos en curso.'
+msg copying, 'Copiando…'
+msg moving, 'Moviendo…'
+msg trashing, 'Moviendo a la papelera…'
+msg cancel_sent, 'Cancelando la operación…'
+msg cancelled, 'Operación cancelada.'
+msg done_dir, 'Carpeta creada.'
+msg done_file, 'Archivo creado.'
+msg done_name, 'Nombre cambiado.'
+msg done_copy, 'Copia completada.'
+msg done_move, 'Traslado completado.'
+msg done_trash, 'Selección enviada a la papelera.'
+msg partial, 'Completados %u de %u. %s'
+msg skipped, 'Completados %u  ·  Omitidos %u'
+; Los duplicados llevan el sufijo del idioma activo, como en otros exploradores.
+msg name_suffix, ' (copia)'
+msg number_suffix, ' (copia %u)'
 name_format:  db '%.*s%s%s',0
-names_used:   db 'No se encontró un nombre disponible. Cambia el nombre de origen.',0
+msg names_used, 'No se encontró un nombre disponible. Cambia el nombre de origen.'
 line_feed:    db 10,0
 
 section .data.rel.ro
@@ -871,7 +871,7 @@ open_prompt:
     lea rsi, [controls]
     mov edx, ' '
     call g_strdelimit wrt ..plt
-    lea rdi, [rename_here]
+    ltr rdi, rename_here
     mov rsi, r13
     xor eax, eax
     call g_strdup_printf wrt ..plt
@@ -896,8 +896,8 @@ open_prompt:
     mov rdi, [rdi]
     call g_filename_display_basename wrt ..plt
     mov r13, rax
-    lea rdi, [trash_one]
     mov rsi, rax
+    ltr rdi, trash_one
     xor eax, eax
     call g_strdup_printf wrt ..plt
     mov r12, rax
@@ -905,7 +905,7 @@ open_prompt:
     call g_free wrt ..plt
     jmp .question
 .plural:
-    lea rdi, [trash_many]
+    ltr rdi, trash_many
     xor eax, eax
     call g_strdup_printf wrt ..plt
     mov r12, rax
@@ -915,8 +915,14 @@ open_prompt:
     xor ecx, ecx
 .present:
     mov dword [pending_dialog], 1
+    ; El editor copia los textos: se traducen antes de entregarlos.
+    mov rdi, rdx
+    call tr wrt ..plt
+    mov rdx, rax
     lea rax, [titles]
-    mov rsi, [rax+rbx*8]
+    mov rdi, [rax+rbx*8]
+    call tr wrt ..plt
+    mov rsi, rax
     mov edi, ebx
     call show_dialog wrt ..plt
     mov rdi, r12
@@ -1103,6 +1109,8 @@ copy_name:
     je .suffix
     lea rdi, [number_suffix]
 .suffix:
+    call tr
+    mov rdi, rax
     mov esi, r12d
     xor eax, eax
     call g_strdup_printf wrt ..plt
@@ -1350,6 +1358,8 @@ job_worker:
 .cancel:
     lea rdi, [cancelled]
 .error:
+    call tr wrt ..plt               ; la copia ya no la reconoce notify_user
+    mov rdi, rax
     call g_strdup wrt ..plt
 .failed:
     mov [ERROR_MSG], rax
@@ -1440,7 +1450,7 @@ job_finished:
     call notify_user wrt ..plt
     jmp .cleanup
 .omitted:
-    lea rdi, [skipped]
+    ltr rdi, skipped
     mov esi, [job_completed]
     xor eax, eax
     call g_strdup_printf wrt ..plt
@@ -1456,7 +1466,7 @@ job_finished:
     mov edx, [rax+PATHS_LEN]
     cmp edx, 1
     jbe .alert
-    lea rdi, [partial]
+    ltr rdi, partial
     mov esi, [job_completed]
     mov rcx, rbx
     xor eax, eax

@@ -32,34 +32,34 @@ extern queue_update, text, rect, icon
 section .rodata
 align 8
 shade:           dq 0.52
-dialog_title:    db "Ya existe un elemento con ese nombre",0
-dialog_note:     db "Para conservar ambos, Faro dará otro nombre al nuevo elemento.",0
-cancel_label:    db "Cancelar",0
-omit_label:      db "Omitir",0
-keep_label:      db "Conservar ambos",0
-stopping:        db "Cancelando…",0
-copy_label:      db "Copiando",0
-move_label:      db "Moviendo",0
-trash_label:     db "Moviendo a la papelera",0
-other_label:     db "Procesando",0
+msg dialog_title, "Ya existe un elemento con ese nombre"
+msg dialog_note, "Para conservar ambos, Faro dará otro nombre al nuevo elemento."
+msg cancel_label, "Cancelar"
+msg omit_label, "Omitir"
+msg keep_label, "Conservar ambos"
+msg stopping, "Cancelando…"
+msg copy_label, "Copiando"
+msg move_label, "Moviendo"
+msg trash_label, "Moviendo a la papelera"
+msg other_label, "Procesando"
 copy_icon:       db "ui-copy",0
 move_icon:       db "ui-cut",0
 trash_icon:      db "ui-trash",0
-name_wait:       db "Preparando los archivos…",0
-title_fmt:       db "%s   ·   %u de %u",0
+msg name_wait, "Preparando los archivos…"
+msg title_fmt, "%s   ·   %u de %u"
 percent_fmt:     db "%u %%",0
-data_fmt:        db "%s de %s",0
-done_fmt:        db "Procesados %u de %u",0
-speed_fmt:       db "%s/s",0
-entries_fmt:     db "%lu elem./s",0
-slow_rate:       db "< 1 elem./s",0
-bytes_fmt:       db "%s copiados",0
-eta_s:           db "≈ %lu s",0
-eta_m:           db "≈ %lu min %02lu s",0
-eta_h:           db "≈ %lu h %02lu min",0
-estimating:      db "Calculando…",0
-unknown_time:    db "Sin estimación",0
-finalizing:      db "Finalizando…",0
+msg data_fmt, "%s de %s"
+msg done_fmt, "Procesados %u de %u"
+msg speed_fmt, "%s/s"
+msg entries_fmt, "%lu elem./s"
+msg slow_rate, "< 1 elem./s"
+msg bytes_fmt, "%s copiados"
+msg eta_s, "≈ %lu s"
+msg eta_m, "≈ %lu min %02lu s"
+msg eta_h, "≈ %lu h %02lu min"
+msg estimating, "Calculando…"
+msg unknown_time, "Sin estimación"
+msg finalizing, "Finalizando…"
 controls:        db 9,10,13,0
 ; Posición respecto del diálogo, ancho y valor de retorno. El orden de Tab
 ; coincide con el de lectura: Cancelar, Omitir, Conservar ambos.
@@ -556,6 +556,7 @@ func stats
     jne .title
     lea rcx, [trash_label]
 .title:
+    ltr rcx, rcx
     mov r9d, [count]
     mov r8d, [snapshot_index]
     inc r8d
@@ -563,7 +564,7 @@ func stats
     cmova r8d, r9d
     lea rdi, [title_buf]
     mov esi, 128
-    lea rdx, [title_fmt]
+    ltr rdx, title_fmt
     test r9d, r9d
     jnz .write_title
     mov rdx, rcx                      ; texto literal sin marcas de formato
@@ -589,7 +590,7 @@ func stats
     mov r15, rax
     lea rdi, [amount_buf]
     mov esi, 128
-    lea rdx, [data_fmt]
+    ltr rdx, data_fmt
     mov rcx, r14
     mov r8, r15
     xor eax, eax
@@ -610,7 +611,7 @@ func stats
     jne .no_byte_total
     lea rdi, [amount_buf]
     mov esi, 128
-    lea rdx, [done_fmt]
+    ltr rdx, done_fmt
     mov ecx, r12d
     mov r8d, r13d
     xor eax, eax
@@ -622,7 +623,7 @@ func stats
     mov r14, rax
     lea rdi, [amount_buf]
     mov esi, 128
-    lea rdx, [bytes_fmt]
+    ltr rdx, bytes_fmt
     mov rcx, r14
     xor eax, eax
     ccall g_snprintf
@@ -662,7 +663,7 @@ func stats
     mov r14, rax
     lea rdi, [rate_buf]
     mov esi, 96
-    lea rdx, [speed_fmt]
+    ltr rdx, speed_fmt
     mov rcx, r14
     xor eax, eax
     ccall g_snprintf
@@ -680,6 +681,7 @@ func stats
     jnz .format
     lea rdx, [slow_rate]
 .format:
+    ltr rdx, rdx
     xor eax, eax
     ccall g_snprintf
 .time:
@@ -726,7 +728,7 @@ func stats
 .eta:
     lea rdi, [time_buf]
     mov esi, 96
-    mov rdx, rbx
+    ltr rdx, rbx
     xor eax, eax
     ccall g_snprintf
 .done:

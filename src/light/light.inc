@@ -92,6 +92,30 @@ endstruc
 ; «Abrir ubicación» del menú de un elemento. Queda por encima de los
 ; identificadores de la barra lateral (SIDE_BASE .. FAV_REMOVE + 63).
 %define REVEAL_ITEM 400
+; Idiomas (i18n.asm). Los índices siguen el orden del menú Idioma.
+%define LANG_MENU   401
+%define MENU_LANG   402
+%define LANG_BASE   410          ; LANG_BASE + índice, hasta LANG_BASE + 9
+%define LANGUAGES   10
+%define ENGLISH     0
+%define SPANISH     3
+%ifndef I18N_MODULE
+extern tr, i18n_index
+%endif
+; ltr registro, etiqueta: registro = traducción del texto. Cambia rax.
+%macro ltr 2
+%ifidni %1,rdi
+    lea rdi, [%2]
+    call tr
+    mov rdi, rax
+%else
+    push rdi
+    lea rdi, [%2]
+    call tr
+    pop rdi
+    mov %1, rax
+%endif
+%endmacro
 %define MOD_SHIFT   0x0003
 %define MOD_CTRL    0x00c0
 %define MOD_ALT     0x0300
@@ -103,6 +127,7 @@ endstruc
 ; draw helpers rect(x,y,w,h,rgb,radius), icon(x,y,size,key sin .svg)
 ; push_clip(x,y,w,h), pop_clip(), text_width(s,style), text(x,y,w,s,rgb,style)
 ; bind_hit(id,x,y,w,h) durante dibujo; hit_test(x,y) -> id o 0.
+; tr(s) -> traducción si s se declaró con msg; conserva todo salvo rax.
 ; queue_update(), notify_user(utf8,error), dispatch(int), navigate(raw),
 ; open_index(int), popup_menu(kind,x,y), refresh_view(), model_changed().
 %endif

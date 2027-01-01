@@ -2,11 +2,11 @@
 ; de presentación; abrir elementos no vuelve a analizar texto visible.
 section .rodata
 title_fmt: db "%s — Faro",0
-home_label: db "Inicio",0
-root_label: db "Sistema de archivos",0
-not_directory: db "No se puede abrir esa carpeta. Comprueba la ruta y los permisos.",0
-only_one: db "Selecciona un único elemento para abrirlo.",0
-missing_item: db "Este elemento ha cambiado. Actualiza la carpeta.",0
+msg home_label, "Inicio"
+msg root_label, "Sistema de archivos"
+msg not_directory, "No se puede abrir esa carpeta. Comprueba la ruta y los permisos."
+msg only_one, "Selecciona un único elemento para abrirlo."
+msg missing_item, "Este elemento ha cambiado. Actualiza la carpeta."
 path_controls: db 9,10,13,0
 path_join: db "%s%s",0
 section .bss
@@ -137,10 +137,10 @@ func build_crumbs
     inc ebx
     jmp .next
 .home:
-    lea rdi, [home_label]
+    ltr rdi, home_label            ; la copia ya no estaría en tr_strings
     jmp .special
 .root:
-    lea rdi, [root_label]
+    ltr rdi, root_label
 .special:
     ccall g_strdup
     mov [r13+rbx*8], rax

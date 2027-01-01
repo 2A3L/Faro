@@ -23,6 +23,14 @@
     ret
 %endmacro
 
+; Texto visible: msg etiqueta, "texto". Todos quedan juntos en tr_strings y
+; el cliente ligero los traduce por su dirección al dibujarlos (i18n.asm).
+%macro msg 2+
+[section tr_strings progbits alloc noexec nowrite align=1]
+%1: db %2,0
+__SECT__
+%endmacro
+
 %macro ccall 1
     extern %1
     call %1 wrt ..plt

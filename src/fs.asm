@@ -10,6 +10,7 @@
 
 bits 64
 default rel
+%include "abi.inc"
 
 global faro_fs_action:function
 global faro_fs_action_record:function, faro_fs_action_at:function
@@ -21,6 +22,7 @@ extern g_strdup, g_strdup_printf, g_strerror, g_path_get_dirname, g_uuid_string_
 extern g_malloc, g_free, g_cancellable_is_cancelled, g_file_new_for_path
 extern g_file_trash, g_object_unref, g_error_free, strrchr
 extern undo_before_publish:weak
+extern tr:weak                   ; solo el cliente ligero enlaza i18n.asm
 
 %define AT_FDCWD       -100
 %define NOFOLLOW       0x100          ; AT_SYMLINK_NOFOLLOW
@@ -96,30 +98,30 @@ dot:          db ".", 0
 up:           db "..", 0
 hidden:       db ".faro-%s", 0
 item:         db "copia", 0
-bad_path:     db "La ruta no es válida. Elige un nombre dentro de una carpeta.", 0
-exists:       db "Ya existe un elemento con ese nombre. Elige otro nombre.", 0
-denied:       db "Faltan permisos para realizar esta operación.", 0
-absent:       db "El elemento o la carpeta ya no existe.", 0
-space:        db "No queda espacio suficiente en el destino.", 0
-readonly:     db "La unidad es de solo lectura.", 0
-cross_volume: db "Para mover entre unidades, copia primero y comprueba el resultado. Se conserva el original.", 0
-self_copy:    db "No puedes copiar o mover una carpeta dentro de sí misma.", 0
-bad_type:     db "Este tipo de archivo especial no se puede copiar.", 0
-modified:     db "El origen cambió durante la copia. Vuelve a intentarlo.", 0
-relocated:    db "Cambió la carpeta de destino. Comprueba la ubicación y vuelve a intentarlo.", 0
-max_depth:    db "La carpeta supera los 128 niveles de copia admitidos.", 0
-cancelled:    db "Operación cancelada.", 0
-long_name:    db "El nombre o la ruta es demasiado largo.", 0
-cleanup:      db "La copia falló y quedó una carpeta temporal .faro- en el destino.", 0
-unsupported:  db "La unidad no admite esta operación sin reemplazar archivos.", 0
-bad_parent:   db "Algún componente de la ruta dejó de ser una carpeta.", 0
-many_files:   db "Se alcanzó el límite de archivos abiertos. Cierra otras aplicaciones o copia en grupos más pequeños.", 0
-too_big:      db "El archivo supera el tamaño máximo de la unidad de destino.", 0
-cycle:        db "La ruta contiene un bucle de enlaces simbólicos.", 0
-io_error:     db "La unidad devolvió un error de lectura o escritura.", 0
-failure:      db "No se pudo completar la operación (%s).", 0
-trash_error:  db "No se pudo enviar a la papelera. %s", 0
-trash_fail:   db "No se pudo enviar a la papelera. El original se conserva.", 0
+msg bad_path, "La ruta no es válida. Elige un nombre dentro de una carpeta."
+msg exists, "Ya existe un elemento con ese nombre. Elige otro nombre."
+msg denied, "Faltan permisos para realizar esta operación."
+msg absent, "El elemento o la carpeta ya no existe."
+msg space, "No queda espacio suficiente en el destino."
+msg readonly, "La unidad es de solo lectura."
+msg cross_volume, "Para mover entre unidades, copia primero y comprueba el resultado. Se conserva el original."
+msg self_copy, "No puedes copiar o mover una carpeta dentro de sí misma."
+msg bad_type, "Este tipo de archivo especial no se puede copiar."
+msg modified, "El origen cambió durante la copia. Vuelve a intentarlo."
+msg relocated, "Cambió la carpeta de destino. Comprueba la ubicación y vuelve a intentarlo."
+msg max_depth, "La carpeta supera los 128 niveles de copia admitidos."
+msg cancelled, "Operación cancelada."
+msg long_name, "El nombre o la ruta es demasiado largo."
+msg cleanup, "La copia falló y quedó una carpeta temporal .faro- en el destino."
+msg unsupported, "La unidad no admite esta operación sin reemplazar archivos."
+msg bad_parent, "Algún componente de la ruta dejó de ser una carpeta."
+msg many_files, "Se alcanzó el límite de archivos abiertos. Cierra otras aplicaciones o copia en grupos más pequeños."
+msg too_big, "El archivo supera el tamaño máximo de la unidad de destino."
+msg cycle, "La ruta contiene un bucle de enlaces simbólicos."
+msg io_error, "La unidad devolvió un error de lectura o escritura."
+msg failure, "No se pudo completar la operación (%s)."
+msg trash_error, "No se pudo enviar a la papelera. %s"
+msg trash_fail, "No se pudo enviar a la papelera. El original se conserva."
 
 section .text
 faro_fs_action:
@@ -248,7 +250,7 @@ faro_fs_action_at:
     jmp .exit
 .bad:
     lea rdi, [bad_path]
-    call g_strdup wrt ..plt
+    call copy_message
     jmp .exit
 .trash:
     mov qword [rbp-48], 0
@@ -269,6 +271,7 @@ faro_fs_action_at:
     jz .no_error
     lea rdi, [trash_error]
     mov rsi, [r15+8]                ; GError.message (UTF-8)
+    call translate
     xor eax, eax
     call g_strdup_printf wrt ..plt
     mov rbx, rax
@@ -278,7 +281,7 @@ faro_fs_action_at:
     jmp .exit
 .no_error:
     lea rdi, [trash_fail]
-    call g_strdup wrt ..plt
+    call copy_message
     jmp .exit
 .ok:
     xor eax, eax
@@ -337,7 +340,7 @@ explain:
     cmp edi, %1
     jne %%next
     lea rdi, [%2]
-    jmp g_strdup wrt ..plt
+    jmp copy_message
 %%next:
 %endmacro
     message -17, exists
@@ -371,8 +374,23 @@ explain:
     add rsp, 8
     mov rsi, rax
     lea rdi, [failure]
+    call translate
     xor eax, eax
     jmp g_strdup_printf wrt ..plt
+
+; Los mensajes se traducen antes de copiarlos: la interfaz ya no reconoce la
+; copia. translate cambia rdi por su traducción; solo altera además rax.
+copy_message:
+    call translate
+    jmp g_strdup wrt ..plt
+translate:
+    mov rax, [rel tr wrt ..got]
+    test rax, rax
+    jz .done
+    call rax
+    mov rdi, rax
+.done:
+    ret
 
 ; copy_staged(src, dst, cancel). El directorio padre se abre una sola vez.
 ; -48 nombre auxiliar, -112 contexto, -256 stat, -264 ruta del padre,

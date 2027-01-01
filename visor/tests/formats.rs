@@ -51,7 +51,7 @@ fn open(path: &Path) -> (u32, u32, u32) {
     match decode_path(path) {
         Ok(Decoded::Still(p)) => (p.width, p.height, p.data[(p.height / 2 * p.width + p.width / 2) as usize]),
         Ok(Decoded::Animation(f)) => (f[0].pixels.width, f[0].pixels.height, f[0].pixels.data[0]),
-        Err(e) => panic!("{}: {}", path.display(), e.message()),
+        Err(e) => panic!("{}: {}", path.display(), e.message().to_string_lossy()),
     }
 }
 

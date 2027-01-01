@@ -26,7 +26,7 @@ def load(base, obj):
     if not obj:
         obj = base / "fs.o"
         subprocess.run(["nasm", "-f", "elf64", "-g", "-F", "dwarf", "-Werror",
-                        "-o", obj, ROOT / "src/fs.asm"], check=True)
+                        "-I", f"{ROOT / 'src'}/", "-o", obj, ROOT / "src/fs.asm"], check=True)
     lib = base / "operaciones.so"
     libs = subprocess.check_output(["pkg-config", "--libs", "gio-2.0"], text=True)
     subprocess.run(["cc", "-shared", "-Wl,-z,now,-z,defs", "-o", lib,

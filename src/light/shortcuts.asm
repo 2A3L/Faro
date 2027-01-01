@@ -7,10 +7,10 @@ extern notify_user, navigate, model_paths, fm_path
 section .rodata
 app: db "faro",0
 folder: db "Accesos directos",0
-failure: db "No se pudo abrir la carpeta de accesos directos.",0
-added: db "Accesos directos creados: %u",0
-present: db "La selección ya está en Accesos directos.",0
-partial: db "Accesos creados: %u. No se pudo completar la selección.",0
+msg failure, "No se pudo abrir la carpeta de accesos directos."
+msg added, "Accesos directos creados: %u"
+msg present, "La selección ya está en Accesos directos."
+msg partial, "Accesos creados: %u. No se pudo completar la selección."
 numbered: db "%u · %s",0
 long_name: db "Acceso %u",0
 section .bss
@@ -209,6 +209,8 @@ func shortcuts_add
 .added:
     lea rdi, [added]
 .report:
+    call tr                         ; el formato se traduce antes de componerlo
+    mov rdi, rax
     mov esi, r14d
     xor eax, eax
     ccall g_strdup_printf

@@ -73,15 +73,15 @@ endstruc
 section .rodata
 changed_signal: db "changed",0
 empty_path:     db 0
-unstable_error: db "La carpeta cambió durante la lectura. Pulsa F5 para actualizar.",0
+msg unstable_error, "La carpeta cambió durante la lectura. Pulsa F5 para actualizar."
 line_breaks:    db 9,10,13,0
-stale_message:  db "La selección cambió en el disco. Vuelve a seleccionar los archivos.",0
-read_error:     db "No se pudo leer la carpeta completa. %s",0
-visit_error:    db "No se pudo registrar la visita. Revisa el almacenamiento local.",0
-missing_error:  db "La carpeta ya no existe.",0
-access_error:   db "No tienes permiso para leer todo el contenido de esta carpeta.",0
-type_error:     db "La ruta no corresponde a una carpeta.",0
-loop_error:     db "La ruta contiene un bucle de enlaces simbólicos.",0
+msg stale_message, "La selección cambió en el disco. Vuelve a seleccionar los archivos."
+msg read_error, "No se pudo leer la carpeta completa. %s"
+msg visit_error, "No se pudo registrar la visita. Revisa el almacenamiento local."
+msg missing_error, "La carpeta ya no existe."
+msg access_error, "No tienes permiso para leer todo el contenido de esta carpeta."
+msg type_error, "La ruta no corresponde a una carpeta."
+msg loop_error, "La ruta contiene un bucle de enlaces simbólicos."
 
 section .bss
 alignb 8
@@ -1003,8 +1003,8 @@ func accept_scan
     cmp edi, 40                       ; ELOOP
     je .known
     ccall g_strerror
-    lea rdi, [read_error]
     mov rsi, rax
+    ltr rdi, read_error
     xor eax, eax
     ccall g_strdup_printf
     mov rbx, rax
