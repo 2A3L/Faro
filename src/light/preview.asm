@@ -11,6 +11,7 @@ extern g_try_malloc, g_free, g_strndup, g_utf8_validate
 extern g_memory_input_stream_new_from_data, g_object_unref
 extern gdk_pixbuf_new_from_stream_at_scale, gdk_pixbuf_apply_embedded_orientation
 extern open, fstat, read, close
+extern fv_thumbnail
 
 %define MAX_WORKERS 2
 %define MAX_PENDING 512
@@ -55,6 +56,11 @@ extern open, fstat, read, close
 %define PGM         25
 %define PPM         26
 %define PAM         27
+; Sin lector externo: la biblioteca del visor entrega el mismo PNG pequeño.
+%define RAW         28              ; vista previa JPEG que guarda la cámara
+%define TGA         29              ; Targa no tiene firma
+%define PNM         30              ; P1 a P7 bajo una misma extensión
+%define JPEG        31              ; solo para fv_thumbnail: NATIVE reducido
 %define PDF_LIMIT   (64 * 1024 * 1024)
 %define VIDEO_LIMIT (64 * 1024 * 1024 * 1024)
 %define THUMB_LIMIT (2 * 1024 * 1024)
@@ -107,7 +113,7 @@ suffixes:
     formats MPEGTS, "mts","m2ts"    ; .ts conserva la vista de código
     formats FLV, "flv"
     formats ASF, "wmv"
-    formats SVG, "svg"
+    formats SVG, "svg","svgz"
     formats PSD, "psd"
     formats J2K, "jp2","j2k","j2c","jpf","jpx"
     formats QOI, "qoi"
@@ -116,8 +122,13 @@ suffixes:
     formats HDR, "hdr"
     formats PBM, "pbm"
     formats PGM, "pgm"
-    formats PPM, "ppm","pnm"
+    formats PPM, "ppm"
     formats PAM, "pam"
+    formats PNM, "pnm"
+    formats TGA, "tga"
+    formats RAW, "dng","cr2","cr3","crw","nef","nrw","arw","srf","sr2","orf","rw2"
+    formats RAW, "raf","pef","srw","3fr","iiq","erf","kdc","dcr","mos","mef","mrw"
+    formats RAW, "x3f","rwl","raw"
 suffixes_end:
 %unmacro formats 2-*
 align 16
@@ -503,7 +514,10 @@ func classify
     finish
 
 ; eax = formato. Vídeos por descriptor, sin copiar el archivo a RAM.
+; Del RAW solo se leen los primeros 32 MiB.
 input_limit:
+    cmp eax, RAW
+    je .video
     cmp eax, SVG                    ; las imágenes de FFmpeg, como las demás
     jae .still
     cmp eax, PDF
@@ -783,10 +797,41 @@ worker:
     ja .close
     cmp r14, 24
     jb .close
+    ; La biblioteca del visor decodifica JPEG ya reducido (1/2, 1/4 u 1/8)
+    ; y lee RAW, Targa y PNM. Entrega la superficie de la caché. PNG, WebP
+    ; y lo que no pueda leer siguen con gdk-pixbuf.
+    mov esi, [rbx + job.kind]
+    cmp esi, NATIVE
+    je .library
+    cmp esi, RAW
+    jb .external
+.library:
+    mov eax, JPEG
+    cmp esi, NATIVE
+    cmove esi, eax
+    mov edi, r13d
+    mov edx, [rbx + job.size]
+    lea rcx, [rsp + 144]
+    call fv_thumbnail wrt ..plt
+    test rax, rax
+    jz .unreduced
+    mov rcx, [epoch]
+    cmp rcx, [rbx + job.epoch]
+    jne .stale
+    mov [rbx + job.surface], rax
+    mov rax, [rsp + 144]
+    add [rbx + job.cost], rax
+    jmp .close
+.stale:
+    mov rdi, rax
+    ccall cairo_surface_destroy
+    jmp .close
+.unreduced:
     cmp dword [rbx + job.kind], NATIVE
     je .decode_image
+    jmp .close
+.external:
     mov edi, r13d
-    mov esi, [rbx + job.kind]
     mov rdx, [rbx + job.epoch]
     call external_thumb
     test eax, eax
@@ -1311,7 +1356,8 @@ demuxers:
     dq dem_mkv,dem_avi,dem_ogg,dem_mpeg,dem_ts,dem_flv,dem_asf
     dq dem_svg,dem_psd,dem_j2k,dem_qoi,dem_dds,dem_exr,dem_hdr
     dq dem_pbm,dem_pgm,dem_ppm,dem_pam
-%if ($ - demuxers) / 8 != PAM + 1
+    dq 0,0,0                         ; RAW, TGA y PNM: fv_thumbnail
+%if ($ - demuxers) / 8 != PNM + 1
     %error "La tabla de lectores debe tener una entrada por formato"
 %endif
 media_env:
@@ -1503,6 +1549,13 @@ media_signature:
 .stills:
     cmp esi, SVG
     jne .psd
+    ; SVGZ: gzip con deflate. librsvg lo descomprime dentro del aislamiento.
+    cmp word [rdi], 0x8b1f
+    jne .svg_text
+    cmp byte [rdi + 2], 8
+    je .accept
+    jmp .reject
+.svg_text:
     ; Texto XML: BOM UTF-8 opcional y espacios antes de «<».
     xor ecx, ecx
     cmp word [rdi], 0xbbef

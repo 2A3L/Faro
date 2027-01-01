@@ -215,3 +215,108 @@ fn psd_and_jpeg2000_through_ffmpeg() {
         assert!(close_to(center, RED, 2), "{name}: {center:08x}");
     }
 }
+
+/// La miniatura de la cuadrícula: (ancho, alto, píxel central ARGB).
+fn thumbnail(path: &Path, kind: i32, size: u32) -> Option<(u32, u32, u32)> {
+    let p = faro_visor::thumbnail(&std::fs::File::open(path).unwrap(), kind, size)?;
+    Some((p.width, p.height, p.data[(p.height / 2 * p.width + p.width / 2) as usize]))
+}
+
+fn plain(w: u32, h: u32, rgb: [u8; 3], format: ImageFormat) -> Vec<u8> {
+    let mut out = Vec::new();
+    image::DynamicImage::ImageRgb8(RgbImage::from_pixel(w, h, Rgb(rgb))).write_to(&mut Cursor::new(&mut out), format).unwrap();
+    out
+}
+
+fn shows(t: Option<(u32, u32, u32)>, size: (u32, u32), rgb: [u8; 3]) -> bool {
+    t.is_some_and(|(w, h, c)| (w, h) == size && close_to(c, rgb, 12))
+}
+
+/// TGA RLE válido y de un solo color: pequeño en disco, enorme al decodificar.
+fn rle_tga(w: u16, h: u16) -> Vec<u8> {
+    let mut out = vec![0, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+    out.extend(w.to_le_bytes());
+    out.extend(h.to_le_bytes());
+    out.extend([24, 0]);
+    let mut left = w as u64 * h as u64;
+    while left > 0 {
+        let run = left.min(128);
+        out.extend([0x80 | (run - 1) as u8, 30, 30, 220]);
+        left -= run;
+    }
+    out
+}
+
+const TIFF_TURNED: &[u8] = b"II*\0\x08\0\0\0\x01\0\x12\x01\x03\0\x01\0\0\0\x06\0\0\0\0\0\0\0";
+const TIFF_PLAIN: &[u8] = b"II*\0\x08\0\0\0\0\0\0\0\0\0";
+
+#[test]
+fn grid_thumbnails() {
+    use faro_visor::{JPEG, PNM, RAW, TGA};
+    const BLUE: [u8; 3] = [30, 30, 220];
+    const GREEN: [u8; 3] = [30, 200, 30];
+    let d = dir();
+    let save = |name: &str, bytes: &[u8]| {
+        let path = d.0.join(name);
+        std::fs::write(&path, bytes).unwrap();
+        path
+    };
+    // TIFF con orientación 6 y tres vistas previas. Se elige la menor que
+    // llena la miniatura, girada como la foto, y no la foto entera.
+    let mut nef = TIFF_TURNED.to_vec();
+    for (w, h, c) in [(160, 120, BLUE), (400, 300, RED), (1600, 1200, GREEN)] {
+        nef.extend(plain(w, h, c, ImageFormat::Jpeg));
+    }
+    assert!(shows(thumbnail(&save("girada.nef", &nef), RAW, 256), (192, 256), RED));
+
+    // La buena queda pasados los primeros 4 MiB: se amplía la lectura.
+    let mut far = TIFF_PLAIN.to_vec();
+    far.extend(plain(160, 120, BLUE, ImageFormat::Jpeg));
+    far.resize(far.len() + (5 << 20), 0);
+    far.extend(plain(400, 300, RED, ImageFormat::Jpeg));
+    assert!(shows(thumbnail(&save("lejos.CR2", &far), RAW, 256), (256, 192), RED));
+
+    // Solo la pequeña: se usa sin ampliarla. Sin ninguna, no hay miniatura.
+    let small = [TIFF_PLAIN, &plain(160, 120, BLUE, ImageFormat::Jpeg)].concat();
+    assert!(shows(thumbnail(&save("chica.arw", &small), RAW, 256), (160, 120), BLUE));
+    let empty = [TIFF_PLAIN, b"sin vistas previas".as_slice()].concat();
+    assert!(thumbnail(&save("vacia.dng", &empty), RAW, 256).is_none());
+    // Una vista previa más ancha que 16384 px no se decodifica.
+    let wide = [TIFF_PLAIN, &plain(20000, 16, RED, ImageFormat::Jpeg)].concat();
+    assert!(thumbnail(&save("ancha.nef", &wide), RAW, 256).is_none());
+
+    // JPEG de 12 Mpx: sale ya reducido y con la orientación de su EXIF.
+    let photo = plain(4000, 3000, RED, ImageFormat::Jpeg);
+    assert!(shows(thumbnail(&save("foto.jpg", &photo), JPEG, 76), (76, 57), RED));
+    let app1 = [&[0xff, 0xe1, 0, 34][..], b"Exif\0\0", TIFF_TURNED].concat();
+    let turned = [&photo[..2], &app1, &photo[2..]].concat();
+    assert!(shows(thumbnail(&save("girada.jpg", &turned), JPEG, 76), (57, 76), RED));
+    // Progresivos y con barridos de más vuelven a gdk-pixbuf, que los lee
+    // aislado: miles de barridos de refinado cuestan minutos aunque pesen poco.
+    let small_photo = plain(64, 48, RED, ImageFormat::Jpeg);
+    let sof0 = small_photo.windows(2).position(|w| w == [0xff, 0xc0]).unwrap();
+    let mut progressive = small_photo.clone();
+    progressive[sof0 + 1] = 0xc2;
+    assert!(thumbnail(&save("progresiva.jpg", &progressive), JPEG, 76).is_none());
+    let sos = small_photo.windows(2).position(|w| w == [0xff, 0xda]).unwrap();
+    let eoi = small_photo.len() - 2;
+    let scan = &small_photo[sos..eoi];
+    let repeated = [&small_photo[..eoi], &scan.repeat(5), &small_photo[eoi..]].concat();
+    assert!(shows(thumbnail(&save("un barrido.jpg", &small_photo), JPEG, 76), (64, 48), RED));
+    assert!(thumbnail(&save("barridos.jpg", &repeated), JPEG, 76).is_none());
+    // Un PNG con nombre de JPEG vuelve a gdk-pixbuf.
+    assert!(thumbnail(&save("falsa.jpg", &plain(8, 8, RED, ImageFormat::Png)), JPEG, 76).is_none());
+
+    let tga = save("textura.tga", &plain(640, 480, RED, ImageFormat::Tga));
+    assert!(shows(thumbnail(&tga, TGA, 256), (256, 192), RED));
+    // Válidos para el visor, fuera de los límites de la cuadrícula.
+    assert!(thumbnail(&save("alta.tga", &rle_tga(20000, 200)), TGA, 256).is_none(), "más de 16384 px");
+    assert!(thumbnail(&save("enorme.tga", &rle_tga(7000, 6000)), TGA, 256).is_none(), "más de 36 Mpx");
+    // P4 y P2 también bajo .pnm, que FFmpeg no distingue por la extensión.
+    let p4 = [b"P4\n16 8\n".as_slice(), &[0xff; 16]].concat();
+    assert!(shows(thumbnail(&save("trazo.pnm", &p4), PNM, 256), (16, 8), [0, 0, 0]));
+    let p2 = thumbnail(&save("gris.pnm", b"P2\n2 1\n255\n128 128\n"), PNM, 256).unwrap();
+    assert_eq!((p2.0, p2.1), (2, 1));
+    assert!(thumbnail(&save("falso.pnm", b"no es PNM"), PNM, 256).is_none());
+    assert!(thumbnail(&tga, 5, 256).is_none(), "otro formato no es de esta vía");
+}

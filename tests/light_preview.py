@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Prueba el objeto NASM real en un lienzo Cairo en memoria, sin GTK ni pantalla."""
 
+import gzip
+import io
 import ctypes as c
 import gc
 import os
@@ -98,9 +100,16 @@ def build(tmp):
     stub.write_text(SUPPORT, encoding="ascii")
     subprocess.run(["nasm", "-f", "elf64", "-o", tmp / "support.o", stub], check=True)
     flags = subprocess.check_output(["pkg-config", "--libs", "gdk-pixbuf-2.0", "gio-2.0",
-                                     "cairo"], text=True)
+                                     "cairo", "sdl3"], text=True)
+    # RAW, Targa y PNM pasan por la biblioteca del visor, como en Faro.
+    visor = ROOT / "build/light/libfaro_visor.a"
+    if len(sys.argv) > 2:
+        visor = Path(sys.argv[2]).resolve()
+    elif not visor.exists():
+        subprocess.run(["make", "build/light/libfaro_visor.a"], cwd=ROOT, check=True)
+    rust = ["-lgcc_s", "-lutil", "-lrt", "-lpthread", "-lm", "-ldl"]
     subprocess.run(["cc", "-shared", "-Wl,-Bsymbolic,-z,defs,-z,noexecstack", "-o", lib,
-                    tmp / "support.o", observed, *shlex.split(flags)], check=True)
+                    tmp / "support.o", observed, visor, *shlex.split(flags), *rust], check=True)
     assert "libgtk" not in subprocess.check_output(["ldd", lib], text=True)
     return c.CDLL(str(lib))
 
@@ -150,6 +159,9 @@ def media_cases(folder):
         svg.write_text('<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180">'
                        '<rect width="320" height="180" fill="rgb(245,60,25)"/></svg>')
         cases.append(svg)
+        svgz = folder / "dibujo.svgz"
+        svgz.write_bytes(gzip.compress(svg.read_bytes()))
+        cases.append(svgz)
         w, h = first.size
         psd = folder / "capas.psd"
         psd.write_bytes(b"8BPS" + struct.pack(">H6xHIIHH", 1, 3, h, w, 8, 3)
@@ -171,6 +183,34 @@ def media_cases(folder):
                         "-i", movie, "-c", "copy", mkv], check=True, timeout=10)
         cases.append(mkv)
     return cases
+
+
+def library_cases(folder):
+    """RAW, Targa y PNM los lee la biblioteca del visor: no requieren lectores."""
+    def jpeg(size, color):
+        out = io.BytesIO()
+        Image.new("RGB", size, color).save(out, "JPEG", quality=95)
+        return out.getvalue()
+
+    red = (245, 60, 25)
+    # TIFF con orientación 6 y tres vistas previas: azul menor que la celda,
+    # roja suficiente y verde enorme. Debe verse la roja, en vertical.
+    turned = folder / "cámara.NEF"
+    turned.write_bytes(b"II*\x00\x08\x00\x00\x00\x01\x00\x12\x01\x03\x00\x01\x00\x00\x00"
+                       b"\x06\x00\x00\x00\x00\x00\x00\x00" + jpeg((64, 48), (15, 45, 232))
+                       + jpeg((480, 270), red) + jpeg((3000, 2000), (20, 200, 40)))
+    # Más de 24 MiB, como los RAW reales: solo se leen los primeros.
+    level = folder / "sin girar.cr2"
+    level.write_bytes(b"II*\x00\x08\x00\x00\x00\x00\x00\x00\x00\x00\x00" + jpeg((480, 270), red)
+                      + bytes(30 << 20))
+    tga = folder / "textura.tga"
+    Image.new("RGB", (320, 180), red).save(tga)
+    pnm = folder / "foto.pnm"
+    Image.new("RGB", (320, 180), red).save(pnm)
+    # La biblioteca no lee los progresivos: siguen con gdk-pixbuf.
+    progressive = folder / "progresiva.jpg"
+    Image.new("RGB", (320, 180), red).save(progressive, quality=95, progressive=True)
+    return [(turned, True), (level, False), (tga, False), (pnm, False), (progressive, False)]
 
 
 def exercise(m, folder):
@@ -309,6 +349,23 @@ def exercise(m, folder):
         assert launches.value == before + 1, file.name
     print("Miniaturas con lectores del sistema:", ", ".join(f.suffix for f in cases) or "omitidas")
 
+    # Sin lanzar ningún lector. Apaisada: margen arriba; girada: a los lados.
+    library = library_cases(folder)
+    for file, portrait in library:
+        clear()
+        item = Item.local(file)
+        before, cost = launches.value, resident.value
+        assert not draw(item, 0, 0, 128)
+        settle()
+        assert draw(item, 0, 0, 128), file.name
+        assert resident.value - cost >= 128 * 72 * 4, (file.name, "coste sin contar")
+        rgb = pixel(64, 64)
+        assert rgb >> 24 == 255 and (rgb >> 16) & 255 > 185, (file.name, hex(rgb))
+        assert (rgb >> 8) & 255 < 90 and rgb & 255 < 65, (file.name, hex(rgb))
+        assert bool(pixel(64, 1)) == portrait and bool(pixel(1, 64)) != portrait, file.name
+        assert launches.value == before, file.name
+    print("Miniaturas de la biblioteca del visor:", ", ".join(f.suffix for f, _ in library))
+
     # Resultados de la búsqueda recursiva. Ambas entradas tienen igual
     # basename, tamaño y mtime, pero deben conservar extractos distintos.
     def nested(name):
@@ -326,7 +383,7 @@ def exercise(m, folder):
     settle()
     assert text(nested("a/b/nota.txt")) == b"primera"
     assert text(nested("c/d/nota.txt")) == b"segunda"
-    for source in [folder / "alfa.PNG", *cases]:
+    for source in [folder / "alfa.PNG", *cases, *(f for f, _ in library)]:
         name = "a/b/" + source.name
         (folder / name).write_bytes(source.read_bytes())
         clear()

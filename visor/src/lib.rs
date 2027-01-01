@@ -12,8 +12,10 @@ mod pixels;
 mod raw;
 mod sandbox;
 mod state;
+mod thumb;
 
 pub use ffi::*;
+pub use thumb::{fv_thumbnail, thumbnail, JPEG, PNM, RAW, TGA};
 pub use format::Kind;
 pub use pixels::Pixels;
 

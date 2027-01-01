@@ -5,6 +5,7 @@ use image::metadata::Orientation;
 use image::ImageFormat;
 
 use crate::decode::{still_with, Decoded, Failure};
+use crate::pixels::Pixels;
 
 /// Candidatos y bytes recorridos como mucho, para que un archivo hostil no
 /// convierta la búsqueda en un recorrido cuadrático.
@@ -27,8 +28,28 @@ fn be16(b: &[u8], at: usize) -> Option<u64> {
     Some(u16::from_be_bytes([*b.get(at)?, *b.get(at + 1)?]) as u64)
 }
 
+/// Para la cuadrícula: la vista previa menor que aún tiene `enough` píxeles,
+/// para no decodificar la foto entera. Si no hay ninguna así y es el último
+/// intento (`last`), la mayor de las pequeñas.
+pub fn thumbnail(bytes: &[u8], size: u32, enough: u64, last: bool) -> Option<Pixels> {
+    let orientation = tiff_orientation(bytes);
+    let (large, small): (Vec<_>, Vec<_>) = candidates(bytes).into_iter().partition(|f| f.0 >= enough);
+    let small = if last { small } else { Vec::new() };
+    for (_, start, end) in large.into_iter().rev().chain(small) {
+        if let Some(p) = crate::thumb::jpeg(&bytes[start..end], size, orientation) {
+            return Some(p);
+        }
+    }
+    None
+}
+
 /// Los JPEG incrustados que `image` sabe leer, de más a menos píxeles.
 fn previews(b: &[u8]) -> Vec<(usize, usize)> {
+    candidates(b).into_iter().map(|(_, start, end)| (start, end)).collect()
+}
+
+/// (píxeles, inicio, fin) de cada JPEG, de más a menos píxeles.
+fn candidates(b: &[u8]) -> Vec<(u64, usize, usize)> {
     let mut found: Vec<(u64, usize, usize)> = Vec::new();
     let mut budget = b.len().saturating_mul(4).max(1 << 20);
     let mut at = 0;
@@ -36,7 +57,7 @@ fn previews(b: &[u8]) -> Vec<(usize, usize)> {
         let Some(offset) = b.get(at..).and_then(|rest| rest.windows(3).position(|w| w == [0xff, 0xd8, 0xff])) else { break };
         let start = at + offset;
         match parse_jpeg(b, start, &mut budget) {
-            Some((end, area)) => {
+            Some((end, area, ..)) => {
                 found.push((area, start, end));
                 // La miniatura EXIF de esta vista previa queda dentro y es menor.
                 at = end;
@@ -48,15 +69,17 @@ fn previews(b: &[u8]) -> Vec<(usize, usize)> {
         }
     }
     found.sort_by_key(|f| std::cmp::Reverse(f.0));
-    found.into_iter().map(|(_, start, end)| (start, end)).collect()
+    found
 }
 
-/// Recorre los segmentos de un JPEG desde su SOI. Devuelve el final (tras EOI)
-/// y los píxeles. Rechaza los sin pérdida y aritméticos (el RAW de muchas
-/// cámaras va en JPEG sin pérdida), que `image` no decodifica.
-fn parse_jpeg(b: &[u8], start: usize, budget: &mut usize) -> Option<(usize, u64)> {
+/// Recorre los segmentos de un JPEG desde su SOI. Devuelve el final (tras EOI),
+/// los píxeles, los barridos (SOS) y si es progresivo. Rechaza los sin pérdida
+/// y aritméticos (el RAW de muchas cámaras va en JPEG sin pérdida), que
+/// `image` no decodifica.
+pub(crate) fn parse_jpeg(b: &[u8], start: usize, budget: &mut usize) -> Option<(usize, u64, u32, bool)> {
     let mut p = start + 2;
     let mut area: Option<u64> = None;
+    let (mut scans, mut progressive) = (0u32, false);
     loop {
         if *b.get(p)? != 0xff {
             return None;
@@ -67,7 +90,7 @@ fn parse_jpeg(b: &[u8], start: usize, budget: &mut usize) -> Option<(usize, u64)
         let marker = *b.get(p)?;
         p += 1;
         match marker {
-            0xd9 => return area.map(|a| (p, a)),
+            0xd9 => return area.map(|a| (p, a, scans, progressive)),
             0x01 | 0xd0..=0xd7 => continue,
             0xd8 => return None,
             _ => {}
@@ -85,6 +108,7 @@ fn parse_jpeg(b: &[u8], start: usize, budget: &mut usize) -> Option<(usize, u64)
                     return None;
                 }
                 area = Some(w * h);
+                progressive = marker == 0xc2;
             }
             0xc3 | 0xc5..=0xc7 | 0xc9..=0xcb | 0xcd..=0xcf => return None,
             _ => {}
@@ -93,6 +117,7 @@ fn parse_jpeg(b: &[u8], start: usize, budget: &mut usize) -> Option<(usize, u64)
         p = next;
         if marker == 0xda {
             area?;
+            scans = scans.saturating_add(1);
             // Datos de entropía: 0xFF solo aparece como FF00, reinicio o relleno.
             loop {
                 // Se busca solo dentro del presupuesto restante; agotarlo
@@ -117,9 +142,10 @@ fn parse_jpeg(b: &[u8], start: usize, budget: &mut usize) -> Option<(usize, u64)
     }
 }
 
-/// Orientación de la primera IFD en los RAW con estructura TIFF. Las vistas
-/// previas suelen carecer de EXIF propio y heredan la del archivo.
-fn tiff_orientation(b: &[u8]) -> Option<Orientation> {
+/// Orientación de la primera IFD en los RAW con estructura TIFF y en el EXIF
+/// de un JPEG. Las vistas previas suelen carecer de EXIF propio y heredan la
+/// del archivo.
+pub(crate) fn tiff_orientation(b: &[u8]) -> Option<Orientation> {
     let le = match b.get(0..2)? {
         b"II" => true,
         b"MM" => false,

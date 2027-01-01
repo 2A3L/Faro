@@ -85,8 +85,8 @@ test-clipboard: build/light/clipboard.o
 	python3 -B tests/clipboard.py $<
 test-undo: build/light/undo.o build/fs.o
 	python3 -B tests/undo.py $^
-test-light-preview: build/light/preview.o
-	python3 -B tests/light_preview.py $<
+test-light-preview: build/light/preview.o $(VISOR)
+	python3 -B tests/light_preview.py $^
 test-light-open: build/faro
 	python3 -B tests/open.py $<
 test-visor:
