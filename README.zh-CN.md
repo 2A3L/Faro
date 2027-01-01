@@ -1,6 +1,6 @@
 [English](README.en.md) · **中文** · [हिन्दी](README.hi.md) · [Español](README.md) · [العربية](README.ar.md) · [Français](README.fr.md) · [বাংলা](README.bn.md) · [Português](README.pt-BR.md) · [Русский](README.ru.md) · [Bahasa Indonesia](README.id.md)
 
-# Faro 1.0
+# Faro 1.0.1
 
 面向 Linux x86-64 的文件管理器，用 NASM 汇编编写，同一个可执行文件中内置一个用 Rust 编写的图片查看器。打开包含 10,000 个文件的文件夹约需 70 ms，占用约 20 MiB 内存。它具有标签页、双窗格、包含子文件夹的图片图库、内置查看器、子文件夹搜索和撤销功能。
 
@@ -319,6 +319,7 @@ python3 -B tests/bench_light.py build/faro build/faro-gtk --rondas 6
 - [Faro 1.0 与 PCManFM、Thunar 和 Dolphin 的对比](docs/comparativa.zh-CN.md)：版本、方法、带取值范围的数字、比较的局限以及如何复现。
 - [同一台机器上的 Faro 与 Dolphin](docs/dolphin.zh-CN.md)：Faro 0.2.1 和 0.2.2 与 Dolphin 的比较以及测试框架。
 - [Faro 的性能](docs/rendimiento.zh-CN.md)：Faro 0.2.1 与其 GTK 变体以及向轻量客户端迁移的对比。
+- [更改记录](CHANGELOG.zh-CN.md)：每个版本带来的内容。
 - [信息图](docs/infografias/)：本文档中的 GIF。`make infografias` 使用 [tools/infografias](tools/infografias/) 根据 `datos.json` 重新生成。
 - [KDE 集成](integration/README.md)：`org.freedesktop.FileManager1` 桥接和门户的文件选择器，两者均为可选。
 - 在 Faro 内，按 **F1** 打开快捷键帮助，其中有一页专门介绍查看器和图库。

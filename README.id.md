@@ -1,6 +1,6 @@
 [English](README.en.md) · [中文](README.zh-CN.md) · [हिन्दी](README.hi.md) · [Español](README.md) · [العربية](README.ar.md) · [Français](README.fr.md) · [বাংলা](README.bn.md) · [Português](README.pt-BR.md) · [Русский](README.ru.md) · **Bahasa Indonesia**
 
-# Faro 1.0
+# Faro 1.0.1
 
 Pengelola berkas untuk Linux x86-64, ditulis dalam assembler NASM, dengan penampil gambar dalam Rust di dalam berkas eksekusi yang sama. Membuka folder berisi 10.000 berkas dalam sekitar 70 ms dan memakai sekitar 20 MiB memori. Memiliki tab, panel ganda, galeri gambar beserta subfolder, penampil terintegrasi, pencarian di subfolder, dan urungkan.
 
@@ -319,6 +319,7 @@ Setiap proses memakai profil baru di Xvfb, jendela 1170 × 744 yang sama, dan fo
 - [Faro 1.0 dibandingkan PCManFM, Thunar, dan Dolphin](docs/comparativa.id.md): versi, metode, angka beserta rentangnya, batasan perbandingan, dan cara mengulanginya.
 - [Faro dan Dolphin pada komputer yang sama](docs/dolphin.id.md): perbandingan Faro 0.2.1 dan 0.2.2 dengan Dolphin serta perangkat pengukurannya.
 - [Kinerja Faro](docs/rendimiento.id.md): Faro 0.2.1 dibandingkan varian GTK-nya dan migrasi ke klien ringan.
+- [Perubahan](CHANGELOG.id.md): apa yang dibawa setiap versi.
 - [Infografis](docs/infografias/): GIF dalam dokumen ini. `make infografias` membuatnya ulang dengan [tools/infografias](tools/infografias/) dari `datos.json`.
 - [Integrasi dengan KDE](integration/README.md): jembatan `org.freedesktop.FileManager1` dan pemilih berkas portal, keduanya opsional.
 - Di dalam Faro, **F1** membuka panduan pintasan, dengan satu halaman untuk penampil dan galeri.

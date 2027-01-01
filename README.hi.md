@@ -1,6 +1,6 @@
 [English](README.en.md) · [中文](README.zh-CN.md) · **हिन्दी** · [Español](README.md) · [العربية](README.ar.md) · [Français](README.fr.md) · [বাংলা](README.bn.md) · [Português](README.pt-BR.md) · [Русский](README.ru.md) · [Bahasa Indonesia](README.id.md)
 
-# Faro 1.0
+# Faro 1.0.1
 
 Linux x86-64 के लिए फ़ाइल प्रबंधक, NASM असेंबली में लिखा हुआ, जिसके उसी निष्पादन-योग्य में Rust का एक छवि दर्शक है। यह 10,000 फ़ाइलों वाला फ़ोल्डर लगभग 70 ms में खोलता है और लगभग 20 MiB मेमोरी लेता है। इसमें टैब, दोहरा पैनल, उप-फ़ोल्डरों वाली छवि गैलरी, अंतर्निहित दर्शक, उप-फ़ोल्डरों में खोज और पूर्ववत करने की सुविधा है।
 
@@ -319,6 +319,7 @@ python3 -B tests/bench_light.py build/faro build/faro-gtk --rondas 6
 - [PCManFM, Thunar और Dolphin के मुकाबले Faro 1.0](docs/comparativa.hi.md): संस्करण, विधि, परास सहित आँकड़े, तुलना की सीमाएँ और इसे दोहराने का तरीका।
 - [एक ही कंप्यूटर पर Faro और Dolphin](docs/dolphin.hi.md): Dolphin के साथ Faro 0.2.1 और 0.2.2 की तुलना और मापने का ढाँचा।
 - [Faro का प्रदर्शन](docs/rendimiento.hi.md): Faro 0.2.1 बनाम उसका GTK संस्करण और हल्के क्लाइंट में माइग्रेशन।
+- [बदलाव](CHANGELOG.hi.md): हर संस्करण में क्या है।
 - [इन्फ़ोग्राफ़िक](docs/infografias/): इस दस्तावेज़ के GIF। `make infografias` इन्हें [tools/infografias](tools/infografias/) से `datos.json` के आधार पर दोबारा बनाता है।
 - [KDE के साथ एकीकरण](integration/README.md): `org.freedesktop.FileManager1` सेतु और पोर्टल का फ़ाइल चयनक, दोनों वैकल्पिक।
 - Faro के भीतर **F1** कुंजी शॉर्टकट गाइड खोलता है, जिसमें दर्शक और गैलरी के लिए एक पृष्ठ है।

@@ -1,6 +1,6 @@
 [English](README.en.md) · [中文](README.zh-CN.md) · [हिन्दी](README.hi.md) · [Español](README.md) · [العربية](README.ar.md) · [Français](README.fr.md) · [বাংলা](README.bn.md) · [Português](README.pt-BR.md) · **Русский** · [Bahasa Indonesia](README.id.md)
 
-# Faro 1.0
+# Faro 1.0.1
 
 Файловый менеджер для Linux x86-64, написанный на ассемблере NASM, с просмотрщиком изображений на Rust в том же исполняемом файле. Открывает папку с 10 000 файлов примерно за 70 мс и занимает около 20 МиБ памяти. В нём есть вкладки, двойная панель, галерея изображений с подпапками, встроенный просмотрщик, поиск по подпапкам и отмена действий.
 
@@ -319,6 +319,7 @@ python3 -B tests/bench_light.py build/faro build/faro-gtk --rondas 6
 - [Faro 1.0 в сравнении с PCManFM, Thunar и Dolphin](docs/comparativa.ru.md): версии, метод, цифры с их разбросом, границы сравнения и как его повторить.
 - [Faro и Dolphin на одном компьютере](docs/dolphin.ru.md): сравнение Faro 0.2.1 и 0.2.2 с Dolphin и измерительная обвязка.
 - [Производительность Faro](docs/rendimiento.ru.md): Faro 0.2.1 в сравнении с его вариантом GTK и миграцией на лёгкий клиент.
+- [Изменения](CHANGELOG.ru.md): что входит в каждую версию.
 - [Инфографика](docs/infografias/): GIF этого документа. `make infografias` заново создаёт их с помощью [tools/infografias](tools/infografias/) по `datos.json`.
 - [Интеграция с KDE](integration/README.md): мост `org.freedesktop.FileManager1` и диалог выбора файлов портала, оба необязательны.
 - Внутри Faro **F1** открывает справку по сочетаниям клавиш со страницей о просмотрщике и галерее.

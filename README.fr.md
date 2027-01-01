@@ -1,6 +1,6 @@
 [English](README.en.md) · [中文](README.zh-CN.md) · [हिन्दी](README.hi.md) · [Español](README.md) · [العربية](README.ar.md) · **Français** · [বাংলা](README.bn.md) · [Português](README.pt-BR.md) · [Русский](README.ru.md) · [Bahasa Indonesia](README.id.md)
 
-# Faro 1.0
+# Faro 1.0.1
 
 Explorateur de fichiers pour Linux x86-64, écrit en assembleur NASM, avec une visionneuse d’images en Rust dans le même exécutable. Il ouvre un dossier de 10 000 fichiers en environ 70 ms et occupe quelque 20 MiB de mémoire. Il propose des onglets, un double volet, une galerie d’images avec les sous-dossiers, une visionneuse intégrée, la recherche dans les sous-dossiers et l’annulation.
 
@@ -319,6 +319,7 @@ Chaque processus utilise un profil neuf dans Xvfb, la même fenêtre de 1170 × 
 - [Faro 1.0 face à PCManFM, Thunar et Dolphin](docs/comparativa.fr.md) : versions, méthode, chiffres avec leur étendue, limites de la comparaison et comment la reproduire.
 - [Faro et Dolphin sur la même machine](docs/dolphin.fr.md) : la comparaison de Faro 0.2.1 et 0.2.2 avec Dolphin et le banc de mesure.
 - [Performances de Faro](docs/rendimiento.fr.md) : Faro 0.2.1 face à sa variante GTK et à la migration vers le client léger.
+- [Changements](CHANGELOG.fr.md) : ce qu’apporte chaque version.
 - [Infographies](docs/infografias/) : les GIF de ce document. `make infografias` les régénère avec [tools/infografias](tools/infografias/) à partir de `datos.json`.
 - [Intégration à KDE](integration/README.md) : le pont `org.freedesktop.FileManager1` et le sélecteur de fichiers du portail, tous deux facultatifs.
 - Dans Faro, **F1** ouvre le guide des raccourcis, avec une page pour la visionneuse et la galerie.

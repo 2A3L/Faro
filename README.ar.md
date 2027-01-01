@@ -2,7 +2,7 @@
 
 <div dir="rtl">
 
-# Faro 1.0
+# Faro 1.0.1
 
 مدير ملفات لنظام Linux x86-64، مكتوب بلغة التجميع NASM، مع عارض صور بلغة Rust في الملف التنفيذي نفسه. يفتح مجلدًا يحتوي على 10,000 ملف في نحو 70 ms ويشغل نحو 20 MiB من الذاكرة. فيه تبويبات، ولوحتان متجاورتان، ومعرض صور يشمل المجلدات الفرعية، وعارض مدمج، وبحث في المجلدات الفرعية، وتراجع.
 
@@ -321,6 +321,7 @@ python3 -B tests/bench_light.py build/faro build/faro-gtk --rondas 6
 - ‏[Faro 1.0 مقابل PCManFM وThunar وDolphin](docs/comparativa.ar.md): الإصدارات، والطريقة، والأرقام مع مداها، وحدود المقارنة، وكيفية تكرارها.
 - ‏[Faro وDolphin على الجهاز نفسه](docs/dolphin.ar.md): مقارنة Faro 0.2.1 و0.2.2 مع Dolphin وأداة القياس.
 - [أداء Faro](docs/rendimiento.ar.md): Faro 0.2.1 مقابل نسخته المبنية على GTK ومقابل الترحيل إلى العميل الخفيف.
+- [التغييرات](CHANGELOG.ar.md): ما يأتي به كل إصدار.
 - [الرسوم المعلوماتية](docs/infografias/): ملفات GIF في هذا المستند. يعيد `make infografias` توليدها بواسطة [tools/infografias](tools/infografias/) من `datos.json`.
 - [التكامل مع KDE](integration/README.md): الجسر `org.freedesktop.FileManager1` ومنتقي الملفات الخاص بالبوابة، وكلاهما اختياري.
 - داخل Faro، يفتح **F1** دليل مفاتيح الاختصار، وفيه صفحة للعارض والمعرض.

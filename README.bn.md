@@ -1,6 +1,6 @@
 [English](README.en.md) · [中文](README.zh-CN.md) · [हिन्दी](README.hi.md) · [Español](README.md) · [العربية](README.ar.md) · [Français](README.fr.md) · **বাংলা** · [Português](README.pt-BR.md) · [Русский](README.ru.md) · [Bahasa Indonesia](README.id.md)
 
-# Faro 1.0
+# Faro 1.0.1
 
 Linux x86-64-এর জন্য ফাইল ম্যানেজার, NASM অ্যাসেম্বলারে লেখা, একই এক্সিকিউটেবলের ভেতরে Rust-এ লেখা একটি ছবি ভিউয়ারসহ। এটি 10,000 ফাইলের একটি ফোল্ডার প্রায় 70 ms-এ খোলে এবং প্রায় 20 MiB মেমরি দখল করে। এতে আছে ট্যাব, দ্বৈত প্যানেল, সাবফোল্ডারসহ ছবির গ্যালারি, অন্তর্নির্মিত ভিউয়ার, সাবফোল্ডারে অনুসন্ধান এবং পূর্বাবস্থায় ফেরানো।
 
@@ -319,6 +319,7 @@ python3 -B tests/bench_light.py build/faro build/faro-gtk --rondas 6
 - [PCManFM, Thunar ও Dolphin-এর বিপরীতে Faro 1.0](docs/comparativa.bn.md): সংস্করণ, পদ্ধতি, পরিসরসহ সংখ্যা, তুলনার সীমাবদ্ধতা এবং কীভাবে তা পুনরাবৃত্তি করবেন।
 - [একই কম্পিউটারে Faro ও Dolphin](docs/dolphin.bn.md): Dolphin-এর সঙ্গে Faro 0.2.1 ও 0.2.2-এর তুলনা এবং পরিমাপের হার্নেস।
 - [Faro-র পারফরম্যান্স](docs/rendimiento.bn.md): তার GTK সংস্করণ ও হালকা ক্লায়েন্টে স্থানান্তরের বিপরীতে Faro 0.2.1।
+- [পরিবর্তন](CHANGELOG.bn.md): প্রতিটি সংস্করণে কী থাকছে।
 - [ইনফোগ্রাফিক](docs/infografias/): এই নথির GIF-গুলো। `make infografias` `datos.json` থেকে [tools/infografias](tools/infografias/) দিয়ে সেগুলো আবার তৈরি করে।
 - [KDE-র সঙ্গে ইন্টিগ্রেশন](integration/README.md): `org.freedesktop.FileManager1` সেতু এবং পোর্টালের ফাইল বাছাইকারী, দুটিই ঐচ্ছিক।
 - Faro-র ভেতরে **F1** কী-শর্টকাটের নির্দেশিকা খোলে, যাতে ভিউয়ার ও গ্যালারির জন্য একটি পৃষ্ঠা আছে।

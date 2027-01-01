@@ -36,7 +36,7 @@ extern drag_wl_init, drag_wl_start, drag_wl_close, drag_wl_tick
 section .rodata
 app_name: db "Faro",0
 app_id: db "io.github.faroasm.Faro",0
-version: db "1.0",0
+version: db "1.0.1",0
 key_decor: db "SDL_VIDEO_WAYLAND_ALLOW_LIBDECOR",0
 wl_name: db "wayland",0
 key_fb: db "SDL_FRAMEBUFFER_ACCELERATION",0
