@@ -1,25 +1,25 @@
 # Rendimiento de Faro · 12 de diciembre de 2026
 
-Mediciones de Faro 2.1 frente a sus propias variantes. Las cifras de Faro 2.3 y la comparación con otros exploradores están en [comparativa.md](comparativa.md).
+Mediciones de Faro 0.2.1 frente a sus propias variantes. Las cifras de Faro 1.0 y la comparación con otros exploradores están en [comparativa.md](comparativa.md).
 
-## Faro 2.1 con pestañas y doble panel
+## Faro 0.2.1 con pestañas y doble panel
 
-Con 10.000 archivos, Faro 2.1 usó **18,91 MiB de memoria proporcional (PSS)**. Las funciones nuevas añadieron 0,28 MiB frente a la versión ligera anterior en esa prueba. La variación entre rondas de ambos clientes SDL3 se solapa. Los tiempos no permiten asegurar que uno sea más rápido que el otro. Ambas variantes de GTK tardaron más y ocuparon más memoria en las ocho rondas con 10.000 archivos.
+Con 10.000 archivos, Faro 0.2.1 usó **18,91 MiB de memoria proporcional (PSS)**. Las funciones nuevas añadieron 0,28 MiB frente a la versión ligera anterior en esa prueba. La variación entre rondas de ambos clientes SDL3 se solapa. Los tiempos no permiten asegurar que uno sea más rápido que el otro. Ambas variantes de GTK tardaron más y ocuparon más memoria en las ocho rondas con 10.000 archivos.
 
 Medianas de 64 ejecuciones en Xvfb, ocho por fila. Alternamos el orden de los cuatro clientes en cada tamaño de carpeta. Inicio y entrada incluyen el contador exacto de archivos en pantalla. Los tiempos están en milisegundos y la memoria en MiB.
 
 | Archivos | Variante | Inicio | Entrar | Filtrar | RSS | PSS |
 | ---: | --- | ---: | ---: | ---: | ---: | ---: |
-| 100 | Faro 2.1 | 58,03 | 8,18 | 4,31 | 34,41 | 15,96 |
+| 100 | Faro 0.2.1 | 58,03 | 8,18 | 4,31 | 34,41 | 15,96 |
 | 100 | SDL3 `b6679d8` | 56,45 | 10,58 | 4,30 | 34,25 | 15,86 |
 | 100 | GTK 4 con Cairo | 207,51 | 34,61 | 14,57 | 177,70 | 130,44 |
 | 100 | GTK 4 sin GL ni Vulkan | 138,46 | 35,17 | 21,33 | 59,78 | 35,14 |
-| 10.000 | Faro 2.1 | 54,27 | 24,30 | 4,40 | 37,35 | 18,91 |
+| 10.000 | Faro 0.2.1 | 54,27 | 24,30 | 4,40 | 37,35 | 18,91 |
 | 10.000 | SDL3 `b6679d8` | 58,98 | 26,40 | 4,36 | 37,03 | 18,63 |
 | 10.000 | GTK 4 con Cairo | 287,25 | 105,76 | 40,61 | 197,27 | 149,95 |
 | 10.000 | GTK 4 sin GL ni Vulkan | 226,19 | 111,69 | 40,20 | 78,79 | 54,34 |
 
-Se midió el proceso principal en una ventana de 1170 × 744 con archivos vacíos en tmpfs y cachés del sistema calientes. Compara filas de la misma tanda. La carga del equipo y el reparto de las páginas compartidas cambian entre pruebas. El SHA-256 de Faro 2.1 fue `df5e72db6f6e49999698ff71ec7b4e7067b830d6d927aa87275d8d3277313f8b`.
+Se midió el proceso principal en una ventana de 1170 × 744 con archivos vacíos en tmpfs y cachés del sistema calientes. Compara filas de la misma tanda. La carga del equipo y el reparto de las páginas compartidas cambian entre pruebas. El SHA-256 de Faro 0.2.1 fue `df5e72db6f6e49999698ff71ec7b4e7067b830d6d927aa87275d8d3277313f8b`.
 
 ### Dos carpetas de 10.000 archivos
 

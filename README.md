@@ -1,4 +1,4 @@
-# Faro 2.3
+# Faro 1.0
 
 Explorador de archivos para Linux x86-64, escrito en ensamblador NASM, con un visor de imágenes en Rust en el mismo ejecutable. Abre una carpeta de 10.000 archivos en unos 70 ms y ocupa unos 20 MiB de memoria. Tiene pestañas, doble panel, galería de imágenes con subcarpetas, visor integrado, búsqueda en subcarpetas y deshacer.
 
@@ -52,7 +52,7 @@ La interfaz, el «cliente ligero», usa SDL3 para la ventana y la entrada, Cairo
 
 ![Abrir una carpeta de 10.000 archivos: Faro tarda 73 ms, PCManFM 322 ms, Dolphin 420 ms y Thunar 510 ms](docs/infografias/apertura.gif)
 
-Faro 2.3, PCManFM 1.4.0, Thunar 4.20.10 y Dolphin 26.08.3 se midieron en el mismo equipo el 31 de diciembre de 2026, en un servidor X virtual (Xvfb), con perfiles nuevos y una ventana de 1170 × 744. Las cifras son medianas de seis rondas para abrir carpetas y de cinco para las miniaturas. Cada explorador corre en su propio grupo de procesos, y se cuenta todo lo que arranca para él, como los `kioworker` de Dolphin o `tumblerd` de Thunar. El método completo y el rango de cada ronda están en [docs/comparativa.md](docs/comparativa.md).
+Faro 1.0, PCManFM 1.4.0, Thunar 4.20.10 y Dolphin 26.08.3 se midieron en el mismo equipo el 31 de diciembre de 2026, en un servidor X virtual (Xvfb), con perfiles nuevos y una ventana de 1170 × 744. Las cifras son medianas de seis rondas para abrir carpetas y de cinco para las miniaturas. Cada explorador corre en su propio grupo de procesos, y se cuenta todo lo que arranca para él, como los `kioworker` de Dolphin o `tumblerd` de Thunar. El método completo y el rango de cada ronda están en [docs/comparativa.md](docs/comparativa.md).
 
 **Abrir una carpeta.** Se mide el tiempo hasta ver los dos primeros nombres y el total de archivos, y la CPU gastada hasta ese momento. La memoria es la PSS de todos sus procesos: la memoria propia más la parte que le toca de la compartida con otros programas.
 
@@ -285,7 +285,7 @@ La variante anterior requiere GTK 4.12 o superior y `glib-compile-resources`. En
 
 ### Medir el consumo y la respuesta
 
-[Faro 2.3 frente a PCManFM, Thunar y Dolphin](docs/comparativa.md) · [Comparación de Faro 2.1 y 2.2 con Dolphin](docs/dolphin.md) · [Mediciones de Faro 2.1 y de la migración](docs/rendimiento.md).
+[Faro 1.0 frente a PCManFM, Thunar y Dolphin](docs/comparativa.md) · [Comparación de Faro 0.2.1 y 0.2.2 con Dolphin](docs/dolphin.md) · [Mediciones de Faro 0.2.1 y de la migración](docs/rendimiento.md).
 
 Se necesita Tesseract con español. `make bench` mide el cliente ligero. Para comparar con GTK y con su variante sin GL/Vulkan, ejecuta ambas compilaciones y alterna el orden de las seis rondas.
 
@@ -300,9 +300,9 @@ Cada proceso usa un perfil nuevo en Xvfb, la misma ventana de 1170 × 744 y carp
 
 ## Documentación
 
-- [Faro 2.3 frente a PCManFM, Thunar y Dolphin](docs/comparativa.md): versiones, método, cifras con su rango, límites de la comparación y cómo repetirla.
-- [Faro y Dolphin en el mismo equipo](docs/dolphin.md): la comparación de Faro 2.1 y 2.2 con Dolphin y el arnés de medida.
-- [Rendimiento de Faro](docs/rendimiento.md): Faro 2.1 frente a su variante GTK y a la migración al cliente ligero.
+- [Faro 1.0 frente a PCManFM, Thunar y Dolphin](docs/comparativa.md): versiones, método, cifras con su rango, límites de la comparación y cómo repetirla.
+- [Faro y Dolphin en el mismo equipo](docs/dolphin.md): la comparación de Faro 0.2.1 y 0.2.2 con Dolphin y el arnés de medida.
+- [Rendimiento de Faro](docs/rendimiento.md): Faro 0.2.1 frente a su variante GTK y a la migración al cliente ligero.
 - [Infografías](docs/infografias/): los GIF de este documento. `make infografias` los regenera con [tools/infografias](tools/infografias/) a partir de `datos.json`.
 - [Integración con KDE](integration/README.md): el puente `org.freedesktop.FileManager1` y el selector de archivos del portal, ambos opcionales.
 - Dentro de Faro, **F1** abre la guía de atajos, con una página para el visor y la galería.

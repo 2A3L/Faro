@@ -7,7 +7,7 @@
     "apps": [
       {
         "nombre": "Faro",
-        "detalle": "2.3",
+        "detalle": "1.0",
         "visible_ms": 73,
         "cpu_ms": 66,
         "pss_mib": 19.0
@@ -41,7 +41,7 @@
     "apps": [
       {
         "nombre": "Faro",
-        "detalle": "2.3",
+        "detalle": "1.0",
         "visibles": 24,
         "cpu_total_ms": 675,
         "cpu_por_miniatura_ms": 28,

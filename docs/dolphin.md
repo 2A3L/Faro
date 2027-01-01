@@ -1,32 +1,32 @@
 # Faro y Dolphin en el mismo equipo
 
-## Faro 2.2 y Dolphin 26.08.3
+## Faro 0.2.2 y Dolphin 26.08.3
 
-Medianas del 12 de diciembre de 2026. Con 10.000 archivos, Faro 2.2 usó **59,22 MiB menos de memoria proporcional** que Dolphin, una reducción del 78,6 %. La PSS de Faro osciló entre 16,08 y 16,19 MiB y la de Dolphin entre 75,29 y 75,42 MiB.
+Medianas del 12 de diciembre de 2026. Con 10.000 archivos, Faro 0.2.2 usó **59,22 MiB menos de memoria proporcional** que Dolphin, una reducción del 78,6 %. La PSS de Faro osciló entre 16,08 y 16,19 MiB y la de Dolphin entre 75,29 y 75,42 MiB.
 
 | Archivos | Aplicación | PSS (MiB) | RSS (MiB) | CPU inicial (ms) | CPU en reposo | Visible (ms) |
 | ---: | --- | ---: | ---: | ---: | ---: | ---: |
-| 100 | Faro 2.2 | 13,20 | 34,36 | 30 | 0 % | 46,02 |
+| 100 | Faro 0.2.2 | 13,20 | 34,36 | 30 | 0 % | 46,02 |
 | 100 | Dolphin | 65,47 | 116,88 | 170 | 0 % | 224,48 |
-| 10.000 | Faro 2.2 | 16,14 | 37,36 | 40 | 0 % | 44,84 |
+| 10.000 | Faro 0.2.2 | 16,14 | 37,36 | 40 | 0 % | 44,84 |
 | 10.000 | Dolphin | 75,36 | 126,62 | 525 | 0 % | 294,17 |
 
-El SHA-256 de Faro 2.2 fue `b720806d681dc800d9ac067109d27b0379764256486fb068a5485c7712dfa624`. Se utilizó el mismo ejecutable de Dolphin en ambas tandas.
+El SHA-256 de Faro 0.2.2 fue `b720806d681dc800d9ac067109d27b0379764256486fb068a5485c7712dfa624`. Se utilizó el mismo ejecutable de Dolphin en ambas tandas.
 
-## Antes de los cambios · Faro 2.1 y Dolphin 26.08.3
+## Antes de los cambios · Faro 0.2.1 y Dolphin 26.08.3
 
 Medianas del 12 de diciembre de 2026. Con 10.000 archivos, la diferencia entre medianas fue de **58,19 MiB de PSS** a favor de Faro, un 78,5 % menos. Los cuatro procesos de Faro ocuparon entre 15,28 y 16,03 MiB de memoria proporcional y los cuatro de Dolphin entre 73,88 y 75,44 MiB.
 
 | Archivos | Aplicación | PSS (MiB) | RSS (MiB) | CPU inicial (ms) | CPU en reposo | Visible (ms) |
 | ---: | --- | ---: | ---: | ---: | ---: | ---: |
-| 100 | Faro 2.1 | 13,05 | 34,36 | 30 | 0 % | 52,12 |
+| 100 | Faro 0.2.1 | 13,05 | 34,36 | 30 | 0 % | 52,12 |
 | 100 | Dolphin | 64,11 | 116,27 | 180 | 0 % | 241,75 |
-| 10.000 | Faro 2.1 | 15,97 | 37,20 | 45 | 0 % | 49,69 |
+| 10.000 | Faro 0.2.1 | 15,97 | 37,20 | 45 | 0 % | 49,69 |
 | 10.000 | Dolphin | 74,16 | 126,37 | 525 | 0 % | 304,08 |
 
 Huellas SHA-256 de los ejecutables medidos
 
-- Faro 2.1, revisión `d427749` · `df5e72db6f6e49999698ff71ec7b4e7067b830d6d927aa87275d8d3277313f8b`
+- Faro 0.2.1, revisión `d427749` · `df5e72db6f6e49999698ff71ec7b4e7067b830d6d927aa87275d8d3277313f8b`
 - Dolphin 26.08.3 · `e824c204f99c17d55a51943790522807f5224f044433d45937a6bcc41d7655ac`
 
 ## Método
