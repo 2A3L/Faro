@@ -1,12 +1,89 @@
 # Faro 2.3
 
-Explorador de archivos para Linux x86-64 escrito en ensamblador NASM. La interfaz ligera de Faro utiliza SDL3 para la ventana y la entrada, Cairo para el dibujo y Pango para el texto. Funciona en Wayland nativo mediante memoria compartida y en X11 con una superficie de CPU. GIO se ocupa de las asociaciones de archivos, los volúmenes y la papelera.
+Explorador de archivos para Linux x86-64, escrito en ensamblador NASM, con un visor de imágenes en Rust en el mismo ejecutable. Abre una carpeta de 10.000 archivos en unos 70 ms y ocupa unos 20 MiB de memoria. Tiene pestañas, doble panel, galería de imágenes con subcarpetas, visor integrado, búsqueda en subcarpetas y deshacer.
 
-El programa dibuja las filas visibles y reutiliza los iconos. La lectura y ordenación inicial de la carpeta, las miniaturas y las transferencias se ejecutan en segundo plano. En reposo el bucle espera eventos y comprueba la cola de trabajos pendientes. Mover el ratón dentro de una misma celda mantiene el dibujo anterior.
+La interfaz, el «cliente ligero», usa SDL3 para la ventana y la entrada, Cairo para el dibujo y Pango para el texto. Funciona en Wayland nativo, mediante memoria compartida, y en X11 con una superficie de CPU. GIO se ocupa de las asociaciones de archivos, los volúmenes y la papelera.
+
+![Faro en cifras: ejecutable de 4,9 MB, abre 10.000 archivos en 73 ms, lee más de 20 formatos de imagen y carga 55 bibliotecas, frente a 84 de PCManFM, 91 de Thunar y 273 de Dolphin](docs/infografias/resumen.gif)
+
+**Contenido:** [Por qué Faro](#por-qué-faro) · [Qué puedes hacer](#qué-puedes-hacer) · [Formatos](#formatos) · [Consumo medido](#consumo-medido) · [Abrir](#abrir) · [Teclado y ratón](#teclado-y-ratón) · [Buscar y personalizar](#buscar-y-personalizar) · [Transferencias y deshacer](#transferencias-y-deshacer) · [Protección de los datos](#protección-de-los-datos-y-límites) · [Compilar e instalar](#compilar-e-instalar) · [Pruebas](#pruebas) · [Documentación](#documentación) · [Código](#código)
+
+## Por qué Faro
+
+- **Abre las carpetas rápido y gasta poca memoria.** Con 10.000 archivos mostró el contenido en 73 ms, 4,4 veces antes que PCManFM, el siguiente de los cuatro exploradores medidos, y ocupó 19 MiB, menos de la mitad que PCManFM. Las cifras están [más abajo](#consumo-medido).
+- **Hace miniaturas sin derrochar.** Cada miniatura de una foto de 12 megapíxeles cuesta 28 ms de CPU, parecido a Thunar (26 ms) y Dolphin (29 ms); PCManFM gasta 125 ms. Con sus 24 miniaturas a la vista, Faro ocupa 26,5 MiB en un solo proceso; los demás, con 48, de 40 a 119 MiB. Los JPEG se decodifican ya reducidos, sin pasar por la foto entera.
+- **Las imágenes se ven dentro del explorador.** Tiene un visor y una [galería](#galería-de-imágenes) que reúne también las fotos de las subcarpetas. Puedes borrar, copiar o renombrar sin salir de ellos. Lee más de 20 formatos de imagen, RAW de cámara incluidos. Mira la [tabla de formatos](#formatos).
+- **Aísla a los lectores de los formatos con más riesgo.** PDF, vídeo, SVG, AVIF, HEIC, JPEG XL, PSD y JPEG 2000 se abren con `ffmpeg` o `pdftoppm` dentro de `bubblewrap`, un entorno aislado del resto del sistema. Ahí no tienen red, reciben solo el archivo y trabajan con límites de memoria, CPU y tiempo. El resto lo lee código Rust con topes de tamaño.
+- **No pisa tus archivos.** Una copia nunca reemplaza un archivo que ya existe. Deshacer comprueba que el elemento sigue siendo el mismo antes de tocarlo. La papelera pide confirmación. Consulta [Protección de los datos](#protección-de-los-datos-y-límites).
+- **Es un solo ejecutable de 4,9 MB** que no necesita GTK, Qt ni las bibliotecas de KDE. Una vez abierto tiene cargadas 55 bibliotecas compartidas, frente a 84 de PCManFM, 91 de Thunar y 273 de Dolphin.
+- **No sale de tu equipo.** No contiene código de red, telemetría ni cuentas. El historial de [visitas](#visitas) se guarda en tu carpeta personal y puedes pausarlo o borrarlo.
+
+**Limitaciones.** Solo funciona en Linux x86-64. No expone sus controles a los lectores de pantalla (AT-SPI); para ellos se conserva una [interfaz GTK](#compatibilidad) aparte. No navega por recursos de red (SMB, SFTP) ni dentro de archivos comprimidos. No guarda miniaturas en disco. **Abrir terminal aquí** usa Konsole.
+
+## Qué puedes hacer
+
+- Navegar con pestañas (hasta ocho) y dividir cada una en dos paneles para copiar entre carpetas. Consulta [Trabajar con dos carpetas](#trabajar-con-dos-carpetas).
+- Ver las fotos en el [visor](#ver-imágenes), con zoom, giro y pantalla completa, o todas juntas en la [galería](#galería-de-imágenes), con un tope de subcarpetas.
+- Filtrar la carpeta o [buscar en subcarpetas](#buscar-y-personalizar) sin distinguir mayúsculas ni tildes, y saltar a un archivo escribiendo su inicial.
+- Copiar, mover, renombrar y enviar a la papelera, con progreso, cancelación y [deshacer](#transferencias-y-deshacer). Intercambiar archivos con otras aplicaciones mediante arrastre y portapapeles.
+- Consultar dónde pasas el tiempo en [Visitas](#visitas) y [Recientes](#visitas), guardar [accesos directos](#accesos-directos) y favoritos, y montar discos desde **Equipo**.
+- Elegir tema claro u oscuro, cuatro colores de acento, tres densidades y cinco tamaños de iconos. Todo se maneja también con el [teclado](#teclado-y-ratón).
+
+## Formatos
+
+| Formato | En el visor de Faro | Miniatura en la carpeta |
+| --- | --- | --- |
+| JPEG | Rust | Rust, decodificada ya reducida (de 1/2 a 1/8) |
+| PNG, WebP | Rust, también WebP animado | GdkPixbuf, WebP solo estático |
+| GIF animado, BMP, TIFF, ICO | Rust | FFmpeg aislado |
+| QOI, DDS (DXT1, DXT3 y DXT5), HDR, OpenEXR | Rust. HDR y OpenEXR se recortan al rango visible, en sRGB | FFmpeg aislado |
+| PNM: PBM, PGM, PPM y PAM | Rust | FFmpeg aislado; los `.pnm`, Rust |
+| Targa | Rust | Rust |
+| RAW de cámara: DNG, CR2, CR3, NEF, ARW, RAF, ORF, RW2, PEF y 17 extensiones más | La vista previa JPEG que guarda la cámara, leída en Rust. Faro no revela el sensor | La menor vista previa que llena la celda, leída en Rust |
+| SVG, SVGZ | librsvg en FFmpeg aislado, a 2048 px, con las fuentes del sistema | Igual, a 256 px |
+| AVIF, HEIC, HEIF, JPEG XL, PSD, JPEG 2000 | FFmpeg aislado | FFmpeg aislado |
+| PDF | Aplicación del sistema | Primera página, con `pdftoppm` aislado |
+| Vídeo: MP4, MOV, M4V, 3GP, MKV, WebM, AVI, OGV, MPEG, MTS, M2TS, FLV y WMV | Aplicación del sistema | Primer fotograma, con FFmpeg aislado |
+| Texto | Aplicación del sistema | Extracto de 12 líneas en **Detalles** |
+
+«Aislado» significa dentro de `bubblewrap`, sin red y con límites de recursos. El visor admite archivos de hasta 256 MiB y 100 megapíxeles. Las miniaturas, hasta 24 MiB y 36 megapíxeles; de los RAW solo se leen los primeros 32 MiB. Fuera de esos límites, sin aislamiento disponible o sin el lector instalado, se muestra el icono del tipo de archivo. El visor no edita imágenes.
+
+## Consumo medido
+
+![Abrir una carpeta de 10.000 archivos: Faro tarda 73 ms, PCManFM 322 ms, Dolphin 420 ms y Thunar 510 ms](docs/infografias/apertura.gif)
+
+Faro 2.3, PCManFM 1.4.0, Thunar 4.20.10 y Dolphin 26.08.3 se midieron en el mismo equipo el 31 de diciembre de 2026, en un servidor X virtual (Xvfb), con perfiles nuevos y una ventana de 1170 × 744. Las cifras son medianas de seis rondas para abrir carpetas y de cinco para las miniaturas. Cada explorador corre en su propio grupo de procesos, y se cuenta todo lo que arranca para él, como los `kioworker` de Dolphin o `tumblerd` de Thunar. El método completo y el rango de cada ronda están en [docs/comparativa.md](docs/comparativa.md).
+
+**Abrir una carpeta.** Se mide el tiempo hasta ver los dos primeros nombres y el total de archivos, y la CPU gastada hasta ese momento. La memoria es la PSS de todos sus procesos: la memoria propia más la parte que le toca de la compartida con otros programas.
+
+| Archivos | Medida | Faro | PCManFM | Thunar | Dolphin |
+| ---: | --- | ---: | ---: | ---: | ---: |
+| 100 | Visible | 54 ms | 139 ms | 206 ms | 392 ms |
+| 100 | CPU al abrir | 43 ms | 158 ms | 239 ms | 238 ms |
+| 100 | Memoria | 16,0 MiB | 38,5 MiB | 70,5 MiB | 88,6 MiB |
+| 10.000 | Visible | 73 ms | 322 ms | 510 ms | 420 ms |
+| 10.000 | CPU al abrir | 66 ms | 372 ms | 652 ms | 597 ms |
+| 10.000 | Memoria | 19,0 MiB | 46,5 MiB | 102,2 MiB | 98,5 MiB |
+
+En reposo, Faro gastó 1 ms de CPU cada 1,5 s; los demás, casi siempre 0.
+
+![Miniaturas de 48 fotos: Faro gasta 28 ms de CPU por miniatura, con 24 a la vista, 26,5 MiB y un proceso; Thunar 26 ms con 74,3 MiB; Dolphin 29 ms con 118,7 MiB; PCManFM 125 ms con 39,8 MiB](docs/infografias/miniaturas.gif)
+
+**Miniaturas de 48 fotos JPEG de 12 megapíxeles**, sin caché previa. Cada explorador muestra las que caben con su tamaño de icono de fábrica, así que se compara la CPU por miniatura. La memoria no es a igual número: Faro tenía 24 a la vista y los demás 48.
+
+| Medida | Faro | PCManFM | Thunar | Dolphin |
+| --- | ---: | ---: | ---: | ---: |
+| Miniaturas a la vista | 24 | 48 | 48 | 48 |
+| CPU total | 0,68 s | 5,99 s | 1,23 s | 1,40 s |
+| CPU por miniatura | 28 ms | 125 ms | 26 ms | 29 ms |
+| Memoria de todos sus procesos | 26,5 MiB | 39,8 MiB | 74,3 MiB | 118,7 MiB |
+| Procesos | 1 | 7 | 12 | 8 |
+
+Dolphin y Thunar guardan las miniaturas en disco: al volver a la carpeta con el mismo perfil gastaron 0,35 y 0,37 s de CPU. PCManFM volvió a gastar 6 s. Faro no escribe miniaturas en disco: las conserva en memoria, con un tope de 8 MiB, mientras sigue abierto, y al volver gastó 0,71 s. Las cifras dependen del equipo, de la carga y de las bibliotecas instaladas.
 
 ## Abrir
 
-Busca **Faro** en el menú de aplicaciones. Abre una carpeta con doble clic o selecciona un elemento y pulsa **Intro**. Las imágenes se abren en el [visor de Faro](#ver-imágenes). Los demás archivos se entregan a la aplicación asociada a su tipo en el escritorio. El botón derecho sobre un elemento abre sus acciones. **Abrir con Code** envía los archivos y carpetas seleccionados a `code`. Para una sola carpeta, **Abrir terminal aquí** inicia Konsole en ella. Al pulsar el botón derecho sobre el fondo, ambas opciones usan la carpeta actual del panel. Ahí también puedes mostrar archivos ocultos y actualizar la vista.
+Busca **Faro** en el menú de aplicaciones. Abre una carpeta con doble clic o selecciona un elemento y pulsa **Intro**. Las imágenes se abren en el [visor de Faro](#ver-imágenes). Los demás archivos se entregan a la aplicación asociada a su tipo en el escritorio. El botón derecho sobre un elemento abre sus acciones. En la galería, en los resultados de una búsqueda en subcarpetas y sobre un enlace simbólico, **Abrir ubicación** va a la carpeta que contiene el archivo, o a la de su destino si es un enlace, y lo deja seleccionado. **Abrir con Code** envía los archivos y carpetas seleccionados a `code`. Para una sola carpeta, **Abrir terminal aquí** inicia Konsole en ella. Al pulsar el botón derecho sobre el fondo, ambas opciones usan la carpeta actual del panel. Ahí también puedes mostrar archivos ocultos y actualizar la vista.
 
 También puedes iniciar Faro desde una terminal. Sin argumentos abre tu carpeta personal. Si recibe un archivo, muestra la carpeta que lo contiene.
 
@@ -23,7 +100,7 @@ En el visor la rueda amplía hacia el puntero y al arrastrar se desplaza la imag
 
 Las acciones de archivo se aplican a la imagen visible, también si tenías varias seleccionadas. **Supr** pide confirmación y pasa a la siguiente. Si cambias el nombre, el visor sigue mostrando la misma foto. **Ctrl + C**, **Ctrl + X**, **F2** y **Ctrl + Z** funcionan igual que en la carpeta. El botón derecho abre el menú del archivo. **Abrir con otra aplicación** la entrega a la aplicación predeterminada del escritorio.
 
-JPEG, PNG, WebP, GIF animado, BMP, TIFF, ICO, QOI, Targa, PNM (PBM, PGM, PPM y PAM), DDS (DXT1, DXT3 y DXT5), HDR y OpenEXR se leen con un componente en Rust enlazado en el mismo ejecutable. HDR y OpenEXR se recortan al rango visible y se muestran en sRGB, sin mapeo de tonos. SVG y SVGZ los dibuja librsvg a 2048 píxeles de ancho, mediante `ffmpeg` dentro de `bubblewrap` y con las fuentes del sistema en solo lectura: un SVG hostil no puede agotar la memoria de Faro ni leer otros archivos. De los RAW de cámara (DNG, CR2, CR3, NEF, ARW, RAF, ORF, RW2, PEF y otros) se muestra la vista previa JPEG más grande que guarda la cámara; Faro no revela el sensor. AVIF, HEIC, JPEG XL, PSD y JPEG 2000 también usan `ffmpeg` dentro de `bubblewrap`, como las miniaturas. La cuadrícula también muestra miniaturas de SVG, PSD, JPEG 2000, QOI, DDS, OpenEXR, HDR y PNM; los RAW, Targa y SVGZ conservan el icono. No se admite la edición. Dos hilos leen en segundo plano y preparan también la imagen anterior y la siguiente a la escala de la ventana. Solo la imagen actual conserva su resolución completa. Las ya vistas se guardan ajustadas a la ventana, con un tope de 128 MiB, y la memoria se libera al cerrar el visor. Las lecturas simultáneas comparten un presupuesto de 1 GiB. El límite es de 256 MiB por archivo, 100 megapíxeles y 32 767 píxeles por lado. Las animaciones admiten hasta 192 MiB y 4 096 fotogramas. El visor no sigue enlaces simbólicos. **Intro** sobre una imagen enlazada usa la aplicación del sistema.
+El visor abre los formatos de la [tabla](#formatos). Dos hilos leen en segundo plano y preparan también la imagen anterior y la siguiente a la escala de la ventana. Solo la imagen actual conserva su resolución completa. Las ya vistas se guardan ajustadas a la ventana, con un tope de 128 MiB, y la memoria se libera al cerrar el visor. Las lecturas simultáneas comparten un presupuesto de 1 GiB. El límite es de 256 MiB por archivo, 100 megapíxeles y 32 767 píxeles por lado. Las animaciones admiten hasta 192 MiB y 4 096 fotogramas. El visor no sigue enlaces simbólicos. **Intro** sobre una imagen enlazada usa la aplicación del sistema.
 
 ### Galería de imágenes
 
@@ -61,7 +138,11 @@ En la vista de archivos pulsa una inicial para seleccionar la siguiente coincide
 
 En **Lugares → Accesos directos** se reúnen los enlaces creados en Faro. Selecciona una carpeta o varios elementos, pulsa el botón derecho y elige **Agregar a accesos directos**. Para abrir una carpeta en otra pestaña también puedes usar el clic central.
 
-Los enlaces se guardan en `$XDG_DATA_HOME/faro/Accesos directos`, normalmente `~/.local/share/faro/Accesos directos`. No hace falta copiar los archivos. Si dos nombres coinciden, Faro añade un número al nuevo enlace. **F2** cambia el nombre del acceso y **Supr** permite enviarlo a la papelera. El original se conserva. Si mueves el original, quita el acceso antiguo y vuelve a agregarlo en su ubicación nueva. La estrella de Favoritos sigue fijando carpetas individuales en el panel lateral.
+Los enlaces se guardan en `$XDG_DATA_HOME/faro/Accesos directos`, normalmente `~/.local/share/faro/Accesos directos`. No hace falta copiar los archivos. Si dos nombres coinciden, Faro añade un número al nuevo enlace. **F2** cambia el nombre del acceso y **Supr** permite enviarlo a la papelera. El original se conserva. Si mueves el original, quita el acceso antiguo y vuelve a agregarlo en su ubicación nueva. **Abrir ubicación** sobre un acceso muestra el original en su carpeta. La estrella de Favoritos sigue fijando carpetas individuales en el panel lateral.
+
+### Discos
+
+En **Equipo**, los volúmenes disponibles sin montar aparecen con el estado **No montado**. Pulsa uno para montarlo y abrirlo. Si el sistema rechaza la operación, Faro muestra el error.
 
 ### Selección con el ratón
 
@@ -147,12 +228,12 @@ En **Más opciones → Apariencia** elige tema claro u oscuro, acento menta, azu
 - Un lote se detiene en el primer error y conserva las operaciones que ya terminaron. Esc solicita la cancelación. No interrumpe una publicación ya completada.
 - La papelera requiere confirmación y deja **Cancelar** como respuesta predeterminada. Si no hay papelera disponible, Faro conserva el original e indica el error.
 - La copia conserva datos y permisos básicos de archivos ordinarios. No replica ACL, atributos extendidos ni relaciones de enlaces duros. Un árbol en edición concurrente no constituye una instantánea.
-- Las miniaturas se calculan en segundo plano para PNG, JPEG y WebP estático, con límites de 24 MiB por archivo, 36 megapíxeles y 16 384 píxeles por lado. La caché de miniaturas y extractos tiene un presupuesto de 8 MiB. En cuadrículas muy grandes se ajusta la resolución de las miniaturas. La memoria de decodificación transitoria se contabiliza aparte. El extracto de texto se limita a 12 líneas y 1 024 bytes. El panel evita seguir enlaces y abrir archivos especiales.
+- Las miniaturas se calculan en segundo plano, con límites de 24 MiB por archivo, 36 megapíxeles y 16 384 píxeles por lado. De un RAW solo se leen los primeros 32 MiB. La caché de miniaturas y extractos tiene un presupuesto de 8 MiB. En cuadrículas muy grandes se ajusta la resolución de las miniaturas. La memoria de decodificación transitoria se contabiliza aparte. El extracto de texto se limita a 12 líneas y 1 024 bytes. El panel evita seguir enlaces y abrir archivos especiales.
 - Al abrir o modificar una entrada, Faro contrasta su identidad en disco con la selección visible. Al crear, mover, copiar o renombrar también comprueba la carpeta de destino. Si una carpeta se reemplaza durante un diálogo, la operación se cancela. Una copia o corte fallidos descartan el portapapeles interno anterior.
 
 ### Miniaturas y vista previa
 
-Faro puede mostrar la primera página de un PDF, el primer fotograma de vídeos MP4, WebM, MKV, MOV o AVI, e imágenes GIF, BMP, TIFF, AVIF, HEIC, JXL e ICO. Para estos formatos adicionales usa `bubblewrap` con `ffmpeg` o `pdftoppm` de Poppler, solo al necesitarlos. Los lectores reciben un descriptor de archivo, trabajan sin red y tienen límites de recursos. Si el sistema impide el aislamiento o falta un lector, se conserva el icono. Se omiten vídeos de más de 64 GiB y PDF de más de 64 MiB.
+Los JPEG se decodifican en Rust ya reducidos. De los RAW de cámara se usa la vista previa incrustada menor que aún llena la celda, orientada como la foto. Targa y PNM también los lee la biblioteca Rust del visor, sin procesos auxiliares. PNG y WebP estático pasan por GdkPixbuf. Los demás formatos de la [tabla](#formatos) usan `ffmpeg` o `pdftoppm` de Poppler dentro de `bubblewrap`, solo cuando hacen falta. Los lectores reciben un descriptor de archivo, trabajan sin red y tienen límites de recursos. Si el sistema impide el aislamiento o falta un lector, se conserva el icono. Se omiten vídeos de más de 64 GiB y PDF de más de 64 MiB.
 
 ## Compilar e instalar
 
@@ -163,6 +244,8 @@ make -j
 ./build/faro .
 make install
 ```
+
+Para las miniaturas y el visor de los formatos aislados hacen falta `bubblewrap` y `ffmpeg` con librsvg; para los PDF, `pdftoppm` de Poppler. Sin ellos, esos archivos se muestran con su icono y el visor avisa de que no puede abrirlos.
 
 La instalación por usuario reemplaza el ejecutable de `~/.local/bin/faro` y actualiza la entrada de menú y su icono. No modifica la aplicación predeterminada ni el archivo de favoritos. Si había ventanas abiertas, inicia otra para usar el ejecutable nuevo. `make uninstall` retira los tres archivos instalados y conserva los favoritos.
 
@@ -184,7 +267,7 @@ La variante anterior requiere GTK 4.12 o superior y `glib-compile-resources`. En
 | Prueba | Qué observa |
 | --- | --- |
 | `tests/fs.py` | Colisiones, árboles, enlaces, archivos dispersos, cancelación y recuperación de la papelera. |
-| `tests/light_preview.py` | Píxeles, proporciones, rotación EXIF, UTF-8, invalidación, caché y cola de miniaturas. |
+| `tests/light_preview.py` | Píxeles, proporciones, rotación EXIF, UTF-8, invalidación, caché, cola de miniaturas y formatos sin lector externo. |
 | `tests/light_ui.py` | Ventanas reales en Xvfb, primer elemento de 10.000, selección, cambios externos, historial, favoritos, operaciones y filtros. |
 | `tests/workspaces.py` | Pestañas, paneles, arrastre, colisiones, foco de edición, búsqueda concurrente y apertura de homónimos. |
 | `tests/visits.py` y `tests/activity.py` | Persistencia, capacidad, pausa, borrado, accesos concurrentes y visitas reales frente a recargas. |
@@ -194,13 +277,15 @@ La variante anterior requiere GTK 4.12 o superior y `glib-compile-resources`. En
 | `tests/undo.py` | Identidades, recibos, sustituciones, cambios en descendientes, reintentos y límites de historial. |
 | `tests/clipboard.py` y `tests/foreign_actions.py` | MIME de escritorio, 9.000 rutas, contenido ajeno y transferencia entre dos procesos. |
 | `tests/appearance.py` | Temas, densidad, zoom, configuración dañada, reinicio y cancelación. |
-| `tests/gallery.py` | Menú de carpeta, filtro de imágenes, tope de niveles, visor y papelera en subcarpetas, Esc, Ctrl+G y fin al navegar. |
+| `tests/context.py` | Code y Konsole desde el menú de un elemento y del fondo, rutas literales, selección múltiple y Papelera local sin lanzar otras aplicaciones. |
+| `tests/volumes.py` | Montaje desde **Equipo** sin modificar dispositivos del equipo. |
+| `tests/gallery.py` | Menú de carpeta, filtro de imágenes, tope de niveles, visor y papelera en subcarpetas, Esc, Ctrl+G, fin al navegar y **Abrir ubicación** desde la galería, la búsqueda y un enlace. |
 | `tests/viewer.py` y `make test-visor` | Orientación EXIF, zoom hacia el puntero, recorrido, GIF animado, formatos aislados, enlaces, papelera, renombrado, pantalla completa y vista previa. |
 | `tests/open.py` | Asociación de prueba en una sesión privada, rutas exactas y contenido por SHA-256, incluidos espacios y porcentajes literales. |
 
 ### Medir el consumo y la respuesta
 
-[Comparación de Faro 2.1 y 2.2 con Dolphin](docs/dolphin.md) · [Mediciones de Faro 2.1 y de la migración](docs/rendimiento.md).
+[Faro 2.3 frente a PCManFM, Thunar y Dolphin](docs/comparativa.md) · [Comparación de Faro 2.1 y 2.2 con Dolphin](docs/dolphin.md) · [Mediciones de Faro 2.1 y de la migración](docs/rendimiento.md).
 
 Se necesita Tesseract con español. `make bench` mide el cliente ligero. Para comparar con GTK y con su variante sin GL/Vulkan, ejecuta ambas compilaciones y alterna el orden de las seis rondas.
 
@@ -209,7 +294,18 @@ make all gtk
 python3 -B tests/bench_light.py build/faro build/faro-gtk --rondas 6
 ```
 
-Cada proceso usa un perfil nuevo en Xvfb, la misma ventana de 1170 × 744 y carpetas temporales con 100 y 10.000 archivos. El cronómetro distingue el primer nombre visible del momento en que se ven los dos primeros nombres ordenados y el total exacto. La calibración por OCR ocurre fuera del intervalo. La memoria RSS y la proporcional PSS proceden de `/proc/PID/smaps_rollup` del proceso de la ventana. La prueba deja las cachés del sistema intactas. Los resultados dependen de las bibliotecas compartidas, el tamaño de la ventana y la carga del equipo. El escritorio Wayland, los ayudantes de sesión y el almacenamiento en frío se evalúan por separado.
+Para comparar con otros exploradores, `tests/bench_dolphin.py` mide la apertura de carpetas y `tests/bench_imagenes.py` las miniaturas de 48 fotos, frente a Dolphin o a los exploradores que indiques con `--app Nombre=ruta`. `make infografias` regenera los GIF de `docs/infografias` a partir de las cifras de `tools/infografias/datos.json`; necesita `rsvg-convert` y `ffmpeg`.
+
+Cada proceso usa un perfil nuevo en Xvfb, la misma ventana de 1170 × 744 y carpetas temporales con 100 y 10.000 archivos. El cronómetro distingue el primer nombre visible del momento en que se ven los dos primeros nombres ordenados y el total exacto. La calibración por OCR ocurre fuera del intervalo. La memoria RSS y la proporcional PSS proceden de `/proc/PID/smaps_rollup` del proceso de la ventana. Frente a otros exploradores también se suman los procesos que cada uno arranca, y los servicios que el escritorio ya tendría en marcha se arrancan antes del cronómetro ([método](docs/comparativa.md)). La prueba deja las cachés del sistema intactas. Los resultados dependen de las bibliotecas compartidas, el tamaño de la ventana y la carga del equipo. El escritorio Wayland y el almacenamiento en frío se evalúan por separado.
+
+## Documentación
+
+- [Faro 2.3 frente a PCManFM, Thunar y Dolphin](docs/comparativa.md): versiones, método, cifras con su rango, límites de la comparación y cómo repetirla.
+- [Faro y Dolphin en el mismo equipo](docs/dolphin.md): la comparación de Faro 2.1 y 2.2 con Dolphin y el arnés de medida.
+- [Rendimiento de Faro](docs/rendimiento.md): Faro 2.1 frente a su variante GTK y a la migración al cliente ligero.
+- [Infografías](docs/infografias/): los GIF de este documento. `make infografias` los regenera con [tools/infografias](tools/infografias/) a partir de `datos.json`.
+- [Integración con KDE](integration/README.md): el puente `org.freedesktop.FileManager1` y el selector de archivos del portal, ambos opcionales.
+- Dentro de Faro, **F1** abre la guía de atajos, con una página para el visor y la galería.
 
 ## Código
 
@@ -224,7 +320,7 @@ Cada proceso usa un perfil nuevo en Xvfb, la misma ventana de 1170 × 744 y carp
 - [appearance.asm](src/light/appearance.asm) conserva los ajustes de apariencia.
 - [main.asm](src/light/main.asm), [wayland.asm](src/light/wayland.asm) y [window.inc](src/light/window.inc) gestionan la ventana, el intercambio de búferes y la entrega de eventos.
 - [gallery.inc](src/light/gallery.inc) presenta la galería de imágenes con su tope de subcarpetas.
-- [viewer.inc](src/light/viewer.inc) integra el visor en la ventana. [visor/](visor/src/) lee, escala y pinta las imágenes en Rust.
+- [viewer.inc](src/light/viewer.inc) integra el visor en la ventana. [visor/](visor/src/) lee, escala y pinta las imágenes en Rust, y decodifica las miniaturas de JPEG, RAW, Targa y PNM.
 - [paint.asm](src/light/paint.asm), [chrome.inc](src/light/chrome.inc), [pointer.inc](src/light/pointer.inc) y [views.asm](src/light/views.asm) dibujan el explorador y gestionan el foco.
 - [model.asm](src/light/model.asm) enumera y vigila el directorio, procesa los filtros Unicode y conserva la selección por identidad.
 - [nav_light.inc](src/light/nav_light.inc), [commands.inc](src/light/commands.inc), [editor.asm](src/light/editor.asm) y [menu.asm](src/light/menu.asm) implementan navegación, acciones, edición y menús.
@@ -232,5 +328,3 @@ Cada proceso usa un perfil nuevo en Xvfb, la misma ventana de 1170 × 744 y carp
 - [actions.asm](src/light/actions.asm) prepara las operaciones que ejecuta el [motor común](src/fs.asm).
 - [sidebar.asm](src/light/sidebar.asm) y [favorites.asm](src/light/favorites.asm) gestionan los accesos, los discos y el espacio disponible.
 - [assets/icons](assets/icons) y [assets/ui](assets/ui) contienen los iconos originales. La interfaz GTK anterior conserva su [descripción](assets/window.ui) y [estilo](assets/faro.css).
-
-En **Equipo**, los volúmenes disponibles sin montar aparecen con el estado **No montado**. Pulsa uno para montarlo y abrirlo. Si el sistema rechaza la operación, Faro muestra el error.

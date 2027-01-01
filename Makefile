@@ -21,7 +21,7 @@ RUST_LIBS := -lgcc_s -lutil -lrt -lpthread -lm -ldl
 GTK_OBJECTS := $(addprefix build/,main.o views.o model.o actions.o fs.o inspector.o preview.o storage.o favorites.o)
 ASSETS := assets/window.ui assets/faro.css $(sort $(wildcard assets/icons/*.svg))
 
-.PHONY: all clean run check install uninstall test test-fs test-ui test-light-preview test-light-open test-preview test-open test-favorites gtk test-gtk bench
+.PHONY: all clean run check install uninstall infografias test test-fs test-ui test-light-preview test-light-open test-preview test-open test-favorites gtk test-gtk bench
 all: build/faro
 build build/light build/light/icons:
 	mkdir -p $@
@@ -68,6 +68,14 @@ check: build/faro
 	desktop-file-validate assets/$(APP_ID).desktop
 	@readelf -h $< | grep -E 'ELF64|X86-64'
 	@! ldd $< | grep -E 'libgtk-|libgdk-[34]|libQt[56]'
+# Infografías de docs/comparativa.md a partir de tools/infografias/datos.json.
+# Necesita rsvg-convert y ffmpeg.
+INFOGRAFIAS := apertura miniaturas resumen
+infografias: tools/infografias/generar.py tools/infografias/animar.py tools/infografias/datos.json assets/icons/logo.svg
+	python3 -I tools/infografias/generar.py --salida build/infografias
+	for s in $(INFOGRAFIAS); do \
+		python3 -I tools/infografias/animar.py build/infografias/$$s.svg docs/infografias/$$s.gif --fps 20 --pausa 3.5 || exit 1; \
+	done
 test-fs: build/fs.o
 	python3 -B tests/fs.py $<
 test-ui: build/faro

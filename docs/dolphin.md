@@ -42,8 +42,17 @@ Las cifras cubren el proceso de la ventana. Quedan fuera los servicios auxiliare
 
 ## Cómo repetirlo
 
-Se necesitan Python 3, Pillow, Tesseract con español, Xvfb, xauth, xdotool, dbus-run-session y ambas aplicaciones. El arnés detiene la medición si el estilo o la tipografía impiden reconocer la vista de referencia.
+Se necesitan Python 3, Pillow, Tesseract con español, Xvfb, xauth, xdotool, dbus-run-session, un gestor de servicios de usuario de systemd y las aplicaciones.
 
 ```sh
-python3 -B tests/bench_dolphin.py build/faro --dolphin /usr/bin/dolphin --rondas 4
+python3 -B tests/bench_dolphin.py build/faro --app Dolphin=/usr/bin/dolphin --rondas 4
 ```
+
+Sin `--app` compara con Dolphin. Acepta varias `--app Nombre=ruta`; hay perfil propio para Dolphin, PCManFM-Qt, PCManFM y Thunar (`tests/bench_apps.py`). Las capturas de la calibración quedan en `faro-bench-listado`, dentro del directorio temporal del sistema.
+
+El arnés actual no mide igual que las tandas de arriba, así que sus cifras no se pueden comparar con ellas:
+
+- Cada proceso corre en su propio grupo de control, con un bus D-Bus privado dentro. La CPU es la de todo el grupo, con los servicios que la aplicación activa: los `kioworker` de Dolphin, `tumblerd` y `xfconfd` de Thunar, etc.
+- Antes del cronómetro, ese bus arranca lo que un escritorio ya tiene en marcha: los portales (`xdg-desktop-portal`, el de documentos y el de permisos) y el bus de accesibilidad. Su arranque y su memoria no se cuentan; la CPU que gasten después atendiendo a la aplicación, sí.
+- Además de la PSS y la RSS del proceso de la ventana, `pss_grupo_MiB` suma la PSS del resto del grupo. `comm` lista los procesos medidos y `servicios_sesion` los servicios descontados.
+- Los dos nombres y el total se localizan por OCR en cualquier punto de la ventana, sin posiciones fijas por aplicación.

@@ -1,5 +1,7 @@
 # Rendimiento de Faro · 12 de diciembre de 2026
 
+Mediciones de Faro 2.1 frente a sus propias variantes. Las cifras de Faro 2.3 y la comparación con otros exploradores están en [comparativa.md](comparativa.md).
+
 ## Faro 2.1 con pestañas y doble panel
 
 Con 10.000 archivos, Faro 2.1 usó **18,91 MiB de memoria proporcional (PSS)**. Las funciones nuevas añadieron 0,28 MiB frente a la versión ligera anterior en esa prueba. La variación entre rondas de ambos clientes SDL3 se solapa. Los tiempos no permiten asegurar que uno sea más rápido que el otro. Ambas variantes de GTK tardaron más y ocuparon más memoria en las ocho rondas con 10.000 archivos.
