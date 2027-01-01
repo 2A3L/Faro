@@ -74,7 +74,7 @@ INFOGRAFIAS := apertura miniaturas resumen
 infografias: tools/infografias/generar.py tools/infografias/animar.py tools/infografias/datos.json assets/icons/logo.svg
 	python3 -I tools/infografias/generar.py --salida build/infografias
 	for s in $(INFOGRAFIAS); do \
-		python3 -I tools/infografias/animar.py build/infografias/$$s.svg docs/infografias/$$s.gif --fps 20 --pausa 3.5 || exit 1; \
+		python3 -I tools/infografias/animar.py build/infografias/$$s.svg docs/infografias/$$s.gif --fps 24 --pausa 8.5 || exit 1; \
 	done
 test-fs: build/fs.o
 	python3 -B tests/fs.py $<

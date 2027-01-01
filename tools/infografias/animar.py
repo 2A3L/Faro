@@ -2,7 +2,8 @@
 """Anima un SVG con atributos data-anim y lo convierte en GIF.
 
 data-anim="grow-x" | "grow-y" (rect), "count" (text), "fade" (g).
-data-start y data-dur en segundos. El último fotograma es el SVG tal cual.
+data-start y data-dur en segundos. El último fotograma es el SVG tal cual y
+se mantiene --pausa segundos.
 Uso: animar.py entrada.svg salida.gif [--fps 20] [--pausa 3] [--png final.png]
 """
 import argparse
@@ -111,20 +112,25 @@ def main():
     vb = tree.getroot().get("viewBox").split()
     w, h = int(float(vb[2])), int(float(vb[3]))
     total = math.ceil((end + a.pausa) * a.fps)
+    moving = min(total - 1, math.ceil(end * a.fps))   # primer fotograma ya completo
     with tempfile.TemporaryDirectory() as tmp:
         def render(i):
-            data = frame(tree, i / a.fps) if i / a.fps < end else ET.tostring(tree.getroot(), encoding="utf-8")
+            data = frame(tree, i / a.fps) if i < moving else ET.tostring(tree.getroot(), encoding="utf-8")
             out = os.path.join(tmp, f"f{i:04d}.png")
             subprocess.run(["rsvg-convert", "-w", str(w), "-h", str(h), "-o", out], input=data, check=True)
         with ThreadPoolExecutor(os.cpu_count()) as pool:
-            list(pool.map(render, range(total)))
+            list(pool.map(render, range(moving + 1)))
+        # La pausa repite el fotograma final: se dibuja una vez y se enlaza.
+        final = os.path.join(tmp, f"f{moving:04d}.png")
+        for i in range(moving + 1, total):
+            os.link(final, os.path.join(tmp, f"f{i:04d}.png"))
         if a.png:
             subprocess.run(["cp", os.path.join(tmp, f"f{total - 1:04d}.png"), a.png], check=True)
         graph = ("split[a][b];[a]palettegen=max_colors=256:stats_mode=full:reserve_transparent=0[p];"
                  "[b][p]paletteuse=dither=none:diff_mode=rectangle")
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(a.fps), "-i", os.path.join(tmp, "f%04d.png"),
                         "-filter_complex", graph, "-loop", "0", a.gif], check=True)
-    print(f"{a.gif}: {total} fotogramas, {end:.2f} s de animación + {a.pausa} s, "
+    print(f"{a.gif}: {w} × {h}, {total} fotogramas, {end:.2f} s de animación + {a.pausa} s, "
           f"{os.path.getsize(a.gif) / 1024:.0f} KiB, {seen}")
 
 
