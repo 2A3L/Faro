@@ -477,11 +477,6 @@ func layout_workspace
     shr ecx, 1
     add eax, ecx
     mov [pane_divider], eax
-    cmp dword [tab_count], 1
-    jbe .panes
-    add dword [view_y], 38
-    sub dword [view_h], 38
-.panes:
     mov eax, [view_y]
     mov [pane_top], eax
     cmp dword [split_active], 0
@@ -559,10 +554,12 @@ func workspace_scroll
 .done:
     finish
 
+; Tira de pestañas en la franja superior, sobre la barra de ruta.
 func draw_tabs
-    cmp dword [tab_count], 1
-    jbe .done
-    mov eax, [pane_width]
+    cmp dword [top_y], 0
+    je .done
+    mov eax, [win_w]
+    sub eax, [view_x]
     sub eax, 64
     xor edx, edx
     mov ecx, 124
@@ -591,7 +588,8 @@ func draw_tabs
 .window:
     mov [tab_first], ecx
     mov ebx, ecx
-    mov eax, [pane_width]
+    mov eax, [win_w]
+    sub eax, [view_x]
     sub eax, 64
     xor edx, edx
     div r15d
@@ -599,7 +597,7 @@ func draw_tabs
     cmp eax, ecx
     cmova eax, ecx
     mov [tab_step], eax
-    mov r12d, [pane_origin]
+    mov r12d, [view_x]
     add r12d, 14
     add r15d, ebx
 .next:
@@ -612,12 +610,12 @@ func draw_tabs
     mov r14, rax
     lea edi, [rbx+TAB_BASE]
     mov esi, r12d
-    mov edx, 133
+    mov edx, TAB_Y
     mov ecx, r13d
     mov r8d, 34
     call bind_hit
     mov edi, r12d
-    mov esi, 133
+    mov esi, TAB_Y
     mov edx, r13d
     mov ecx, 34
     call hover
@@ -631,13 +629,13 @@ func draw_tabs
     mov r8d, SELECTED
 .base:
     mov edi, r12d
-    mov esi, 133
+    mov esi, TAB_Y
     mov edx, r13d
     mov ecx, 34
     mov r9d, 8
     call rect
     lea edi, [r12+12]
-    mov esi, 140
+    mov esi, TAB_Y+7
     lea edx, [r13-47]
     mov rcx, r14
     mov r8d, MUTED
@@ -651,22 +649,22 @@ func draw_tabs
     lea r14d, [r12+r13-29]
     lea edi, [rbx+CLOSE_BASE]
     mov esi, r14d
-    mov edx, 136
+    mov edx, TAB_Y+3
     mov ecx, 26
     mov r8d, 28
     call bind_hit
     add r14d, 5
-    symbol r14d,142,16,ui_close
+    symbol r14d,TAB_Y+9,16,ui_close
     add r12d, [tab_step]
     inc ebx
     cmp ebx, r15d
     jb .next
     cmp dword [tab_count], MAX_TABS
     je .full
-    button NEW_TAB,r12d,132,ui_tab
+    button NEW_TAB,r12d,TAB_Y-1,ui_tab
     jmp .done
 .full:
-    button NEXT_TAB,r12d,132,ui_forward
+    button NEXT_TAB,r12d,TAB_Y-1,ui_forward
 .done:
     finish
 
@@ -724,7 +722,6 @@ func pane_header
 
 func draw_workspace
     call layout_workspace
-    call draw_tabs
     cmp dword [split_active], 0
     je .active
     mov ebx, [current_slot]

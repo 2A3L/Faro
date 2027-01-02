@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Miniaturas de fotos en Xvfb: Faro frente a otros exploradores. Ver docs/comparativa.md.
+"""Miniaturas de fotos en Xvfb: Faro frente a otros exploradores. Ver docs/rendimiento/comparativa.md.
 
 Uso: python3 -B tests/bench_imagenes.py build/faro [--app Dolphin=/usr/bin/dolphin] [--rondas 3]
 

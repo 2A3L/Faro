@@ -62,10 +62,16 @@ func window_hit
 .browser:
     cmp r13d, 62
     jl .drag
-    cmp r13d, 136
-    jge .done
     cmp r12d, [view_x]
     jl .done
+    ; La tira de pestañas desplaza la barra y el encabezado hacia abajo.
+    mov ecx, [top_y]
+    lea edx, [rcx+62]
+    cmp r13d, edx
+    jl .drag
+    add ecx, 136
+    cmp r13d, ecx
+    jge .done
     cmp r14d, [inspector_w]
     jle .done
 .drag:

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Apertura de carpetas en Xvfb: Faro frente a otros exploradores. Límites en docs/dolphin.md.
+"""Apertura de carpetas en Xvfb: Faro frente a otros exploradores. Límites en docs/rendimiento/comparativa.md.
 
 Uso: python3 -B tests/bench_dolphin.py build/faro [--app Dolphin=/usr/bin/dolphin] [--rondas 4]
 """

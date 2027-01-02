@@ -116,6 +116,8 @@ extern tr, i18n_index
     mov %1, rax
 %endif
 %endmacro
+%define TABS_H      42          ; tira de pestañas sobre la barra de ruta
+%define TAB_Y       4
 %define MOD_SHIFT   0x0003
 %define MOD_CTRL    0x00c0
 %define MOD_ALT     0x0300

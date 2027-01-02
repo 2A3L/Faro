@@ -4,7 +4,7 @@
 %include "light.inc"
 
 global inspector_draw, inspector_scroll, inspector_reset
-extern queue_update, cr
+extern queue_update, cr, y_shift
 extern win_w, win_h, inspector_w, mouse_x, mouse_y, fm_path
 extern item_count, items, selection_count, list_mode, hidden, loading, gallery_mode
 extern rect, text, text_width, icon, push_clip, pop_clip, bind_hit
@@ -197,6 +197,7 @@ func inspector_draw
     js .end
     mov r14d, [win_h]
     sub r14d, BOTTOM_PAD
+    sub r14d, [y_shift]               ; dibujado bajo la tira de pestañas
     cmp r14d, TOP_Y+48
     jl .end
     mov edi, r12d
@@ -444,6 +445,7 @@ func panel_header
     cmp eax, 32
     jae .icon
     mov eax, [mouse_y]
+    sub eax, [y_shift]
     sub eax, TOP_Y+11
     cmp eax, 32
     jae .icon
@@ -1005,6 +1007,7 @@ func panel_button
     cmp eax, r13d
     jae .background
     mov eax, [mouse_y]
+    sub eax, [y_shift]
     sub eax, r15d
     cmp eax, 36
     jae .background

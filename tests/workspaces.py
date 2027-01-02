@@ -67,6 +67,41 @@ def tab_button(app, base):
         app.at(base)
 
 
+def tab_strip(app, base):
+    first, second = base / "uno", base / "dos"
+    first.mkdir()
+    second.mkdir()
+    app.go(first)
+    app.key("ctrl+t")
+    app.go(second)
+    x, y, w, h = app.geometry()
+    check((w, h) == (1170, 744), "Tamaño inicial inesperado")
+    # Con dos pestañas, la tira ocupa la franja superior y la barra de ruta baja.
+    xdo("mousemove", x + 300, y + 21, "click", 1)
+    app.at(first)
+    xdo("mousemove", x + 520, y + 21, "click", 1)
+    app.at(second)
+    xdo("mousemove", x + 322, y + 73, "click", 1)    # Subir, bajo la tira
+    app.at(base)
+    xdo("mousemove", x + 642, y + 21, "click", 1)    # cerrar la segunda pestaña
+    app.at(first)
+    xdo("mousemove", x + 322, y + 31, "click", 1)    # sin tira, Subir vuelve arriba
+    app.at(base)
+    # Ventana estrecha con Lugares visible: la barra empieza a la derecha del panel.
+    app.go(first)
+    app.key("ctrl+t")
+    xdo("windowsize", app.wid, 800, 600, "windowmove", app.wid, 0, 0)
+    app.wait(lambda: app.geometry() == (0, 0, 800, 600), "Ajustar ventana")
+    time.sleep(.15)
+    title = xdo("getwindowname", app.wid)
+    # Bajo el botón de Lugares no hay nada: antes de este arreglo aquí caía Subir.
+    xdo("mousemove", 142, 73, "click", 1)
+    time.sleep(.4)
+    check(xdo("getwindowname", app.wid) == title, "La barra de ruta tapa la cabecera de Lugares")
+    xdo("mousemove", 322, 73, "click", 1)
+    app.at(base)
+
+
 def split(app, src, dst):
     app.go(src)
     app.key("F3")
@@ -400,6 +435,7 @@ def run(binary):
     for test, label in [
         (tabs, "Duplicar, alternar y cerrar pestañas"),
         (tab_button, "Botón Nueva pestaña normal, compacto y con detalles"),
+        (tab_strip, "Tira de pestañas sobre la barra de ruta"),
         (panels, "Paneles, copiar y deshacer con validación de identidad"),
         (drag_and_drop, "Arrastrar entre paneles y a una subcarpeta, deshacer y detectar sustituciones"),
         (collision, "Cancelar, omitir y conservar ambas versiones"),

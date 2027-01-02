@@ -75,7 +75,7 @@ check: build/faro
 	desktop-file-validate assets/$(APP_ID).desktop
 	@readelf -h $< | grep -E 'ELF64|X86-64'
 	@! ldd $< | grep -E 'libgtk-|libgdk-[34]|libQt[56]'
-# Infografías de docs/comparativa.md a partir de tools/infografias/datos.json.
+# Infografías de docs/rendimiento/comparativa.md a partir de tools/infografias/datos.json.
 # Necesita rsvg-convert y ffmpeg.
 INFOGRAFIAS := apertura miniaturas resumen
 infografias: tools/infografias/generar.py tools/infografias/animar.py tools/infografias/datos.json assets/icons/logo.svg

@@ -62,6 +62,9 @@ section .bss
 alignb 8
 hitlist: resb Hit_size * HIT_MAX
 num_hits: resd 1
+top_y: resd 1                       ; alto de la tira de pestañas, 0 sin ella
+y_shift: resd 1                     ; desplazamiento del dibujo en curso
+global y_shift
 input_x: resd 1
 input_w: resd 1
 status_buf: resb 192
@@ -118,7 +121,9 @@ bind_hit:
     add r9, rax
     mov [r9+Hit.id], edi
     mov [r9+Hit.x], esi
-    mov [r9+Hit.y], edx
+    mov eax, [y_shift]
+    add eax, edx
+    mov [r9+Hit.y], eax
     mov [r9+Hit.w], ecx
     mov [r9+Hit.h], r8d
     inc dword [num_hits]
@@ -224,7 +229,9 @@ func tab_focus
     sub edi, [inspector_w]
     cmp [rcx+rax+Hit.x], edi
     jl .changed
-    cmp dword [rcx+rax+Hit.y], 62
+    mov esi, [top_y]
+    add esi, 62
+    cmp [rcx+rax+Hit.y], esi
     jl .changed
     mov edi, 0x7fffffff
     cmp edx, INSPECT
@@ -293,6 +300,7 @@ hover:
     jae .no
     mov eax, [mouse_y]
     sub eax, esi
+    sub eax, [y_shift]
     cmp eax, ecx
     jae .no
     mov eax, 1
@@ -375,10 +383,37 @@ func geometry
 .view:
     mov [inspector_w], edx
     mov [view_w], eax
-    mov dword [view_y], 136
+    ; Con más de una pestaña, la tira ocupa la franja superior y lo demás baja.
+    xor eax, eax
+    cmp dword [tab_count], 1
+    jbe .top
+    mov eax, TABS_H
+.top:
+    mov [top_y], eax
+    add eax, 136
+    mov [view_y], eax
     mov eax, [win_h]
     sub eax, 176
+    sub eax, [top_y]
     mov [view_h], eax
+    finish
+
+; edi = desplazamiento vertical de lo que se dibuja hasta shift_up. Las zonas
+; que se registran y el cursor se corrigen con y_shift.
+func shift_down
+    mov [y_shift], edi
+    mov rdi, [cr]
+    ccall cairo_save
+    mov rdi, [cr]
+    pxor xmm0, xmm0
+    cvtsi2sd xmm1, dword [y_shift]
+    ccall cairo_translate
+    finish
+
+func shift_up
+    mov dword [y_shift], 0
+    mov rdi, [cr]
+    ccall cairo_restore
     finish
 
 func render_ui
@@ -393,8 +428,15 @@ func render_ui
     mov dword [num_hits], 0
 .browser:
     fill 0,0,[win_w],[win_h],BG,0
-    fill 0,0,[win_w],61,BAR,0
-    fill 0,61,[win_w],1,LINE,0
+    mov ebx, [top_y]
+    fill 0,ebx,[win_w],61,BAR,0
+    lea r12d, [rbx+61]
+    fill 0,r12d,[win_w],1,LINE,0
+    test ebx, ebx
+    jz .side
+    fill 0,0,[win_w],ebx,SIDE,0
+.side:
+    call draw_tabs                   ; primero en el orden de Tab, como se ve
     mov ebx, [side_w]
     test ebx, ebx
     jz .compact
@@ -413,14 +455,23 @@ func render_ui
     call sidebar_draw
     jmp .header
 .compact:
+    mov edi, [top_y]
+    call shift_down
     button SIDEBAR,10,13,ui_panel
+    call shift_up
 .header:
+    mov edi, [top_y]
+    call shift_down
     call draw_toolbar
     call draw_tools
+    call shift_up
     call draw_workspace
     cmp dword [inspector_w], 0
     je .footer
+    mov edi, [top_y]
+    call shift_down
     call inspector_draw
+    call shift_up
 .footer:
     call draw_footer
     call draw_focus
@@ -456,10 +507,14 @@ func render_ui
 
 func draw_toolbar
     mov ebx, [side_w]
-    cmp dword [win_w], 810
-    jb .compact
     test ebx, ebx
-    jnz .pad
+    jz .compact
+    cmp dword [win_w], 810
+    jae .pad
+    ; Con la tira de pestañas, el panel lateral conserva su cabecera como en una
+    ; ventana ancha y la barra empieza a su derecha.
+    cmp dword [top_y], 0
+    jne .pad
 .compact:
     mov ebx, 40
 .pad:
@@ -486,6 +541,8 @@ func draw_toolbar
     bind ADDRESS,ebx,12,r12d,38
     lea r13d, [rbx+r12-40]
     button ADDRESS,r13d,13,ui_edit
+    cmp r12d, 120                    ; sin sitio para la estrella en la ventana mínima
+    jl .trail
     sub r13d, 36
     cmp dword [favorite_active], 0
     je .off
@@ -496,14 +553,22 @@ func draw_toolbar
 .trail:
     lea edi, [rbx+6]
     lea esi, [r12-86]
+    xor eax, eax
+    test esi, esi
+    cmovs esi, eax
     call draw_trail
     jmp .more
 .edit:
+    ; El editor guarda su rectángulo para el cursor y el IME: coordenadas reales.
+    call shift_up
     mov edi, ebx
-    mov esi, 11
+    mov esi, [top_y]
+    add esi, 11
     mov edx, r12d
     mov ecx, 40
     call edit_draw
+    mov edi, [top_y]
+    call shift_down
 .more:
     mov r12d, [win_w]
     sub r12d, 124
