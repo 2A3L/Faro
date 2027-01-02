@@ -1,6 +1,6 @@
 **English** · [中文](README.zh-CN.md) · [हिन्दी](README.hi.md) · [Español](../../README.md) · [العربية](README.ar.md) · [Français](README.fr.md) · [বাংলা](README.bn.md) · [Português](README.pt-BR.md) · [Русский](README.ru.md) · [Bahasa Indonesia](README.id.md)
 
-# Faro 1.1.0
+# Faro 1.1.1
 
 A file manager for Linux x86-64, written in NASM assembly, with disk management in C and an image viewer in Rust in the same executable. It opens a folder of 10,000 files in about 70 ms and takes up about 20 MiB of memory. It has tabs, dual pane, an image gallery with subfolders, a built-in viewer, search in subfolders, and undo.
 

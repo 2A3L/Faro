@@ -65,7 +65,7 @@ Con el método anterior, la versión de Faro previa a estos cambios (`8ee60c5`) 
 
 ## Copia, uso diario y rustyfiles · 2 de enero de 2027
 
-Medido con Faro 1.1.0 más la copia con `fsync` agrupados, aún sin publicar (SHA-256 `8dbfe752637f81632e7705e5a3da70a3eb0195b69164ba35a8bfb39bc9eca0ba`), en el mismo equipo CachyOS. Las copias, la papelera, el uso diario y la comparación con rustyfiles usan ext4 en un SSD NVMe; las carpetas de 1.000 y 100.000 archivos están en tmpfs, como en la primera prueba. El equipo tenía una carga alta y variable, así que los tiempos de copia se dispersan mucho: mira los rangos. Las cifras son medianas de tres rondas, salvo donde se indica otra cosa; entre corchetes, el mínimo y el máximo. Cada tabla es una tanda distinta, con otra carga: no compares tiempos de una con los de otra.
+Medido con Faro 1.1.0 más la copia con `fsync` agrupados que publica la 1.1.1 (SHA-256 `8dbfe752637f81632e7705e5a3da70a3eb0195b69164ba35a8bfb39bc9eca0ba`), en el mismo equipo CachyOS. Las copias, la papelera, el uso diario y la comparación con rustyfiles usan ext4 en un SSD NVMe; las carpetas de 1.000 y 100.000 archivos están en tmpfs, como en la primera prueba. El equipo tenía una carga alta y variable, así que los tiempos de copia se dispersan mucho: mira los rangos. Las cifras son medianas de tres rondas, salvo donde se indica otra cosa; entre corchetes, el mínimo y el máximo. Cada tabla es una tanda distinta, con otra carga: no compares tiempos de una con los de otra.
 
 ### Copia y papelera
 

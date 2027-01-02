@@ -1,6 +1,6 @@
 [English](README.en.md) · **中文** · [हिन्दी](README.hi.md) · [Español](../../README.md) · [العربية](README.ar.md) · [Français](README.fr.md) · [বাংলা](README.bn.md) · [Português](README.pt-BR.md) · [Русский](README.ru.md) · [Bahasa Indonesia](README.id.md)
 
-# Faro 1.1.0
+# Faro 1.1.1
 
 面向 Linux x86-64 的文件管理器，用 NASM 汇编编写，含 C 语言磁盘管理和 Rust 图片查看器，均集成在同一个可执行文件中。打开包含 10,000 个文件的文件夹约需 70 ms，占用约 20 MiB 内存。它具有标签页、双窗格、包含子文件夹的图片图库、内置查看器、子文件夹搜索和撤销功能。
 

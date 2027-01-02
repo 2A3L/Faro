@@ -2,7 +2,7 @@
 
 # Cambios
 
-## Sin publicar
+## 1.1.1 · 2 de enero de 2027
 
 ### Copia
 

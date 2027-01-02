@@ -37,7 +37,7 @@ extern disk_active, disk_cancel, disk_draw, disk_key, disk_click, disk_action
 section .rodata
 app_name: db "Faro",0
 app_id: db "io.github.faroasm.Faro",0
-version: db "1.1.0",0
+version: db "1.1.1",0
 key_decor: db "SDL_VIDEO_WAYLAND_ALLOW_LIBDECOR",0
 wl_name: db "wayland",0
 key_fb: db "SDL_FRAMEBUFFER_ACCELERATION",0

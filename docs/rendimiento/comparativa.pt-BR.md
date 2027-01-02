@@ -65,7 +65,7 @@ Com o método anterior, a versão do Faro anterior a estas mudanças (`8ee60c5`)
 
 ## Cópia, uso diário e rustyfiles · 2 de janeiro de 2027
 
-Medido com o Faro 1.1.0 mais a cópia com `fsync` agrupados, ainda não publicada (SHA-256 `8dbfe752637f81632e7705e5a3da70a3eb0195b69164ba35a8bfb39bc9eca0ba`), no mesmo computador CachyOS. As cópias, a lixeira, o uso diário e a comparação com o rustyfiles usam ext4 em um SSD NVMe; as pastas de 1.000 e 100.000 arquivos estão em tmpfs, como no primeiro teste. O computador estava com uma carga alta e variável, por isso os tempos de cópia se dispersam muito: veja os intervalos. Os números são medianas de três rodadas, salvo quando indicado o contrário; entre colchetes, o mínimo e o máximo. Cada tabela é uma bateria diferente, com outra carga: não compare tempos de uma com os de outra.
+Medido com o Faro 1.1.0 mais a cópia com `fsync` agrupados que a 1.1.1 publica (SHA-256 `8dbfe752637f81632e7705e5a3da70a3eb0195b69164ba35a8bfb39bc9eca0ba`), no mesmo computador CachyOS. As cópias, a lixeira, o uso diário e a comparação com o rustyfiles usam ext4 em um SSD NVMe; as pastas de 1.000 e 100.000 arquivos estão em tmpfs, como no primeiro teste. O computador estava com uma carga alta e variável, por isso os tempos de cópia se dispersam muito: veja os intervalos. Os números são medianas de três rodadas, salvo quando indicado o contrário; entre colchetes, o mínimo e o máximo. Cada tabela é uma bateria diferente, com outra carga: não compare tempos de uma com os de outra.
 
 ### Cópia e lixeira
 

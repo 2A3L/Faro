@@ -1,6 +1,6 @@
 [English](README.en.md) · [中文](README.zh-CN.md) · [हिन्दी](README.hi.md) · [Español](../../README.md) · [العربية](README.ar.md) · [Français](README.fr.md) · [বাংলা](README.bn.md) · [Português](README.pt-BR.md) · [Русский](README.ru.md) · **Bahasa Indonesia**
 
-# Faro 1.1.0
+# Faro 1.1.1
 
 Pengelola berkas untuk Linux x86-64, ditulis dalam assembler NASM, dengan pengelolaan disk dalam C dan penampil gambar dalam Rust di dalam berkas eksekusi yang sama. Membuka folder berisi 10.000 berkas dalam sekitar 70 ms dan memakai sekitar 20 MiB memori. Memiliki tab, panel ganda, galeri gambar beserta subfolder, penampil terintegrasi, pencarian di subfolder, dan urungkan.
 

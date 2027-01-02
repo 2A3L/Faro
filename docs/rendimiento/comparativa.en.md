@@ -65,7 +65,7 @@ With the previous method, the version of Faro prior to these changes (`8ee60c5`)
 
 ## Copy, daily use, and rustyfiles · January 2, 2027
 
-Measured with Faro 1.1.0 plus copying with grouped `fsync`, not yet released (SHA-256 `8dbfe752637f81632e7705e5a3da70a3eb0195b69164ba35a8bfb39bc9eca0ba`), on the same CachyOS machine. Copies, the trash, daily use, and the comparison with rustyfiles use ext4 on an NVMe SSD; the folders of 1,000 and 100,000 files are on tmpfs, as in the first test. The machine had a high and variable load, so copy times are widely spread: look at the ranges. The figures are medians of three rounds, unless stated otherwise; in brackets, the minimum and the maximum. Each table is a different run, with a different load: do not compare times from one with those from another.
+Measured with Faro 1.1.0 plus copying with grouped `fsync` that 1.1.1 releases (SHA-256 `8dbfe752637f81632e7705e5a3da70a3eb0195b69164ba35a8bfb39bc9eca0ba`), on the same CachyOS machine. Copies, the trash, daily use, and the comparison with rustyfiles use ext4 on an NVMe SSD; the folders of 1,000 and 100,000 files are on tmpfs, as in the first test. The machine had a high and variable load, so copy times are widely spread: look at the ranges. The figures are medians of three rounds, unless stated otherwise; in brackets, the minimum and the maximum. Each table is a different run, with a different load: do not compare times from one with those from another.
 
 ### Copy and trash
 

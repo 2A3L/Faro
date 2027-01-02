@@ -1,6 +1,6 @@
 [English](docs/readme/README.en.md) · [中文](docs/readme/README.zh-CN.md) · [हिन्दी](docs/readme/README.hi.md) · **Español** · [العربية](docs/readme/README.ar.md) · [Français](docs/readme/README.fr.md) · [বাংলা](docs/readme/README.bn.md) · [Português](docs/readme/README.pt-BR.md) · [Русский](docs/readme/README.ru.md) · [Bahasa Indonesia](docs/readme/README.id.md)
 
-# Faro 1.1.0
+# Faro 1.1.1
 
 Explorador de archivos para Linux x86-64, escrito en ensamblador NASM, con gestión de discos en C y un visor de imágenes en Rust en el mismo ejecutable. Abre una carpeta de 10.000 archivos en unos 70 ms y ocupa unos 20 MiB de memoria. Tiene pestañas, doble panel, galería de imágenes con subcarpetas, visor integrado, búsqueda en subcarpetas y deshacer.
 

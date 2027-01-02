@@ -2,7 +2,7 @@
 
 # Changes
 
-## Unreleased
+## 1.1.1 · January 2, 2027
 
 ### Copy
 

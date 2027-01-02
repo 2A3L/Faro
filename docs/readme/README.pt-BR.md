@@ -1,6 +1,6 @@
 [English](README.en.md) · [中文](README.zh-CN.md) · [हिन्दी](README.hi.md) · [Español](../../README.md) · [العربية](README.ar.md) · [Français](README.fr.md) · [বাংলা](README.bn.md) · **Português** · [Русский](README.ru.md) · [Bahasa Indonesia](README.id.md)
 
-# Faro 1.1.0
+# Faro 1.1.1
 
 Gerenciador de arquivos para Linux x86-64, escrito em assembly NASM, com gerenciamento de discos em C e um visualizador de imagens em Rust no mesmo executável. Abre uma pasta de 10.000 arquivos em cerca de 70 ms e ocupa cerca de 20 MiB de memória. Tem abas, painel duplo, galeria de imagens com subpastas, visualizador integrado, busca em subpastas e desfazer.
 

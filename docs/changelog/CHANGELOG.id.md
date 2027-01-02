@@ -2,7 +2,7 @@
 
 # Perubahan
 
-## Belum diterbitkan
+## 1.1.1 · 2 Januari 2027
 
 ### Penyalinan
 
