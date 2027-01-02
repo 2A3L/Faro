@@ -63,10 +63,72 @@
 
 ![Faro 数据一览](../infografias/resumen.gif)
 
+## 复制、日常使用与 rustyfiles · 2027 年 1 月 2 日
+
+使用 Faro 1.1.0 加上尚未发布的按组 `fsync` 复制（SHA-256 `8dbfe752637f81632e7705e5a3da70a3eb0195b69164ba35a8bfb39bc9eca0ba`）测量，在同一台 CachyOS 机器上。复制、回收站、日常使用以及与 rustyfiles 的对比使用 NVMe SSD 上的 ext4；1,000 和 100,000 个文件的文件夹位于 tmpfs 上，与第一次测试相同。机器负载较高且不稳定，因此复制时间很分散：请看范围。除另有说明外，数值为三轮的中位数；方括号内为最小值和最大值。每个表格是不同的一批测试，负载各不相同：不要将一个表格的时间与另一个表格的时间相比较。
+
+### 复制和回收站
+
+在发布副本之前，Faro 用 `fsync` 确保每个文件写入磁盘。1.1.0 及之前是逐个处理；现在会先启动写入，再按每组 32 个确保写入。`cp` 不确保任何内容，因此可比的是 `cp` 之后再执行 `sync`。
+
+| 场景，使用无窗口的复制引擎 | Faro | `cp` | `cp` + `sync` |
+| --- | ---: | ---: | ---: |
+| 一个文件夹中的 10,000 个 4 KiB 文件 | 1.6 s [1.6–1.8] | 0.15 s [0.14–0.22] | 0.21 s [0.18–0.24] |
+| 150 个 22 MiB 文件 | 70.9 s [69.3–72.6] | 25.8 s [19.7–26.5] | 64.2 s [60.9–64.9] |
+| 一个 4 GiB 文件 | 68.3 s [67.6–76.5] | 70.2 s [52.2–88.0] | 85.1 s [71.6–101.3] |
+| 将 20 个含 1,000 个文件的文件夹移到回收站 | 0.05 s [0.03–0.06] | — | `gio trash` 为 0.06 s [0.05–0.07] |
+
+在 4 GiB 文件和回收站的场景中，范围相互重叠：没有得到证实的差异。这一改进适用于复制**文件夹**。如果选中许多单独的文件，每个文件会分别发布，并等待各自的 `fsync`。
+
+### Faro 与 Linux 版 rustyfiles 1.3.5
+
+[rustyfiles](https://github.com/gelenmedya/rustyfiles) 公布的是其在 Windows 11 上的数据，Windows 版使用另一套复制引擎。这里测量的是它的 Linux x86-64 AppImage（SHA-256 `fd18258de50565f97e1404b0da839b9158c31ed64d4e78282a43f6ff250cd618`），隔离运行且无网络。屏幕是虚拟的，没有 GPU：rustyfiles 用 llvmpipe 绘制，这会耗费它的时间和内存。**打开数据不适用于带 GPU 的桌面。**
+
+| 测试 | Faro | rustyfiles |
+| --- | ---: | ---: |
+| 打开 1,000 个文件 | 83 ms · 13.7 MiB | 294 ms · 155.8 MiB |
+| 打开 10,000 个文件 | 86 ms · 16.3 MiB | 305 ms · 158.1 MiB |
+| 打开 100,000 个文件 | 315 ms · 42.4 MiB | 396 ms · 170.2 MiB |
+| 复制 10,000 个 4 KiB 文件 | 1.9 s [1.5–22.5] | 35.7 s [25.6–56.9] |
+| 复制 150 个 22 MiB 文件 | 40.1 s [38.9–57.0] | 91.6 s [74.8–94.6] |
+
+打开时间从启动程序算起，到窗口的最后一次变化为止。复制时间从 **Ctrl + V** 算起，到所有文件都以最终名称出现为止。根据其代码（`crates/rf-linux/src/ops.rs`），在 Linux 上 rustyfiles 对每个文件逐个执行一次 `fsync`。
+
+### 打开包含 1,000 和 100,000 个文件的文件夹
+
+方法与[第一项测试](#打开文件夹)相同，共六轮。
+
+| 文件管理器 | 1,000：可见（ms） | 1,000：PSS（MiB） | 100,000：可见（ms） | 100,000：PSS（MiB） |
+| --- | ---: | ---: | ---: | ---: |
+| Faro | 59 [57–312] | 16.8 | 156 [126–247] | 45.5 |
+| PCManFM | 140 [125–154] | 39.9 | 2428 [2279–2494] | 120.5 |
+| Thunar | 226 [198–253] | 73.5 | 4397 [3883–4897] | 380.9 |
+| Dolphin | 304 [259–15936] | 79.5 | 1293 [988–4654] | 177.2 |
+
+### Faro 的日常使用
+
+仅测 Faro，因此不说明其他软件是否做得更好。五轮。时间从按键算起，到屏幕发生变化为止。
+
+| 测试 | 结果 |
+| --- | ---: |
+| 在 10,000 个文件中按 **PgDn**，到第一次变化 | 17 ms [16–23] |
+| 在 10,000 个文件上新建标签页 | 35 ms [29–41] |
+| 1 个和 6 个各含 10,000 个文件的标签页的内存 | 18.4 和 33.0 MiB |
+| 用 **Space** 预览一张 1200 万像素的 JPEG | 78 ms [76–105] |
+| 在 100,000 个文件中搜索子文件夹，从按 **Ctrl + Shift + F** 起算，包含遍历 | 164 ms [150–172] |
+| 5 秒内每秒 1,000 次重命名：Faro 的 CPU | 640 ms [580–690] |
+| 一秒后看到一个新文件 | 150 ms [138–205] |
+
+**子文件夹搜索在达到 100,000 个条目时停止**，并提示结果不完整。未测量每一帧的耗时。
+
+### Windows
+
+没有 Faro 在 Windows 上的数据，因为 Faro 不能在 Windows 上运行：它是为 Linux x86-64 编写的，直接调用其内核。在 WSL2 下测量的将是虚拟机内的 Linux，无法与 Windows 的文件管理器比较。
+
 ## 局限
 
 - 照片为合成图像，不含 EXIF 缩略图。对于相机拍摄的照片，其他文件管理器可能使用内嵌缩略图。
-- 系统缓存为热缓存，文件位于 tmpfs：未测量磁盘冷读取。
+- 系统缓存为热缓存；与其他文件管理器对比的打开测试以及缩略图测试使用 tmpfs 中的文件。未测量磁盘冷读取。
 - Xvfb 没有 GPU，也没有合成器。在 Wayland 桌面上，KWin 或其他合成器会参与其中。
 - 测试批次期间，这台 20 线程的机器上还有其他活动进程。各轮交替文件管理器的顺序；绝对时间在不同批次之间可能有差异，数值只能在同一批次内比较。
 - 未测量 PCManFM-Qt：其库 `libfm-qt` 无法在不升级整个系统的情况下下载。
@@ -81,7 +143,14 @@ make
 apps="--app Dolphin=/usr/bin/dolphin --app PCManFM=/usr/bin/pcmanfm --app Thunar=/usr/bin/thunar"
 python3 -B tests/bench_dolphin.py build/faro $apps --rondas 6
 python3 -B tests/bench_imagenes.py build/faro $apps --rondas 5
+python3 -B tests/bench_dolphin.py build/faro $apps --tamanos 1000,100000 --rondas 6
+python3 -B tests/bench_copia.py build/fs.o
+python3 -B tests/bench_uso.py build/faro --rondas 5
+# squashfs-root 是「rustyfiles-linux-x86_64.AppImage --appimage-extract」生成的目录
+python3 -B tests/bench_rustyfiles.py build/faro squashfs-root
 ```
+
+`bench_copia.py` 和 `bench_rustyfiles.py` 写入 `~/.cache`，需要约 10 GiB 可用空间。后者还需要 `bubblewrap`。
 
 另有 PCManFM-Qt 的配置（`--app PCManFM-Qt=/usr/bin/pcmanfm-qt`），尚未测试。截图保存在系统临时目录下的 `faro-bench-listado` 和 `faro-bench-imagenes` 中，或 `--capturas` 指定的位置。截图的侧边栏会显示本机的磁盘：分享前请先检查。
 

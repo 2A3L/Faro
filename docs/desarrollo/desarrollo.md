@@ -46,7 +46,7 @@ env HOME="$qa/home" XDG_CONFIG_HOME="$qa/config" XDG_DATA_HOME="$qa/data" XDG_CA
 
 | Prueba | Qué observa |
 | --- | --- |
-| `tests/fs.py` | Colisiones, árboles, enlaces, archivos dispersos, cancelación y recuperación de la papelera. |
+| `tests/fs.py` | Colisiones, árboles, enlaces, archivos dispersos, cancelación, errores de `fsync`, límite de descriptores y recuperación de la papelera. Los errores de disco se simulan con `strace`; sin él esos casos se omiten. |
 | `tests/light_preview.py` | Píxeles, proporciones, rotación EXIF, UTF-8, invalidación, caché, cola de miniaturas y formatos sin lector externo. |
 | `tests/light_ui.py` | Ventanas reales en Xvfb, primer elemento de 10.000, selección, cambios externos, historial, favoritos, operaciones y filtros. |
 | `tests/workspaces.py` | Pestañas, paneles, arrastre, colisiones, foco de edición, búsqueda concurrente y apertura de homónimos. |
@@ -77,6 +77,8 @@ python3 -B tests/bench_light.py build/faro build/faro-gtk --rondas 6
 ```
 
 Para comparar con otros exploradores, `tests/bench_dolphin.py` mide la apertura de carpetas y `tests/bench_imagenes.py` las miniaturas de 48 fotos, frente a Dolphin o a los exploradores que indiques con `--app Nombre=ruta`. `make infografias` regenera los GIF de `docs/infografias` a partir de las cifras de `tools/infografias/datos.json`; necesita `rsvg-convert` y `ffmpeg`.
+
+`tests/bench_copia.py` mide la copia y la papelera frente a `cp` y `gio`, `tests/bench_uso.py` el desplazamiento, las pestañas, la vista previa, la búsqueda y una carpeta que cambia, y `tests/bench_rustyfiles.py` compara apertura y copia con rustyfiles. Los resultados y cómo repetirlos están en la [comparativa](../rendimiento/comparativa.md#copia-uso-diario-y-rustyfiles--2-de-enero-de-2027).
 
 Cada proceso usa un perfil nuevo en Xvfb, la misma ventana de 1170 × 744 y carpetas temporales con 100 y 10.000 archivos. El cronómetro distingue el primer nombre visible del momento en que se ven los dos primeros nombres ordenados y el total exacto. La calibración por OCR ocurre fuera del intervalo. La memoria RSS y la proporcional PSS proceden de `/proc/PID/smaps_rollup` del proceso de la ventana. Frente a otros exploradores también se suman los procesos que cada uno arranca, y los servicios que el escritorio ya tendría en marcha se arrancan antes del cronómetro ([método](../rendimiento/comparativa.md)). La prueba deja las cachés del sistema intactas. Los resultados dependen de las bibliotecas compartidas, el tamaño de la ventana y la carga del equipo. El escritorio Wayland y el almacenamiento en frío se evalúan por separado.
 

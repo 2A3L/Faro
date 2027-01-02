@@ -46,7 +46,7 @@ env HOME="$qa/home" XDG_CONFIG_HOME="$qa/config" XDG_DATA_HOME="$qa/data" XDG_CA
 
 | Pengujian | Apa yang diamati |
 | --- | --- |
-| `tests/fs.py` | Tabrakan nama, pohon, tautan, berkas jarang (sparse), pembatalan, dan pemulihan tong sampah. |
+| `tests/fs.py` | Tabrakan nama, pohon, tautan, berkas jarang (sparse), pembatalan, galat `fsync`, batas deskriptor, dan pemulihan tong sampah. Galat disk disimulasikan dengan `strace`; tanpanya kasus tersebut dilewati. |
 | `tests/light_preview.py` | Piksel, proporsi, rotasi EXIF, UTF-8, invalidasi, tembolok, antrean miniatur, dan format tanpa pembaca eksternal. |
 | `tests/light_ui.py` | Jendela nyata di Xvfb, item pertama dari 10.000, pemilihan, perubahan eksternal, riwayat, favorit, operasi, dan saringan. |
 | `tests/workspaces.py` | Tab, panel, seret, tabrakan nama, fokus penyuntingan, pencarian serentak, dan pembukaan item bernama sama. |
@@ -77,6 +77,8 @@ python3 -B tests/bench_light.py build/faro build/faro-gtk --rondas 6
 ```
 
 Untuk membandingkan dengan pengelola berkas lain, `tests/bench_dolphin.py` mengukur pembukaan folder dan `tests/bench_imagenes.py` mengukur miniatur 48 foto, dibandingkan Dolphin atau pengelola berkas yang Anda tentukan dengan `--app Nombre=ruta`. `make infografias` membuat ulang GIF di `docs/infografias` dari angka di `tools/infografias/datos.json`; memerlukan `rsvg-convert` dan `ffmpeg`.
+
+`tests/bench_copia.py` mengukur penyalinan dan tong sampah dibandingkan `cp` dan `gio`, `tests/bench_uso.py` mengukur pengguliran, tab, pratinjau, pencarian, dan folder yang berubah, dan `tests/bench_rustyfiles.py` membandingkan pembukaan dan penyalinan dengan rustyfiles. Hasil dan cara mengulanginya ada di [perbandingan](../rendimiento/comparativa.id.md#penyalinan-penggunaan-sehari-hari-dan-rustyfiles--2-januari-2027).
 
 Setiap proses memakai profil baru di Xvfb, jendela 1170 × 744 yang sama, dan folder sementara berisi 100 dan 10.000 berkas. Penghitung waktu membedakan nama pertama yang terlihat dari saat terlihatnya dua nama pertama yang terurut dan jumlah total yang tepat. Kalibrasi dengan OCR dilakukan di luar selang waktu. Memori RSS dan PSS proporsional berasal dari `/proc/PID/smaps_rollup` milik proses jendela. Terhadap pengelola berkas lain, proses yang dijalankan masing-masing juga dijumlahkan, dan layanan yang biasanya sudah berjalan di desktop dijalankan sebelum penghitung waktu ([metode](../rendimiento/comparativa.id.md)). Pengujian membiarkan tembolok sistem utuh. Hasilnya bergantung pada pustaka bersama, ukuran jendela, dan beban komputer. Desktop Wayland dan penyimpanan dalam keadaan dingin dievaluasi terpisah.
 

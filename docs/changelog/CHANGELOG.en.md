@@ -2,6 +2,19 @@
 
 # Changes
 
+## Unreleased
+
+### Copy
+
+- Copying a folder with many small files takes much less time: the data is secured to disk in groups of 32 instead of file by file.
+- Cancellation is still handled between one file and the next, also while securing each group.
+
+### Documentation and tests
+
+- The [comparison](../rendimiento/comparativa.en.md#copy-daily-use-and-rustyfiles--january-2-2027) adds copying, folders of 1,000 and 100,000 files, daily use, and rustyfiles.
+- The guide states the 100,000-entry limit of the subfolder search.
+- New measurements: `tests/bench_copia.py`, `tests/bench_uso.py`, and `tests/bench_rustyfiles.py`.
+
 ## 1.1.0 · January 1, 2027
 
 ### Interface
@@ -12,6 +25,7 @@
 
 ### Documentation
 
+- The README explains [Faro’s versioning](../../README.md#versionado).
 - The README links to the [user guide](../guia/guia.en.md) and the [development guide](../desarrollo/desarrollo.en.md). Instructions for integrating Faro with KDE are now available in all ten languages.
 - Faro 0.2.x measurements, previously split between `dolphin.md` and `rendimiento.md`, are gathered in a separate [history](../rendimiento/historial.en.md) from the [Faro 1.0 comparison](../rendimiento/comparativa.en.md).
 - Translated READMEs are in `docs/readme/` and changelogs in `docs/changelog/`.

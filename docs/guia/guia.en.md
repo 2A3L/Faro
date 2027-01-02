@@ -139,7 +139,7 @@ The wheel scrolls the area under the pointer, including Places and Details. In a
 
 ## Search and customize
 
-**Ctrl + F** filters the visible folder. **Ctrl + Shift + F** traverses subfolders in the background. Both ignore case and accents. For example, `fotografia` finds `Fotografía`. A query with `/` searches in the relative path. The results show that path to distinguish repeated names. Press **Tab** or **↓** to move to the files and **Esc** to leave the search.
+**Ctrl + F** filters the visible folder. **Ctrl + Shift + F** traverses subfolders in the background, up to 100,000 entries; if there are more, it warns that the results are partial. Both ignore case and accents. For example, `fotografia` finds `Fotografía`. A query with `/` searches in the relative path. The results show that path to distinguish repeated names. Press **Tab** or **↓** to move to the files and **Esc** to leave the search.
 
 Recursive search avoids following links and limits each traversal to 100,000 entries, 8,192 subfolders, 32 levels, and about 48 MiB of estimated index. If the read is left incomplete a notice is shown. The cost depends on the size of each opened tree. **F5** updates the results.
 
@@ -168,6 +168,7 @@ To change it, open **More Options → Language**. Each language appears with its
 ## Data protection and limits
 
 - The copy is prepared at the destination and published with `renameat2(RENAME_NOREPLACE)`. If the name already exists, the existing file is kept. Tree copying respects symbolic links, including broken ones. The limit is 128 directory levels.
+- A copy only appears at its destination when all its data is on the disk. When copying a folder, the data is secured in groups of 32 files and it can be cancelled between one file and the next; if a group fails, nothing is published. If you copy many loose files, each one is secured separately and takes longer than copying the folder that contains them.
 - Moves and renames are limited to the same file system. Between volumes you can copy and verify the result before deciding what to do with the original.
 - A batch stops at the first error and keeps the operations that already finished. Esc requests cancellation. It does not interrupt a publication already completed.
 - The trash requires confirmation and leaves **Cancel** as the default answer. If there is no trash available, Faro keeps the original and indicates the error.

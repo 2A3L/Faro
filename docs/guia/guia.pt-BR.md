@@ -139,7 +139,7 @@ A roda rola a área sob o ponteiro, inclusive Locais e Detalhes. Em uma janela p
 
 ## Buscar e personalizar
 
-**Ctrl + F** filtra a pasta visível. **Ctrl + Shift + F** percorre subpastas em segundo plano. Ambos ignoram maiúsculas e acentos. Por exemplo, `fotografia` encontra `Fotografía`. Uma consulta com `/` busca no caminho relativo. Os resultados mostram esse caminho para distinguir nomes repetidos. Pressione **Tab** ou **↓** para passar aos arquivos e **Esc** para sair da busca.
+**Ctrl + F** filtra a pasta visível. **Ctrl + Shift + F** percorre subpastas em segundo plano, até 100.000 entradas; se houver mais, avisa que os resultados são parciais. Ambos ignoram maiúsculas e acentos. Por exemplo, `fotografia` encontra `Fotografía`. Uma consulta com `/` busca no caminho relativo. Os resultados mostram esse caminho para distinguir nomes repetidos. Pressione **Tab** ou **↓** para passar aos arquivos e **Esc** para sair da busca.
 
 A busca recursiva evita seguir links e limita cada varredura a 100.000 entradas, 8.192 subpastas, 32 níveis e cerca de 48 MiB estimados de índice. Se a leitura ficar incompleta, é mostrado um aviso. O custo depende do tamanho de cada árvore aberta. **F5** atualiza os resultados.
 
@@ -168,6 +168,7 @@ Para trocá-lo, abra **Mais opções → Idioma**. Cada idioma aparece com o pr�
 ## Proteção dos dados e limites
 
 - A cópia é preparada no destino e publicada com `renameat2(RENAME_NOREPLACE)`. Se o nome já existir, o arquivo existente é mantido. A cópia de árvores respeita os links simbólicos, inclusive os quebrados. O limite é de 128 níveis de diretórios.
+- Uma cópia só aparece no seu destino quando todos os seus dados estão no disco. Ao copiar uma pasta, eles são garantidos no disco em grupos de 32 arquivos, e é possível cancelar entre um arquivo e outro; se um grupo falhar, nada é publicado. Se você copiar muitos arquivos soltos, cada um é garantido separadamente e leva mais tempo que copiar a pasta que os contém.
 - As movimentações e renomeações se limitam ao mesmo sistema de arquivos. Entre volumes, você pode copiar e verificar o resultado antes de decidir o que fazer com o original.
 - Um lote para no primeiro erro e mantém as operações que já terminaram. Esc solicita o cancelamento. Não interrompe uma publicação já concluída.
 - A lixeira exige confirmação e deixa **Cancelar** como resposta padrão. Se não houver lixeira disponível, o Faro mantém o original e indica o erro.

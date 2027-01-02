@@ -2,6 +2,19 @@
 
 # Mudanças
 
+## Não publicado
+
+### Cópia
+
+- Copiar uma pasta com muitos arquivos pequenos leva muito menos tempo: os dados são garantidos no disco em grupos de 32 em vez de arquivo por arquivo.
+- O cancelamento continua sendo atendido entre um arquivo e outro, também ao garantir cada grupo no disco.
+
+### Documentação e testes
+
+- O [comparativo](../rendimiento/comparativa.pt-BR.md#cópia-uso-diário-e-rustyfiles--2-de-janeiro-de-2027) acrescenta cópia, pastas de 1.000 e 100.000 arquivos, uso diário e rustyfiles.
+- O guia indica o limite de 100.000 entradas da busca em subpastas.
+- Novas medições: `tests/bench_copia.py`, `tests/bench_uso.py` e `tests/bench_rustyfiles.py`.
+
 ## 1.1.0 · 1 de janeiro de 2027
 
 ### Interface
@@ -12,6 +25,7 @@
 
 ### Documentação
 
+- O README explica o [versionamento do Faro](../../README.md#versionado).
 - O README tem links para o [guia de uso](../guia/guia.pt-BR.md) e o [guia de desenvolvimento](../desarrollo/desarrollo.pt-BR.md). As instruções para integrar o Faro ao KDE agora estão nos dez idiomas.
 - As medições do Faro 0.2.x, antes divididas entre `dolphin.md` e `rendimiento.md`, estão reunidas em um [histórico](../rendimiento/historial.pt-BR.md), separado do [comparativo do Faro 1.0](../rendimiento/comparativa.pt-BR.md).
 - Os READMEs traduzidos ficam em `docs/readme/` e os registros de alterações em `docs/changelog/`.

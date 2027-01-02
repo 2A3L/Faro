@@ -69,7 +69,11 @@ struc Ctx
     .copy_dev:  resq 1
     .copy_ino:  resq 1
     .owns_copy: resq 1
+    .held:      resq 1      ; archivos escritos que esperan su fsync
 endstruc
+; Los fsync se agrupan: cada descriptor sigue abierto (detrás del bloque de
+; transferencia) hasta juntar HELD, con la escritura a disco ya en marcha.
+%define HELD           32
 
 %macro frame 1
     push rbp
@@ -528,9 +532,10 @@ copy_staged:
     mov ebx, eax
     test eax, eax
     jnz .close_stage
-    mov edi, BLOCK
+    mov edi, BLOCK+HELD*4
     call g_malloc wrt ..plt
     mov [rbp-112+Ctx.buffer], rax
+    mov qword [rbp-112+Ctx.held], 0
     mov edi, AT_FDCWD
     mov rsi, r12
     mov edx, r14d
@@ -538,6 +543,9 @@ copy_staged:
     lea r8, [rbp-112]
     mov r9d, MAX_DEPTH
     call copy_node
+    lea rdi, [rbp-112]
+    mov esi, eax
+    call flush_held                  ; nada se publica sin todos sus fsync
     mov ebx, eax
     mov rdi, [rbp-112+Ctx.buffer]
     call g_free wrt ..plt
@@ -750,9 +758,10 @@ outside_source:
 ; copy_node(src_fd, src_name, dst_fd, dst_name, ctx, depth)
 ; No confiar en d_type. Comprobar la identidad después de abrir y de nuevo
 ; al terminar la lectura. Ningún open de un hijo sigue un enlace simbólico.
-; -44 profundidad, -48 tipo, -192 stat original, -336 stat de verificación.
+; -44 profundidad, -48 tipo, -192 stat original, -336 stat de verificación,
+; -340 banderas del destino para repetir su apertura.
 copy_node:
-    frame 336
+    frame 352
     mov r12d, edi
     mov r13, rsi
     mov r14d, edx
@@ -801,6 +810,20 @@ copy_node:
     mov edi, r12d
     mov rsi, r13
     syscall
+    cmp eax, -24                     ; EMFILE: soltar los pendientes y repetir
+    jne .opened
+    cmp qword [rbx+Ctx.held], 0
+    je .opened
+    mov rdi, rbx
+    xor esi, esi
+    call flush_held
+    test eax, eax
+    jnz .exit
+    mov edx, [rbp-48]
+    cmp edx, S_IFREG
+    je .regular
+    jmp .directory
+.opened:
     test eax, eax
     js .exit
     mov r12d, eax
@@ -825,10 +848,24 @@ copy_node:
     mov edx, NEW_FILE
     mov r10d, 0o600
 .open_dest:
+    mov [rbp-340], edx               ; banderas, por si hay que repetir
     mov eax, 257
     mov edi, r14d
     mov rsi, r15
     syscall
+    cmp eax, -24
+    jne .opened_dest
+    cmp qword [rbx+Ctx.held], 0
+    je .opened_dest
+    mov rdi, rbx
+    xor esi, esi
+    call flush_held
+    test eax, eax
+    jnz .close_src
+    mov edx, [rbp-340]
+    mov r10d, 0o600
+    jmp .open_dest
+.opened_dest:
     test eax, eax
     js .close_src
     mov r13d, eax
@@ -882,9 +919,30 @@ copy_node:
     js .close_dest
     cmp dword [rbp-48], S_IFDIR
     je .close_dest
-    mov eax, 74                      ; fsync, errores diferidos antes de publicar
-    mov edi, r14d
+    mov eax, 277                     ; sync_file_range(WRITE): adelantar la
+    mov edi, r14d                    ; escritura. Sus errores cuentan: el fsync
+    xor esi, esi                     ; posterior puede no repetirlos.
+    xor edx, edx
+    mov r10d, 2
     syscall
+    cmp eax, -38                     ; sin la llamada, queda el fsync
+    je .queued
+    test eax, eax
+    js .close_dest
+.queued:
+    mov rax, [rbx+Ctx.held]
+    mov rcx, [rbx+Ctx.buffer]
+    mov [rcx+rax*4+BLOCK], r14d
+    inc rax
+    mov [rbx+Ctx.held], rax
+    cmp rax, HELD
+    mov eax, 0                       ; mov conserva las banderas
+    jb .held
+    mov rdi, rbx
+    xor esi, esi
+    call flush_held
+.held:
+    jmp .close_src
 .close_dest:
     mov r13d, eax
     mov eax, 3
@@ -969,6 +1027,42 @@ copy_node:
     xor eax, eax
 .verified:
     ret
+
+; flush_held(ctx, error) asegura y cierra los descriptores pendientes. Con un
+; error previo o una cancelación solo cierra. Devuelve el primer error.
+flush_held:
+    frame 48
+    mov rbx, rdi
+    mov r12d, esi
+    xor r13d, r13d
+.next:
+    cmp r13, [rbx+Ctx.held]
+    jae .done
+    mov rax, [rbx+Ctx.buffer]
+    mov r14d, [rax+r13*4+BLOCK]
+    test r12d, r12d
+    jnz .close
+    mov rdi, [rbx+Ctx.cancel]
+    call check_cancel
+    mov r12d, eax
+    test eax, eax
+    jnz .close
+    mov eax, 74                      ; fsync, errores diferidos antes de publicar
+    mov edi, r14d
+    syscall
+    mov r12d, eax
+.close:
+    mov eax, 3
+    mov edi, r14d
+    syscall
+    test r12d, r12d
+    cmovz r12d, eax
+    inc r13
+    jmp .next
+.done:
+    mov qword [rbx+Ctx.held], 0
+    mov eax, r12d
+    done
 
 ; transfer(fd_in, fd_out, ctx, expected_size, blocks). Gestiona EINTR,
 ; escrituras parciales y cancelación por bloque. Si hay huecos grandes,

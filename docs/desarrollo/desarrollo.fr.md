@@ -46,7 +46,7 @@ env HOME="$qa/home" XDG_CONFIG_HOME="$qa/config" XDG_DATA_HOME="$qa/data" XDG_CA
 
 | Test | Ce qu’il observe |
 | --- | --- |
-| `tests/fs.py` | Collisions, arborescences, liens, fichiers creux, annulation et récupération de la corbeille. |
+| `tests/fs.py` | Collisions, arborescences, liens, fichiers creux, annulation, erreurs de `fsync`, limite de descripteurs et récupération de la corbeille. Les erreurs de disque sont simulées avec `strace` ; sans lui, ces cas sont omis. |
 | `tests/light_preview.py` | Pixels, proportions, rotation EXIF, UTF-8, invalidation, cache, file d’attente des miniatures et formats sans lecteur externe. |
 | `tests/light_ui.py` | Vraies fenêtres dans Xvfb, premier élément sur 10 000, sélection, changements externes, historique, favoris, opérations et filtres. |
 | `tests/workspaces.py` | Onglets, volets, glisser-déposer, collisions, focus de saisie, recherche concurrente et ouverture d’homonymes. |
@@ -77,6 +77,8 @@ python3 -B tests/bench_light.py build/faro build/faro-gtk --rondas 6
 ```
 
 Pour comparer avec d’autres explorateurs, `tests/bench_dolphin.py` mesure l’ouverture des dossiers et `tests/bench_imagenes.py` les miniatures de 48 photos, face à Dolphin ou aux explorateurs que vous indiquez avec `--app Nombre=ruta`. `make infografias` régénère les GIF de `docs/infografias` à partir des chiffres de `tools/infografias/datos.json` ; il a besoin de `rsvg-convert` et `ffmpeg`.
+
+`tests/bench_copia.py` mesure la copie et la corbeille face à `cp` et `gio`, `tests/bench_uso.py` le défilement, les onglets, l’aperçu, la recherche et un dossier qui change, et `tests/bench_rustyfiles.py` compare l’ouverture et la copie avec rustyfiles. Les résultats et la façon de les reproduire se trouvent dans le [comparatif](../rendimiento/comparativa.fr.md#copie-usage-quotidien-et-rustyfiles--2-janvier-2027).
 
 Chaque processus utilise un profil neuf dans Xvfb, la même fenêtre de 1170 × 744 et des dossiers temporaires contenant 100 et 10 000 fichiers. Le chronomètre distingue le premier nom visible du moment où l’on voit les deux premiers noms triés et le total exact. La calibration par OCR a lieu hors de l’intervalle. La mémoire RSS et la mémoire proportionnelle PSS proviennent de `/proc/PID/smaps_rollup` du processus de la fenêtre. Face à d’autres explorateurs, on additionne aussi les processus que chacun lance, et les services que le bureau aurait déjà en marche sont démarrés avant le chronomètre ([méthode](../rendimiento/comparativa.fr.md)). Le test laisse les caches du système intacts. Les résultats dépendent des bibliothèques partagées, de la taille de la fenêtre et de la charge de la machine. Le bureau Wayland et le stockage à froid sont évalués séparément.
 

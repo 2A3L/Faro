@@ -2,6 +2,19 @@
 
 # Perubahan
 
+## Belum diterbitkan
+
+### Penyalinan
+
+- Menyalin folder berisi banyak berkas kecil jauh lebih cepat: data dipastikan tersimpan di disk dalam kelompok berisi 32, bukan berkas demi berkas.
+- Pembatalan tetap dilayani di antara satu berkas dan berikutnya, juga saat memastikan setiap kelompok tersimpan.
+
+### Dokumentasi dan pengujian
+
+- [Perbandingan](../rendimiento/comparativa.id.md#penyalinan-penggunaan-sehari-hari-dan-rustyfiles--2-januari-2027) menambahkan penyalinan, folder berisi 1.000 dan 100.000 berkas, penggunaan sehari-hari, dan rustyfiles.
+- Panduan mencantumkan batas 100.000 entri pada pencarian di subfolder.
+- Pengukuran baru: `tests/bench_copia.py`, `tests/bench_uso.py`, dan `tests/bench_rustyfiles.py`.
+
 ## 1.1.0 · 1 Januari 2027
 
 ### Antarmuka
@@ -12,6 +25,7 @@
 
 ### Dokumentasi
 
+- README menjelaskan [penomoran versi Faro](../../README.md#versionado).
 - README menautkan ke [panduan penggunaan](../guia/guia.id.md) dan [panduan pengembangan](../desarrollo/desarrollo.id.md). Petunjuk untuk mengintegrasikan Faro dengan KDE kini tersedia dalam sepuluh bahasa.
 - Pengukuran Faro 0.2.x, yang sebelumnya tersebar di `dolphin.md` dan `rendimiento.md`, dikumpulkan dalam [riwayat](../rendimiento/historial.id.md) tersendiri, terpisah dari [perbandingan Faro 1.0](../rendimiento/comparativa.id.md).
 - README terjemahan berada di `docs/readme/` dan catatan perubahan di `docs/changelog/`.

@@ -139,7 +139,7 @@ Roda menggulir area di bawah penunjuk, termasuk Tempat dan Rincian. Pada jendela
 
 ## Mencari dan menyesuaikan
 
-**Ctrl + F** menyaring folder yang terlihat. **Ctrl + Shift + F** menelusuri subfolder di latar belakang. Keduanya mengabaikan huruf besar-kecil dan tanda aksen. Misalnya, `fotografia` menemukan `Fotografía`. Kueri dengan `/` mencari di jalur relatif. Hasilnya menampilkan jalur itu untuk membedakan nama yang berulang. Tekan **Tab** atau **↓** untuk beralih ke berkas dan **Esc** untuk keluar dari pencarian.
+**Ctrl + F** menyaring folder yang terlihat. **Ctrl + Shift + F** menelusuri subfolder di latar belakang, hingga 100.000 entri; jika ada lebih banyak, ia memberi tahu bahwa hasilnya sebagian. Keduanya mengabaikan huruf besar-kecil dan tanda aksen. Misalnya, `fotografia` menemukan `Fotografía`. Kueri dengan `/` mencari di jalur relatif. Hasilnya menampilkan jalur itu untuk membedakan nama yang berulang. Tekan **Tab** atau **↓** untuk beralih ke berkas dan **Esc** untuk keluar dari pencarian.
 
 Pencarian rekursif tidak mengikuti tautan dan membatasi setiap penelusuran hingga 100.000 entri, 8.192 subfolder, 32 tingkat, dan perkiraan sekitar 48 MiB indeks. Jika pembacaan tidak lengkap, sebuah pemberitahuan ditampilkan. Biayanya bergantung pada ukuran setiap pohon yang dibuka. **F5** memperbarui hasil.
 
@@ -168,6 +168,7 @@ Untuk menggantinya, buka **Opsi lainnya → Bahasa**. Setiap bahasa tampil denga
 ## Perlindungan data dan batasan
 
 - Salinan disiapkan di tujuan dan diterbitkan dengan `renameat2(RENAME_NOREPLACE)`. Jika nama sudah ada, berkas yang ada dipertahankan. Penyalinan pohon menghormati tautan simbolis, termasuk yang rusak. Batasnya 128 tingkat direktori.
+- Sebuah salinan baru muncul di tujuannya ketika semua datanya sudah ada di disk. Saat menyalin folder, data dipastikan tersimpan dalam kelompok berisi 32 berkas dan penyalinan bisa dibatalkan di antara satu berkas dan berikutnya; jika sebuah kelompok gagal, tidak ada yang diterbitkan. Jika Anda menyalin banyak berkas lepas, masing-masing dipastikan tersimpan secara terpisah dan memakan waktu lebih lama daripada menyalin folder yang memuatnya.
 - Pemindahan dan penggantian nama terbatas pada sistem berkas yang sama. Antarvolume, Anda bisa menyalin dan memverifikasi hasilnya sebelum memutuskan apa yang akan dilakukan pada aslinya.
 - Sebuah batch berhenti pada galat pertama dan mempertahankan operasi yang sudah selesai. Esc meminta pembatalan. Tidak menyela penerbitan yang sudah selesai.
 - Tong sampah memerlukan konfirmasi dan menjadikan **Batal** sebagai jawaban bawaan. Jika tidak ada tong sampah yang tersedia, Faro mempertahankan aslinya dan menunjukkan galatnya.

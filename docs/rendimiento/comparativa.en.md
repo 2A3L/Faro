@@ -63,10 +63,72 @@ With the previous method, the version of Faro prior to these changes (`8ee60c5`)
 
 ![Faro in figures](../infografias/resumen.gif)
 
+## Copy, daily use, and rustyfiles · January 2, 2027
+
+Measured with Faro 1.1.0 plus copying with grouped `fsync`, not yet released (SHA-256 `8dbfe752637f81632e7705e5a3da70a3eb0195b69164ba35a8bfb39bc9eca0ba`), on the same CachyOS machine. Copies, the trash, daily use, and the comparison with rustyfiles use ext4 on an NVMe SSD; the folders of 1,000 and 100,000 files are on tmpfs, as in the first test. The machine had a high and variable load, so copy times are widely spread: look at the ranges. The figures are medians of three rounds, unless stated otherwise; in brackets, the minimum and the maximum. Each table is a different run, with a different load: do not compare times from one with those from another.
+
+### Copy and trash
+
+Before publishing a copy, Faro secures each file to disk with `fsync`. Up to 1.1.0 it did so one at a time; now it starts the writeback and secures them in groups of 32. `cp` secures nothing, so the comparable thing is `cp` followed by `sync`.
+
+| Case, with the windowless copy engine | Faro | `cp` | `cp` + `sync` |
+| --- | ---: | ---: | ---: |
+| 10,000 files of 4 KiB in one folder | 1.6 s [1.6–1.8] | 0.15 s [0.14–0.22] | 0.21 s [0.18–0.24] |
+| 150 files of 22 MiB | 70.9 s [69.3–72.6] | 25.8 s [19.7–26.5] | 64.2 s [60.9–64.9] |
+| One 4 GiB file | 68.3 s [67.6–76.5] | 70.2 s [52.2–88.0] | 85.1 s [71.6–101.3] |
+| 20 folders of 1,000 files to the trash | 0.05 s [0.03–0.06] | — | 0.06 s [0.05–0.07] with `gio trash` |
+
+For the 4 GiB file and for the trash the ranges overlap: there is no demonstrated difference. The improvement applies when copying **folders**. If you select many loose files, each one is published separately and waits for its own `fsync`.
+
+### Faro and rustyfiles 1.3.5 for Linux
+
+[rustyfiles](https://github.com/gelenmedya/rustyfiles) publishes its figures on Windows 11, which uses a different copy engine. Here its Linux x86-64 AppImage was measured (SHA-256 `fd18258de50565f97e1404b0da839b9158c31ed64d4e78282a43f6ff250cd618`), isolated and without network. The screen is virtual and has no GPU: rustyfiles draws with llvmpipe, which costs it time and memory. **The opening figures do not hold for a desktop with a GPU.**
+
+| Test | Faro | rustyfiles |
+| --- | ---: | ---: |
+| Open 1,000 files | 83 ms · 13.7 MiB | 294 ms · 155.8 MiB |
+| Open 10,000 files | 86 ms · 16.3 MiB | 305 ms · 158.1 MiB |
+| Open 100,000 files | 315 ms · 42.4 MiB | 396 ms · 170.2 MiB |
+| Copy 10,000 files of 4 KiB | 1.9 s [1.5–22.5] | 35.7 s [25.6–56.9] |
+| Copy 150 files of 22 MiB | 40.1 s [38.9–57.0] | 91.6 s [74.8–94.6] |
+
+The opening time goes from launching the program to the last change in the window. The copy goes from **Ctrl + V** until all the files are there with their final name. According to its code (`crates/rf-linux/src/ops.rs`), on Linux rustyfiles does one `fsync` per file, one at a time.
+
+### Opening folders of 1,000 and 100,000 files
+
+Same method as the [first test](#opening-a-folder), with six rounds.
+
+| File manager | 1,000: visible (ms) | 1,000: PSS (MiB) | 100,000: visible (ms) | 100,000: PSS (MiB) |
+| --- | ---: | ---: | ---: | ---: |
+| Faro | 59 [57–312] | 16.8 | 156 [126–247] | 45.5 |
+| PCManFM | 140 [125–154] | 39.9 | 2428 [2279–2494] | 120.5 |
+| Thunar | 226 [198–253] | 73.5 | 4397 [3883–4897] | 380.9 |
+| Dolphin | 304 [259–15936] | 79.5 | 1293 [988–4654] | 177.2 |
+
+### Daily use of Faro
+
+Faro only, so it does not say whether another does better. Five rounds. The times go from the key press to the change on screen.
+
+| Test | Result |
+| --- | ---: |
+| **PgDn** in 10,000 files, until the first change | 17 ms [16–23] |
+| New tab over 10,000 files | 35 ms [29–41] |
+| Memory with 1 and with 6 tabs of 10,000 files | 18.4 and 33.0 MiB |
+| Preview of a 12-megapixel JPEG with **Space** | 78 ms [76–105] |
+| Search in subfolders among 100,000 files, from **Ctrl + Shift + F** with the traversal included | 164 ms [150–172] |
+| 5 s with 1,000 renames per second: Faro's CPU | 640 ms [580–690] |
+| Seeing a new file one second later | 150 ms [138–205] |
+
+**Search in subfolders stops at 100,000 entries** and warns that the results are partial. The duration of each frame was not measured.
+
+### Windows
+
+There are no figures for Faro on Windows because Faro does not run on Windows: it is written for Linux x86-64 and calls its kernel directly. Under WSL2 one would be measuring Linux inside a virtual machine, which is not comparable with Windows file managers.
+
 ## Limitations
 
 - Synthetic photos without an EXIF thumbnail. With camera photos, other file managers can use the embedded thumbnail.
-- Warm system caches and files on tmpfs: reading from a cold disk is not measured.
+- Warm system caches; the tests of opening against other file explorers and of thumbnails use files on tmpfs. Reading from a cold disk is not measured.
 - Xvfb without a GPU or compositor. On a Wayland desktop, KWin or another compositor is involved.
 - During the run there were other processes active on the machine, which has 20 threads. The rounds alternate the order of the file managers; absolute times may vary from one run to another, and the figures are only comparable within the same run.
 - PCManFM-Qt was not measured: its `libfm-qt` library could not be downloaded without upgrading the whole system.
@@ -81,7 +143,14 @@ make
 apps="--app Dolphin=/usr/bin/dolphin --app PCManFM=/usr/bin/pcmanfm --app Thunar=/usr/bin/thunar"
 python3 -B tests/bench_dolphin.py build/faro $apps --rondas 6
 python3 -B tests/bench_imagenes.py build/faro $apps --rondas 5
+python3 -B tests/bench_dolphin.py build/faro $apps --tamanos 1000,100000 --rondas 6
+python3 -B tests/bench_copia.py build/fs.o
+python3 -B tests/bench_uso.py build/faro --rondas 5
+# squashfs-root is what «rustyfiles-linux-x86_64.AppImage --appimage-extract» leaves behind
+python3 -B tests/bench_rustyfiles.py build/faro squashfs-root
 ```
+
+`bench_copia.py` and `bench_rustyfiles.py` write to `~/.cache` and need about 10 GiB free. The latter also needs `bubblewrap`.
 
 There is also a profile for PCManFM-Qt (`--app PCManFM-Qt=/usr/bin/pcmanfm-qt`), still untested. The screenshots are left in `faro-bench-listado` and `faro-bench-imagenes`, inside the system's temporary directory, or wherever `--capturas` indicates. They show the machine's disks in the sidebar: review them before sharing them.
 

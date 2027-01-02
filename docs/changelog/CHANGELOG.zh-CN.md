@@ -2,6 +2,19 @@
 
 # 更改记录
 
+## 未发布
+
+### 复制
+
+- 复制包含大量小文件的文件夹耗时大幅缩短：数据按每组 32 个确保写入磁盘，而不是逐个文件处理。
+- 仍会在文件与文件之间响应取消，在确保每组写入磁盘时也是如此。
+
+### 文档与测试
+
+- [对比文档](../rendimiento/comparativa.zh-CN.md#复制日常使用与-rustyfiles--2027-年-1-月-2-日)新增了复制、包含 1,000 和 100,000 个文件的文件夹、日常使用以及 rustyfiles。
+- 指南注明了子文件夹搜索的 100,000 个条目上限。
+- 新的测量：`tests/bench_copia.py`、`tests/bench_uso.py` 和 `tests/bench_rustyfiles.py`。
+
 ## 1.1.0 · 2027 年 1 月 1 日
 
 ### 界面
@@ -12,6 +25,7 @@
 
 ### 文档
 
+- README 说明了 [Faro 的版本号规则](../../README.md#versionado)。
 - README 链接到[使用指南](../guia/guia.zh-CN.md)和[开发指南](../desarrollo/desarrollo.zh-CN.md)。将 Faro 集成到 KDE 的说明现在已提供全部十种语言版本。
 - Faro 0.2.x 的测量结果原先分散在 `dolphin.md` 和 `rendimiento.md` 中，现在汇总到单独的[历史记录](../rendimiento/historial.zh-CN.md)，与 [Faro 1.0 对比](../rendimiento/comparativa.zh-CN.md)分开。
 - 翻译后的 README 位于 `docs/readme/`，更改记录位于 `docs/changelog/`。

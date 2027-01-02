@@ -11,6 +11,7 @@ import os
 from pathlib import Path
 import resource
 import shlex
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -33,6 +34,12 @@ def load(base, obj):
                     obj, *shlex.split(libs)], check=True)
     print("Objeto de operaciones", hashlib.sha256(Path(obj).read_bytes()).hexdigest(),
           flush=True)
+    global LIBRARY
+    LIBRARY = str(lib)
+    return bind(lib)
+
+
+def bind(lib):
     api = c.CDLL(str(lib))
     api.faro_fs_action.argtypes = [c.c_int, c.c_char_p, c.c_char_p, c.c_void_p]
     api.faro_fs_action.restype = c.c_void_p
@@ -165,6 +172,112 @@ class Files(unittest.TestCase):
                 has_holes = False
         if has_holes:
             self.assertLess(self.dst.stat().st_blocks * 512, self.dst.stat().st_size // 2)
+
+    def traced(self, src, dst, inject=None, cancel=None):
+        """Copia en un proceso aparte bajo strace: devuelve (error, fsync, syncfs)."""
+        log = self.base / "strace.log"
+        args = ["strace", "-f", "-qq", "-o", str(log), "-e", "trace=fsync,syncfs,sync_file_range"]
+        if inject:
+            args += ["-e", f"inject={inject}"]
+        code = ("import sys, threading; sys.path.insert(0, sys.argv[1]); import fs; "
+                "fs.API = fs.bind(sys.argv[2]); token = fs.API.g_cancellable_new(); "
+                "float(sys.argv[5]) and threading.Timer(float(sys.argv[5]), "
+                "fs.API.g_cancellable_cancel, [token]).start(); "
+                "print(fs.run(fs.COPY, sys.argv[3], sys.argv[4], token) or '')")
+        out = subprocess.run([*args, sys.executable, "-B", "-c", code,
+                              str(ROOT / "tests"), LIBRARY, str(src), str(dst),
+                              str(cancel or 0)],
+                             check=True, capture_output=True, text=True).stdout.strip()
+        calls = log.read_text()
+        log.unlink()
+        return out, calls.count(" fsync("), calls.count(" syncfs(")
+
+    def tree(self, count):
+        self.src.mkdir()
+        for i in range(count):
+            (self.src / str(i)).write_bytes(b"dato")
+
+    def require_strace(self):
+        if not shutil.which("strace"):
+            self.skipTest("Falta strace")
+
+    def test_grouped_fsync_covers_every_file(self):
+        self.require_strace()
+        self.tree(100)
+        self.assertEqual(self.traced(self.src, self.dst), ("", 100, 0))
+        self.assertEqual(len(list(self.dst.iterdir())), 100)
+        self.assertEqual(self.traced(self.src / "0", self.base / "uno"), ("", 1, 0))
+
+    def test_sync_error_publishes_nothing(self):
+        self.require_strace()
+        self.tree(40)
+        # Primer grupo, y el resto que se asegura al terminar el árbol.
+        for inject in ("fsync:error=EIO", "fsync:error=EIO:when=5",
+                       "fsync:error=EIO:when=35", "sync_file_range:error=EIO:when=3"):
+            with self.subTest(inject=inject):
+                error = self.traced(self.src, self.dst, inject=inject)[0]
+                self.assertIn("lectura o escritura", error)
+                self.assertFalse(self.dst.exists())
+                self.assertEqual(list(self.base.glob(".faro-*")), [])
+        self.assertEqual((self.src / "0").read_bytes(), b"dato")
+
+    def test_cancel_while_syncing(self):
+        self.require_strace()
+        self.tree(200)
+        start = time.monotonic()
+        # Cada grupo de 32 fsync tarda 13 s; cancelar a 1 s no debe esperarlo.
+        error = self.traced(self.src, self.dst, inject="fsync:delay_enter=400000",
+                            cancel=1)[0]
+        self.assertIn("cancelada", error)
+        self.assertLess(time.monotonic() - start, 5)
+        self.assertFalse(self.dst.exists())
+        self.assertEqual(list(self.base.glob(".faro-*")), [])
+
+    def test_error_in_group_closes_descriptors(self):
+        self.tree(40)
+        before = len(os.listdir("/proc/self/fd"))
+        with cancellable() as token:
+            API.g_cancellable_cancel(token)
+            self.assertTrue(run(COPY, self.src, self.dst, token))
+        self.assertEqual(len(os.listdir("/proc/self/fd")), before)
+        self.require_strace()
+        code = ("import os, sys; sys.path.insert(0, sys.argv[1]); import fs; "
+                "fs.API = fs.bind(sys.argv[2]); n = len(os.listdir('/proc/self/fd')); "
+                "fs.run(fs.COPY, sys.argv[3], sys.argv[4]); "
+                "print(len(os.listdir('/proc/self/fd')) - n)")
+        out = subprocess.run(
+            ["strace", "-f", "-qq", "-o", os.devnull, "-e", "inject=fsync:error=EIO:when=5",
+             sys.executable, "-B", "-c", code, str(ROOT / "tests"), LIBRARY,
+             str(self.src), str(self.dst)], check=True, capture_output=True, text=True)
+        self.assertEqual(out.stdout.strip(), "0")
+
+    def test_source_open_retries_at_descriptor_limit(self):
+        (self.src / "sub").mkdir(parents=True)
+        (self.src / "sub" / "dentro").write_bytes(b"dato")
+        for i in range(8):
+            (self.src / str(i)).write_bytes(b"dato")
+        limits = resource.getrlimit(resource.RLIMIT_NOFILE)
+        used = max(int(fd) for fd in os.listdir("/proc/self/fd"))
+        try:
+            for spare in range(8, 20):
+                with self.subTest(spare=spare):
+                    resource.setrlimit(resource.RLIMIT_NOFILE, (used + spare, limits[1]))
+                    self.assertIsNone(run(COPY, self.src, self.dst))
+                    resource.setrlimit(resource.RLIMIT_NOFILE, limits)
+                    shutil.rmtree(self.dst)
+        finally:
+            resource.setrlimit(resource.RLIMIT_NOFILE, limits)
+
+    def test_tree_larger_than_descriptor_limit(self):
+        self.tree(100)
+        limits = resource.getrlimit(resource.RLIMIT_NOFILE)
+        used = max(int(fd) for fd in os.listdir("/proc/self/fd"))
+        try:
+            resource.setrlimit(resource.RLIMIT_NOFILE, (used + 12, limits[1]))
+            self.assertIsNone(run(COPY, self.src, self.dst))
+        finally:
+            resource.setrlimit(resource.RLIMIT_NOFILE, limits)
+        self.assertEqual(len(list(self.dst.iterdir())), 100)
 
     def test_descriptors_and_working_directory(self):
         self.src.write_bytes(b"dato")

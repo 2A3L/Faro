@@ -139,7 +139,7 @@ La molette fait défiler la zone sous le pointeur, y compris Emplacements et Dé
 
 ## Rechercher et personnaliser
 
-**Ctrl + F** filtre le dossier visible. **Ctrl + Maj + F** parcourt les sous-dossiers en arrière-plan. Les deux ignorent les majuscules et les accents. Par exemple, `fotografia` trouve `Fotografía`. Une requête contenant `/` cherche dans le chemin relatif. Les résultats affichent ce chemin pour distinguer les noms répétés. Appuyez sur **Tab** ou **↓** pour passer aux fichiers et sur **Esc** pour quitter la recherche.
+**Ctrl + F** filtre le dossier visible. **Ctrl + Maj + F** parcourt les sous-dossiers en arrière-plan, jusqu’à 100 000 entrées ; s’il y en a davantage, il signale que les résultats sont partiels. Les deux ignorent les majuscules et les accents. Par exemple, `fotografia` trouve `Fotografía`. Une requête contenant `/` cherche dans le chemin relatif. Les résultats affichent ce chemin pour distinguer les noms répétés. Appuyez sur **Tab** ou **↓** pour passer aux fichiers et sur **Esc** pour quitter la recherche.
 
 La recherche récursive évite de suivre les liens et limite chaque parcours à 100 000 entrées, 8 192 sous-dossiers, 32 niveaux et environ 48 MiB d’index estimés. Si la lecture reste incomplète, un avis est affiché. Le coût dépend de la taille de chaque arborescence ouverte. **F5** actualise les résultats.
 
@@ -168,6 +168,7 @@ Pour la changer, ouvrez **Plus d’options → Langue**. Chaque langue apparaît
 ## Protection des données et limites
 
 - La copie est préparée dans la destination et publiée avec `renameat2(RENAME_NOREPLACE)`. Si le nom existe déjà, le fichier existant est conservé. La copie d’arborescences respecte les liens symboliques, y compris les liens cassés. La limite est de 128 niveaux de répertoires.
+- Une copie n’apparaît dans sa destination que lorsque toutes ses données sont sur le disque. Lors de la copie d’un dossier, elles sont assurées par groupes de 32 fichiers et il est possible d’annuler entre un fichier et le suivant ; si un groupe échoue, rien n’est publié. Si vous copiez beaucoup de fichiers isolés, chacun est assuré séparément et cela prend plus de temps que de copier le dossier qui les contient.
 - Les déplacements et renommages se limitent au même système de fichiers. Entre volumes, vous pouvez copier et vérifier le résultat avant de décider quoi faire de l’original.
 - Un lot s’arrête à la première erreur et conserve les opérations déjà terminées. Esc demande l’annulation. Il n’interrompt pas une publication déjà achevée.
 - La corbeille demande confirmation et laisse **Annuler** comme réponse par défaut. S’il n’y a pas de corbeille disponible, Faro conserve l’original et signale l’erreur.

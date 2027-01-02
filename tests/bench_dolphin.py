@@ -118,7 +118,7 @@ def trial(screen, name, exe, digest, folder, reference=None, shot=None):
                 "servicios_sesion": proc.services}
 
 
-def run(apps, rounds, out):
+def run(apps, rounds, out, sizes):
     root = Path.cwd()
     check(root.parent == Path("/tmp") and root.name.startswith("faro-dolphin-")
           and root / "home" == Path.home() and Path(os.environ["XAUTHORITY"]).is_relative_to(root),
@@ -128,7 +128,6 @@ def run(apps, rounds, out):
     screen = Screen()
     xdo("mousemove", "1430", "950")
     refs, results = {}, {}
-    sizes = [100, 10000]
     for n in sizes:
         folder = root / str(n)
         folder.mkdir()
@@ -141,7 +140,7 @@ def run(apps, rounds, out):
             results[app, n] = []
     for i in range(rounds):
         for n in sizes[::(-1 if i % 2 else 1)]:
-            for app in list(apps)[::(-1 if (i % 2) == (n == 100) else 1)]:
+            for app in list(apps)[::(-1 if (i % 2) == (n == sizes[0]) else 1)]:
                 row = trial(screen, app, apps[app], hashes[app], root / str(n), refs[app, n])
                 results[app, n].append(row)
                 print("Ronda", i+1, app, n, json.dumps(row), flush=True)
@@ -155,18 +154,22 @@ def main():
     parser.add_argument("faro", type=Path)
     parser.add_argument("--app", action="append", default=[], help="Nombre=ruta")
     parser.add_argument("--rondas", type=int, default=4)
+    parser.add_argument("--tamanos", default="100,10000", help="Archivos por carpeta, al menos 2")
     # Fuera del repositorio: las capturas muestran los discos del equipo.
     parser.add_argument("--capturas", type=Path, default=Path(tempfile.gettempdir()) / "faro-bench-listado")
     parser.add_argument("--isolated", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
     if args.rondas < 1:
         parser.error("Se requiere al menos una ronda")
+    sizes = [int(n) for n in args.tamanos.split(",")]
+    if min(sizes) < 2:
+        parser.error("Cada carpeta necesita al menos dos archivos")
     apps = {"Faro": args.faro.resolve(strict=True)}
     for spec in args.app or ["Dolphin=/usr/bin/dolphin"]:
         name, path = spec.split("=", 1)
         apps[name] = Path(path).resolve(strict=True)
     if args.isolated:
-        return run(apps, args.rondas, args.capturas)
+        return run(apps, args.rondas, args.capturas, sizes)
     args.capturas.mkdir(parents=True, exist_ok=True)
     print("Capturas en", args.capturas.resolve(), flush=True)
     with tempfile.TemporaryDirectory(prefix="faro-dolphin-", dir="/tmp") as tmp:
@@ -184,6 +187,7 @@ def main():
         return subprocess.call([
             "xvfb-run", "-a", "-s", "-noreset -screen 0 1440x960x24", sys.executable,
             "-B", str(Path(__file__).resolve()), "--isolated", "--rondas", str(args.rondas),
+            "--tamanos", args.tamanos,
             "--capturas", str(args.capturas.resolve()), *extra, str(apps["Faro"])], cwd=tmp, env=env)
 
 

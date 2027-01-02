@@ -46,7 +46,7 @@ env HOME="$qa/home" XDG_CONFIG_HOME="$qa/config" XDG_DATA_HOME="$qa/data" XDG_CA
 
 | Teste | O que observa |
 | --- | --- |
-| `tests/fs.py` | Colisões, árvores, links, arquivos esparsos, cancelamento e recuperação da lixeira. |
+| `tests/fs.py` | Colisões, árvores, links, arquivos esparsos, cancelamento, erros de `fsync`, limite de descritores e recuperação da lixeira. Os erros de disco são simulados com `strace`; sem ele esses casos são omitidos. |
 | `tests/light_preview.py` | Pixels, proporções, rotação EXIF, UTF-8, invalidação, cache, fila de miniaturas e formatos sem leitor externo. |
 | `tests/light_ui.py` | Janelas reais no Xvfb, primeiro item de 10.000, seleção, mudanças externas, histórico, favoritos, operações e filtros. |
 | `tests/workspaces.py` | Abas, painéis, arrasto, colisões, foco de edição, busca simultânea e abertura de homônimos. |
@@ -77,6 +77,8 @@ python3 -B tests/bench_light.py build/faro build/faro-gtk --rondas 6
 ```
 
 Para comparar com outros gerenciadores, `tests/bench_dolphin.py` mede a abertura de pastas e `tests/bench_imagenes.py` as miniaturas de 48 fotos, em comparação com o Dolphin ou com os gerenciadores que você indicar com `--app Nombre=ruta`. `make infografias` regenera os GIF de `docs/infografias` a partir dos números de `tools/infografias/datos.json`; precisa de `rsvg-convert` e `ffmpeg`.
+
+`tests/bench_copia.py` mede a cópia e a lixeira em comparação com `cp` e `gio`, `tests/bench_uso.py` a rolagem, as abas, a pré-visualização, a busca e uma pasta que muda, e `tests/bench_rustyfiles.py` compara a abertura e a cópia com o rustyfiles. Os resultados e como repeti-los estão no [comparativo](../rendimiento/comparativa.pt-BR.md#cópia-uso-diário-e-rustyfiles--2-de-janeiro-de-2027).
 
 Cada processo usa um perfil novo no Xvfb, a mesma janela de 1170 × 744 e pastas temporárias com 100 e 10.000 arquivos. O cronômetro distingue o primeiro nome visível do momento em que são vistos os dois primeiros nomes ordenados e o total exato. A calibração por OCR ocorre fora do intervalo. A memória RSS e a proporcional PSS vêm de `/proc/PID/smaps_rollup` do processo da janela. Em comparação com outros gerenciadores, também se somam os processos que cada um inicia, e os serviços que o ambiente de trabalho já teria em execução são iniciados antes do cronômetro ([método](../rendimiento/comparativa.pt-BR.md)). O teste deixa os caches do sistema intactos. Os resultados dependem das bibliotecas compartilhadas, do tamanho da janela e da carga do computador. O ambiente Wayland e o armazenamento a frio são avaliados separadamente.
 

@@ -139,7 +139,7 @@ La rueda desplaza la zona bajo el puntero, incluidos Lugares y Detalles. En una 
 
 ## Buscar y personalizar
 
-**Ctrl + F** filtra la carpeta visible. **Ctrl + Mayús + F** recorre subcarpetas en segundo plano. Ambos ignoran mayúsculas y tildes. Por ejemplo, `fotografia` encuentra `Fotografía`. Una consulta con `/` busca en la ruta relativa. Los resultados muestran esa ruta para distinguir nombres repetidos. Pulsa **Tab** o **↓** para pasar a los archivos y **Esc** para salir de la búsqueda.
+**Ctrl + F** filtra la carpeta visible. **Ctrl + Mayús + F** recorre subcarpetas en segundo plano, hasta 100.000 entradas; si hay más, avisa de que los resultados son parciales. Ambos ignoran mayúsculas y tildes. Por ejemplo, `fotografia` encuentra `Fotografía`. Una consulta con `/` busca en la ruta relativa. Los resultados muestran esa ruta para distinguir nombres repetidos. Pulsa **Tab** o **↓** para pasar a los archivos y **Esc** para salir de la búsqueda.
 
 La búsqueda recursiva evita seguir enlaces y limita cada recorrido a 100.000 entradas, 8.192 subcarpetas, 32 niveles y unos 48 MiB estimados de índice. Si la lectura queda incompleta se muestra un aviso. El coste depende del tamaño de cada árbol abierto. **F5** actualiza los resultados.
 
@@ -168,6 +168,7 @@ Para cambiarlo, abre **Más opciones → Idioma**. Cada idioma aparece con su pr
 ## Protección de los datos y límites
 
 - La copia se prepara en el destino y se publica con `renameat2(RENAME_NOREPLACE)`. Si el nombre ya existe, se conserva el archivo existente. La copia de árboles respeta los enlaces simbólicos, incluidos los rotos. El límite es de 128 niveles de directorios.
+- Una copia solo aparece en su destino cuando todos sus datos están en el disco. Al copiar una carpeta se aseguran en grupos de 32 archivos y se puede cancelar entre archivo y archivo; si un grupo falla, no se publica nada. Si copias muchos archivos sueltos, cada uno se asegura por separado y tarda más que copiar la carpeta que los contiene.
 - Los movimientos y renombrados se limitan al mismo sistema de archivos. Entre volúmenes puedes copiar y verificar el resultado antes de decidir qué hacer con el original.
 - Un lote se detiene en el primer error y conserva las operaciones que ya terminaron. Esc solicita la cancelación. No interrumpe una publicación ya completada.
 - La papelera requiere confirmación y deja **Cancelar** como respuesta predeterminada. Si no hay papelera disponible, Faro conserva el original e indica el error.

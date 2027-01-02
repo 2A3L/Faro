@@ -46,7 +46,7 @@ env HOME="$qa/home" XDG_CONFIG_HOME="$qa/config" XDG_DATA_HOME="$qa/data" XDG_CA
 
 | Test | What it observes |
 | --- | --- |
-| `tests/fs.py` | Collisions, trees, links, sparse files, cancellation, and trash recovery. |
+| `tests/fs.py` | Collisions, trees, links, sparse files, cancellation, `fsync` errors, the descriptor limit, and trash recovery. Disk errors are simulated with `strace`; without it those cases are skipped. |
 | `tests/light_preview.py` | Pixels, proportions, EXIF rotation, UTF-8, invalidation, cache, thumbnail queue, and formats without an external reader. |
 | `tests/light_ui.py` | Real windows in Xvfb, first item of 10,000, selection, external changes, history, favorites, operations, and filters. |
 | `tests/workspaces.py` | Tabs, panes, dragging, collisions, editing focus, concurrent search, and opening files with the same name. |
@@ -77,6 +77,8 @@ python3 -B tests/bench_light.py build/faro build/faro-gtk --rondas 6
 ```
 
 To compare with other file managers, `tests/bench_dolphin.py` measures folder opening and `tests/bench_imagenes.py` the thumbnails of 48 photos, against Dolphin or against the file managers you indicate with `--app Nombre=ruta`. `make infografias` regenerates the GIFs in `docs/infografias` from the figures in `tools/infografias/datos.json`; it needs `rsvg-convert` and `ffmpeg`.
+
+`tests/bench_copia.py` measures copying and the trash against `cp` and `gio`, `tests/bench_uso.py` scrolling, tabs, the preview, search, and a folder that changes, and `tests/bench_rustyfiles.py` compares opening and copying with rustyfiles. The results and how to repeat them are in the [comparison](../rendimiento/comparativa.en.md#copy-daily-use-and-rustyfiles--january-2-2027).
 
 Each process uses a fresh profile in Xvfb, the same 1170 × 744 window, and temporary folders with 100 and 10,000 files. The stopwatch distinguishes the first visible name from the moment when the first two sorted names and the exact total are visible. The OCR calibration happens outside the interval. The RSS memory and the proportional PSS come from `/proc/PID/smaps_rollup` of the window’s process. Against other file managers the processes that each one starts are also added, and the services the desktop would already have running are started before the stopwatch ([method](../rendimiento/comparativa.en.md)). The test leaves the system caches intact. The results depend on the shared libraries, the window size, and the computer’s load. The Wayland desktop and cold storage are evaluated separately.
 

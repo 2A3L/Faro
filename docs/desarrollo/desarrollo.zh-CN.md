@@ -46,7 +46,7 @@ env HOME="$qa/home" XDG_CONFIG_HOME="$qa/config" XDG_DATA_HOME="$qa/data" XDG_CA
 
 | 测试 | 观察内容 |
 | --- | --- |
-| `tests/fs.py` | 冲突、目录树、链接、稀疏文件、取消和从回收站恢复。 |
+| `tests/fs.py` | 冲突、目录树、链接、稀疏文件、取消、`fsync` 错误、描述符上限和从回收站恢复。磁盘错误用 `strace` 模拟；没有它时这些用例会被跳过。 |
 | `tests/light_preview.py` | 像素、比例、EXIF 旋转、UTF-8、失效处理、缓存、缩略图队列和无外部读取程序的格式。 |
 | `tests/light_ui.py` | Xvfb 中的真实窗口、10,000 个中的第一个项目、选择、外部更改、历史、收藏夹、操作和筛选。 |
 | `tests/workspaces.py` | 标签页、窗格、拖动、冲突、编辑焦点、并发搜索和打开同名项。 |
@@ -77,6 +77,8 @@ python3 -B tests/bench_light.py build/faro build/faro-gtk --rondas 6
 ```
 
 要与其他文件管理器比较，`tests/bench_dolphin.py` 测量打开文件夹，`tests/bench_imagenes.py` 测量 48 张照片的缩略图，对比对象为 Dolphin 或用 `--app Nombre=ruta` 指定的文件管理器。`make infografias` 根据 `tools/infografias/datos.json` 中的数字重新生成 `docs/infografias` 的 GIF；需要 `rsvg-convert` 和 `ffmpeg`。
+
+`tests/bench_copia.py` 对照 `cp` 和 `gio` 测量复制和回收站，`tests/bench_uso.py` 测量滚动、标签页、预览、搜索和一个不断变化的文件夹，`tests/bench_rustyfiles.py` 与 rustyfiles 比较打开和复制。结果以及复现方法见[对比文档](../rendimiento/comparativa.zh-CN.md#复制日常使用与-rustyfiles--2027-年-1-月-2-日)。
 
 每个进程在 Xvfb 中使用全新配置文件、相同的 1170 × 744 窗口以及包含 100 和 10,000 个文件的临时文件夹。计时器区分第一个名称可见的时刻与按顺序排列的前两个名称及精确总数可见的时刻。OCR 校准在计时区间之外进行。RSS 内存和按比例分摊内存 PSS 取自窗口进程的 `/proc/PID/smaps_rollup`。与其他文件管理器比较时，还会加上各自启动的进程，而桌面本来就已在运行的服务会在计时前启动（[方法](../rendimiento/comparativa.zh-CN.md)）。测试不触碰系统缓存。结果取决于共享库、窗口大小和电脑负载。Wayland 桌面和冷存储另行评估。
 

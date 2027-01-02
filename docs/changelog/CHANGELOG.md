@@ -2,6 +2,19 @@
 
 # Cambios
 
+## Sin publicar
+
+### Copia
+
+- Copiar una carpeta con muchos archivos pequeños tarda mucho menos: los datos se aseguran en disco en grupos de 32 en vez de archivo por archivo.
+- La cancelación se sigue atendiendo entre archivo y archivo, también al asegurar cada grupo.
+
+### Documentación y pruebas
+
+- La [comparativa](../rendimiento/comparativa.md#copia-uso-diario-y-rustyfiles--2-de-enero-de-2027) añade copia, carpetas de 1.000 y 100.000 archivos, uso diario y rustyfiles.
+- La guía indica el límite de 100.000 entradas de la búsqueda en subcarpetas.
+- Nuevas mediciones: `tests/bench_copia.py`, `tests/bench_uso.py` y `tests/bench_rustyfiles.py`.
+
 ## 1.1.0 · 1 de enero de 2027
 
 ### Interfaz
