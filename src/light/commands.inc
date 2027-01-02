@@ -15,6 +15,8 @@ section .text
 func process_event
     mov ebx, [event]
     route 0x8000, .dirty            ; el visor terminó de leer una imagen
+    cmp dword [disk_active], 0
+    jne .disk_modal
     route 0x100, .close
     route 0x210, .close
     cmp dword [act_active], 0
@@ -51,6 +53,38 @@ func process_event
 .close:
     mov edi, QUIT
     call dispatch
+    jmp .done
+.disk_modal:
+    route 0x100, .disk_close
+    route 0x210, .disk_close
+    route 0x300, .disk_key
+    route 0x400, .disk_motion
+    route 0x401, .disk_mouse
+    cmp ebx, 0x202
+    jb .done
+    cmp ebx, 0x21a
+    jbe .dirty
+    jmp .done
+.disk_motion:
+    call mouse_position
+    jmp .dirty
+.disk_close:
+    call disk_cancel wrt ..plt
+    jmp .done
+.disk_key:
+    cmp byte [event+37], 0          ; mantener Intro no confirma el paso siguiente
+    jne .done
+    mov edi, [event+28]
+    movzx esi, word [event+32]
+    call disk_key wrt ..plt
+    jmp .done
+.disk_mouse:
+    cmp byte [event+24], 1
+    jne .done
+    call mouse_position
+    mov edi, [mouse_x]
+    mov esi, [mouse_y]
+    call disk_click wrt ..plt
     jmp .done
 .drop:
     call receive_drop
@@ -213,6 +247,14 @@ func process_event
     je .forward
     cmp ebx, 3
     jne .done
+    call hit_test
+    cmp eax, SIDE_BASE+VOLUMES_START
+    jb .view
+    cmp eax, SIDE_BASE+ROW_LIMIT
+    jae .view
+    mov edi, eax
+    call sidebar_context
+    jmp .dirty
 .view:
     cmp ebx, 1
     jne .selection
@@ -363,11 +405,12 @@ func process_event
 .key_ready:
     ; Interrumpir el prefijo al cambiar de foco o navegar. Las teclas
     ; muertas y Mayús pueden formar parte de la composición de texto.
+    ; Mayús por sí sola no debe borrar el foco antes de Tab o F10.
     mov eax, [event+28]
     cmp eax, 0x400000e1
-    je .send_key
+    je .done
     cmp eax, 0x400000e5
-    je .send_key
+    je .done
     test word [event+32], MOD_CTRL | MOD_ALT
     jnz .break_prefix
     cmp eax, 0
@@ -505,6 +548,22 @@ func key_input
 .normal:
     test r12d, MOD_ALT
     jnz .alt
+    cmp ebx, 0x40000065
+    je .disk_context_key
+    cmp ebx, 0x40000043             ; Shift+F10
+    jne .after_disk_context_key
+    test r12d, MOD_SHIFT
+    jz .after_disk_context_key
+.disk_context_key:
+    mov eax, [focus_hit]
+    cmp eax, SIDE_BASE+VOLUMES_START
+    jb .after_disk_context_key
+    cmp eax, SIDE_BASE+ROW_LIMIT
+    jae .after_disk_context_key
+    mov edi, eax
+    call sidebar_context
+    jmp .done
+.after_disk_context_key:
     test r12d, MOD_CTRL
     jnz .ctrl
     cmp ebx, 9
@@ -730,6 +789,12 @@ func dispatch
     je .reveal
     cmp ebx, LANG_MENU
     je .languages
+    lea edi, [rbx-DISK_MOUNT]
+    cmp edi, DISK_REPAIR-DISK_MOUNT
+    ja .not_disk_action
+    call disk_action wrt ..plt
+    jmp .out
+.not_disk_action:
     lea eax, [rbx-LANG_BASE]
     cmp eax, LANGUAGES
     jb .language

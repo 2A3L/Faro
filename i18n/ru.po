@@ -2049,3 +2049,179 @@ msgstr "У вас нет прав на чтение этого изображе�
 #: visor/src/ffi.rs:143 visor/src/ffi.rs:402
 msgid "bytes"
 msgstr "байт"
+
+#: src/light/menu.asm:130 src/light/disks.c:39
+msgid "Montar"
+msgstr "Смонтировать"
+
+#: src/light/menu.asm:131 src/light/menu.asm:135 src/light/disks.c:29
+msgid "Reparar"
+msgstr "Исправить"
+
+#: src/light/menu.asm:134
+msgid "Desmontar"
+msgstr "Размонтировать"
+
+#: src/light/disks.c:48
+msgid "El sistema montó la unidad con escritura. Desmóntala antes de continuar."
+msgstr "Система смонтировала диск с правом записи. Размонтируйте его, прежде чем продолжить."
+
+#: src/light/disks.c:47
+msgid "La unidad está protegida contra escritura."
+msgstr "Диск защищён от записи."
+
+#: src/light/disks.c:46
+msgid "No se pudo completar la operación."
+msgstr "Не удалось завершить операцию."
+
+#: src/light/disks.c:45
+msgid "No se autorizó la operación."
+msgstr "Операция не разрешена."
+
+#: src/light/disks.c:44
+msgid "La unidad cambió o se desconectó. Vuelve a seleccionarla."
+msgstr "Диск изменился или отключён. Выберите его снова."
+
+#: src/light/disks.c:43
+msgid "El sistema no dispone de una herramienta compatible para esta operación."
+msgstr "В системе нет подходящей программы для этой операции."
+
+#: src/light/disks.c:42
+msgid "Prueba a abrirla en modo de solo lectura para copiar tus archivos."
+msgstr "Попробуйте открыть диск только для чтения, чтобы скопировать файлы."
+
+#: src/light/disks.c:41
+msgid "No es seguro reparar esta unidad desde Faro."
+msgstr "Исправлять этот диск из Faro небезопасно."
+
+#: src/light/disks.c:40
+msgid "Reparación terminada."
+msgstr "Исправление завершено."
+
+#: src/light/disks.c:38
+msgid "Solo lectura"
+msgstr "Только чтение"
+
+#: src/light/disks.c:37
+msgid "No se pudo montar la unidad con escritura."
+msgstr "Не удалось смонтировать диск с правом записи."
+
+#: src/light/disks.c:36
+msgid "Desmontar y comprobar"
+msgstr "Размонтировать и проверить"
+
+#: src/light/disks.c:35
+msgid "Cierra los archivos abiertos. Para comprobar la unidad, primero hay que desmontarla."
+msgstr "Закройте открытые файлы. Перед проверкой диск нужно размонтировать."
+
+#: src/light/disks.c:34
+msgid "La unidad está montada."
+msgstr "Диск смонтирован."
+
+#: src/light/disks.c:33
+msgid "chkdsk X: /f"
+msgstr "chkdsk X: /f"
+
+#: src/light/disks.c:32
+msgid "Abre una terminal como administrador en Windows. Sustituye X por la letra de esta unidad."
+msgstr "Откройте терминал Windows от имени администратора. Вместо X укажите букву этого диска."
+
+#: src/light/disks.c:31
+msgid "Revisión completa de NTFS en Windows"
+msgstr "Полная проверка NTFS в Windows"
+
+#: src/light/disks.c:30
+msgid "En Windows"
+msgstr "В Windows"
+
+#: src/light/disks.c:28
+msgid "La reparación puede modificar archivos. Guarda una copia antes de continuar."
+msgstr "Исправление может изменить файлы. Перед продолжением сохраните их копию."
+
+#: src/light/disks.c:27
+msgid "La reparación básica reinicia el diario de NTFS. Guarda una copia de tus archivos antes de continuar."
+msgstr "Базовое исправление перезапускает журнал NTFS. Перед продолжением сохраните копию файлов."
+
+#: src/light/disks.c:26
+msgid "NTFS tiene una revisión pendiente."
+msgstr "Для NTFS требуется проверка."
+
+#: src/light/disks.c:25
+msgid "Se detectaron errores en el sistema de archivos."
+msgstr "Обнаружены ошибки файловой системы."
+
+#: src/light/disks.c:24
+msgid "NTFS no indica ninguna revisión pendiente. Esta comprobación básica no descarta otros errores."
+msgstr "NTFS не сообщает о незавершённой проверке. Эта базовая проверка не исключает другие ошибки."
+
+#: src/light/disks.c:23
+msgid "La comprobación básica no detectó errores."
+msgstr "При базовой проверке ошибок не обнаружено."
+
+#: src/light/disks.c:22
+msgid "No se necesita reparación."
+msgstr "Исправление не требуется."
+
+#: src/light/disks.c:21
+msgid "Comprobar"
+msgstr "Проверить"
+
+#: src/light/disks.c:20
+msgid "La comprobación no modifica tus archivos."
+msgstr "Проверка не изменяет ваши файлы."
+
+#: src/light/disks.c:19
+msgid "Se necesitan permisos para comprobar la unidad."
+msgstr "Для проверки диска нужны права доступа."
+
+#: src/light/disks.c:18
+msgid "Comprobando la unidad…"
+msgstr "Проверка диска…"
+
+#: src/light/disks.c:17
+msgid "Cierra los archivos que tengas abiertos en esta unidad."
+msgstr "Закройте файлы, открытые на этом диске."
+
+#: src/light/disks.c:15
+msgid "Si hacen falta permisos, el sistema te los pedirá al confirmar."
+msgstr "Если потребуются права, система запросит их при подтверждении."
+
+#: src/light/disks.c:14
+msgid "Elige el acceso"
+msgstr "Выберите режим доступа"
+
+#: src/light/disks.c:13
+msgid "Reparar unidad"
+msgstr "Исправить диск"
+
+#: src/light/disks.c:12
+msgid "Desmontar unidad"
+msgstr "Размонтировать диск"
+
+#: src/light/disks.c:11
+msgid "Montar unidad"
+msgstr "Смонтировать диск"
+
+#: src/light/disk_dialog.c:26
+msgid "Procesando…"
+msgstr "Выполнение…"
+
+#: src/light/disk_dialog.c:25
+msgid "Entiendo que la reparación puede causar pérdida de datos."
+msgstr "Я понимаю, что при исправлении возможна потеря данных."
+
+#: src/light/disk_dialog.c:24
+msgid "Crear, modificar y eliminar archivos."
+msgstr "Создание, изменение и удаление файлов."
+
+#: src/light/disk_dialog.c:23
+msgid "Escritura"
+msgstr "Запись"
+
+#: src/light/disk_dialog.c:22
+msgid "Abrir y copiar archivos."
+msgstr "Открытие и копирование файлов."
+
+#: src/light/disk_dialog.c:21
+msgid "Lectura"
+msgstr "Чтение"

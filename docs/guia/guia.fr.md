@@ -67,7 +67,15 @@ Les liens sont enregistrés dans `$XDG_DATA_HOME/faro/Accesos directos`, normale
 
 ## Disques
 
-Dans **Ordinateur**, les volumes disponibles non montés apparaissent avec l’état **Non monté**. Cliquez sur l’un d’eux pour le monter et l’ouvrir. Si le système refuse l’opération, Faro affiche l’erreur.
+Dans **Ordinateur**, un clic monte et ouvre un disque disponible. Pour choisir le mode d’accès, faites un clic droit sur le disque local ou sélectionnez-le et appuyez sur **Maj + F10**.
+
+- **Monter** ouvre une fenêtre avec **Lecture** cochée. Cochez aussi **Écriture** pour créer, modifier ou supprimer des fichiers. Cliquez sur **Confirmer** et autorisez l’opération si le système le demande.
+- **Démonter** demande confirmation. Fermez d’abord les fichiers utilisés sur le disque.
+- **Réparer** vérifie le disque. S’il est monté, vous pouvez choisir **Démonter et vérifier**. Si des droits sont nécessaires, cliquez sur **Vérifier**. Si aucune erreur n’est détectée, Faro l’indique et ne propose pas de réparation.
+
+Si le montage en écriture échoue, Faro ouvre **Réparer**. Vous pouvez essayer **Lecture seule** pour copier vos fichiers si cette option est disponible. La réparation ne démarre jamais automatiquement. Faites une sauvegarde, vérifiez le disque sélectionné, cochez la case de risque et cliquez sur **Réparer**.
+
+Les options dépendent du format et des outils installés. Pour NTFS, la réparation de base sous Linux peut réinitialiser le journal. **Sous Windows** explique comment effectuer une vérification complète avec `chkdsk X: /f`, où `X` est la lettre de ce disque sous Windows.
 
 ## Sélection à la souris
 

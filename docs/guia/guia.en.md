@@ -67,7 +67,15 @@ The links are saved in `$XDG_DATA_HOME/faro/Accesos directos`, normally `~/.loca
 
 ## Disks
 
-In **Computer**, the available unmounted volumes appear with the status **Not Mounted**. Click one to mount it and open it. If the system rejects the operation, Faro shows the error.
+In **Computer**, a click mounts and opens an available drive. To choose how to access it, right-click the local disk or focus it and press **Shift + F10**.
+
+- **Mount** opens a dialog with **Read** selected. Also select **Write** to create, modify, or delete files. Click **Confirm** and authorize the operation if the system asks.
+- **Unmount** asks for confirmation. Close any files you are using on the drive first.
+- **Repair** checks the drive. If it is mounted, you can choose **Unmount and check**. When permission is needed, click **Check**. If no errors are found, Faro says so and does not offer to repair.
+
+If mounting for writing fails, Faro opens **Repair**. You can try **Read only** to copy files when available. Repair never starts automatically. Back up your files, check that the selected drive is correct, select the risk checkbox, and click **Repair**.
+
+Options depend on the format and installed tools. For NTFS, basic repair on Linux may reset the journal. **In Windows** explains how to run a full check with `chkdsk X: /f`, where `X` is that drive’s letter in Windows.
 
 ## Mouse selection
 

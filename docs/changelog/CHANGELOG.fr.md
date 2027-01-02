@@ -6,6 +6,7 @@
 
 ### Interface
 
+- Dans **Ordinateur**, le menu de chaque disque local permet de choisir l’accès en lecture ou en écriture, de démonter et de vérifier le disque. Si le montage en écriture échoue, **Réparer** s’ouvre. La réparation demande confirmation.
 - Avec deux onglets ou plus, la barre des onglets apparaît au-dessus de la barre de chemin. Lorsqu’il ne reste qu’un onglet, la barre des onglets est masquée.
 - Dans les fenêtres étroites avec plusieurs onglets, la barre de chemin se trouve à droite d’**Emplacements**, ce qui laisse visible l’en-tête du panneau.
 

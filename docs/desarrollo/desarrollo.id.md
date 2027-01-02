@@ -60,7 +60,7 @@ env HOME="$qa/home" XDG_CONFIG_HOME="$qa/config" XDG_DATA_HOME="$qa/data" XDG_CA
 | `tests/i18n.py` | Templat cocok dengan teks berkas eksekusi; setiap bahasa menerjemahkan semuanya, dengan penanda format dan nama tombol yang sama, dan lolos `msgfmt --check`. Entri desktop dalam sepuluh bahasa. |
 | `tests/language.py` | Penggantian bahasa dari menu, profil tersimpan dan mulai ulang, kembali persis ke bahasa Spanyol, penolakan tautan dan isi yang tidak dikenal, serta pemilihan melalui `LANG` dan `LANGUAGE`. |
 | `tests/context.py` | Code dan Konsole dari menu item dan latar belakang, jalur literal, pilihan ganda, dan Tong Sampah lokal tanpa menjalankan aplikasi lain. |
-| `tests/volumes.py` | Pengaitan dari **Komputer** tanpa mengubah perangkat komputer. |
+| `tests/volumes.py` | Menu disk, izin pemasangan, pelepasan, pemeriksaan, dan persetujuan perbaikan dengan perangkat simulasi. |
 | `tests/gallery.py` | Menu folder, saringan gambar, batas tingkat, penampil dan tong sampah di subfolder, Esc, Ctrl+G, berakhir saat bernavigasi, dan **Buka lokasi** dari galeri, pencarian, dan tautan. |
 | `tests/viewer.py` dan `make test-visor` | Orientasi EXIF, zum ke arah penunjuk, penelusuran, GIF animasi, format terisolasi, tautan, tong sampah, penggantian nama, layar penuh, dan pratinjau. |
 | `tests/open.py` | Asosiasi uji dalam sesi privat, jalur persis dan isi menurut SHA-256, termasuk spasi dan tanda persen literal. |
@@ -101,4 +101,5 @@ Setiap proses memakai profil baru di Xvfb, jendela 1170 × 744 yang sama, dan fo
 - [inspector.asm](../../src/light/inspector.asm) dan [preview.asm](../../src/light/preview.asm) menampilkan rincian, teks, dan miniatur.
 - [actions.asm](../../src/light/actions.asm) menyiapkan operasi yang dijalankan oleh [mesin bersama](../../src/fs.asm).
 - [sidebar.asm](../../src/light/sidebar.asm) dan [favorites.asm](../../src/light/favorites.asm) mengelola pintasan, disk, dan ruang yang tersedia.
+- [disks.c](../../src/light/disks.c) mengoordinasikan [dialog](../../src/light/disk_dialog.c) dan [operasi disk](../../src/light/disk_ops.c). `GTask` meminta data dari UDisks2 dan memeriksa identitas perangkat serta mode pemasangan. Polkit menangani otorisasi.
 - [assets/icons](../../assets/icons) dan [assets/ui](../../assets/ui) berisi ikon asli. Antarmuka GTK sebelumnya mempertahankan [deskripsi](../../assets/window.ui) dan [gaya](../../assets/faro.css)-nya.

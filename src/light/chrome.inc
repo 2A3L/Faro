@@ -502,6 +502,7 @@ func render_ui
     call appearance_draw
     call activity_draw
     call transfer_draw
+    call disk_draw
 .done:
     finish
 

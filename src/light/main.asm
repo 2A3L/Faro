@@ -19,7 +19,7 @@ extern edit_in_view, typeahead_reset, views_typeahead
 extern marquee_press, marquee_update, marquee_release, marquee_cancel, marquee_tick, marquee_state
 extern views_click, views_draw, views_reset, views_scroll, views_drag, views_release
 extern views_key, views_select, inspector_draw, preview_reset, preview_shutdown
-extern sidebar_reveal, sidebar_init, sidebar_draw, sidebar_update, sidebar_click, sidebar_scroll
+extern sidebar_reveal, sidebar_init, sidebar_draw, sidebar_update, sidebar_click, sidebar_context, sidebar_scroll
 extern favorites_init, favorites_update, favorites_toggle, favorite_active
 extern menu_draw, popup_menu, menu_click, menu_motion, menu_close, menu_key, menu_kind
 extern edit_drag, edit_release
@@ -32,6 +32,7 @@ extern transfer_tick, transfer_draw, transfer_click, transfer_key, conflict_acti
 extern undo_clear, undo_request, clipboard_close, action_import
 extern drag_x_start, drag_x_close, drag_x_tick
 extern drag_wl_init, drag_wl_start, drag_wl_close, drag_wl_tick
+extern disk_active, disk_cancel, disk_draw, disk_key, disk_click, disk_action
 
 section .rodata
 app_name: db "Faro",0

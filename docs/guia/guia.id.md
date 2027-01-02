@@ -67,7 +67,15 @@ Tautan disimpan di `$XDG_DATA_HOME/faro/Accesos directos`, biasanya `~/.local/sh
 
 ## Disk
 
-Di **Komputer**, volume yang tersedia tetapi belum dikaitkan tampil dengan status **Belum dikaitkan**. Tekan salah satunya untuk mengaitkan dan membukanya. Jika sistem menolak operasi itu, Faro menampilkan galatnya.
+Di **Komputer**, klik untuk memasang dan membuka drive yang tersedia. Untuk memilih cara akses, klik kanan disk lokal atau fokuskan disk lalu tekan **Shift + F10**.
+
+- **Pasang** membuka dialog dengan **Baca** terpilih. Pilih juga **Tulis** untuk membuat, mengubah, atau menghapus berkas. Tekan **Konfirmasi** dan izinkan operasi jika diminta oleh sistem.
+- **Lepas** meminta konfirmasi. Tutup dahulu berkas yang sedang Anda gunakan di drive.
+- **Perbaiki** memeriksa drive. Jika terpasang, Anda dapat memilih **Lepas dan periksa**. Jika izin diperlukan, tekan **Periksa**. Jika tidak ada kesalahan, Faro akan memberi tahu dan tidak menawarkan perbaikan.
+
+Jika pemasangan dengan akses tulis gagal, Faro membuka **Perbaiki**. Anda dapat mencoba **Hanya baca** untuk menyalin berkas jika tersedia. Perbaikan tidak pernah dimulai otomatis. Buat cadangan, periksa drive yang dipilih, centang kotak risiko, lalu tekan **Perbaiki**.
+
+Pilihan bergantung pada format dan alat yang terpasang. Untuk NTFS, perbaikan dasar di Linux dapat memulai ulang jurnal. Bagian **Di Windows** menjelaskan pemeriksaan lengkap dengan `chkdsk X: /f`, dengan `X` sebagai huruf drive tersebut di Windows.
 
 ## Memilih dengan tetikus
 

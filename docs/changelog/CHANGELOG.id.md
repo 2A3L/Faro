@@ -6,6 +6,7 @@
 
 ### Antarmuka
 
+- Di **Komputer**, menu setiap disk lokal memungkinkan Anda memilih akses baca atau tulis, melepas, dan memeriksa drive. Jika pemasangan dengan akses tulis gagal, akan terbuka **Perbaiki**. Perbaikan memerlukan konfirmasi.
 - Jika ada dua tab atau lebih, bilah tab muncul di atas bilah jalur. Saat hanya tersisa satu tab, bilah tab disembunyikan.
 - Pada jendela sempit dengan beberapa tab, bilah jalur berada di sebelah kanan **Tempat**, dan judul panel tetap terlihat.
 

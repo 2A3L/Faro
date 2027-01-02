@@ -2,7 +2,7 @@
 ; Todos los cambios de estado se publican en el contexto GLib del hilo de UI.
 %include "light.inc"
 
-global sidebar_reveal, sidebar_init, sidebar_update, sidebar_draw, sidebar_click, sidebar_scroll
+global sidebar_reveal, sidebar_init, sidebar_update, sidebar_draw, sidebar_click, sidebar_context, sidebar_refresh, sidebar_scroll
 extern fm_path, favorite_paths, side_w, win_h, mouse_x, mouse_y, menu_kind, edit_mode
 extern navigate, favorites_remove, queue_update, bind_hit
 extern rect, icon, text, push_clip, pop_clip
@@ -11,19 +11,18 @@ extern g_strdup, g_free, g_strdelimit, g_filename_display_basename
 extern g_volume_monitor_get, g_volume_monitor_get_mounts, g_signal_connect_data
 extern g_mount_is_shadowed, g_mount_get_root, g_mount_get_name, g_list_free_full
 extern g_file_is_native, g_file_get_path, g_file_new_for_path, g_object_unref
+extern g_object_ref
 extern g_cancellable_new, g_cancellable_cancel, g_file_query_filesystem_info_async
 extern g_file_query_filesystem_info_finish, g_file_info_get_attribute_uint64
 extern g_file_info_has_attribute, g_format_size, g_strdup_printf
 
 extern shortcuts_init, shortcuts_path, shortcuts_open
 %define SHORTCUTS 8
-extern dispatch
+extern dispatch, popup_menu
+extern disk_select, disk_mount_result
 %define VISITS 9
 %define RECENT 10
 %define TRASH 11
-%define FAVORITES_START 12
-%define VOLUMES_START   (FAVORITES_START + 64)
-%define ROW_LIMIT       (FAV_REMOVE - SIDE_BASE)
 %define TOP             62
 %define FOOTER          102
 %define HEADING         44
@@ -95,6 +94,7 @@ alignb 8
 ; para no invalidar las zonas de clic al cambiar un vector entre dos pintados.
 paths:         resq ROW_LIMIT
 volumes:       resq ROW_LIMIT
+mounts:        resq ROW_LIMIT
 mount_busy:    resd 1
 password_needed: resd 1
 alignb 8
@@ -222,6 +222,7 @@ func known_path
     finish
 
 mount_event:
+sidebar_refresh:
     mov dword [mount_dirty], 1
     jmp queue_update wrt ..plt
 
@@ -266,6 +267,10 @@ func refresh_mounts
     mov edi, ebx
     call drop_row
     mov [r12+rbx*8], r15
+    mov rdi, [r14]
+    call g_object_ref wrt ..plt
+    lea rdx, [mounts]
+    mov [rdx+rbx*8], rax
     mov rdi, [r14]
     call g_mount_get_name wrt ..plt
     mov rdi, rax
@@ -397,6 +402,13 @@ func drop_row
     jz .no_volume
     ccall g_object_unref
 .no_volume:
+    lea r12, [mounts]
+    mov rdi, [r12+rbx*8]
+    mov qword [r12+rbx*8], 0
+    test rdi, rdi
+    jz .no_mount
+    ccall g_object_unref
+.no_mount:
     lea r12, [paths]
     mov rdi, [r12+rbx*8]
     mov qword [r12+rbx*8], 0
@@ -524,8 +536,14 @@ func mount_finished
     ccall g_volume_get_mount
     test rax, rax
     jz .refresh
-    mov rdi, rax
     mov r12, rax
+    mov rdi, rbx
+    mov rsi, r12
+    xor edx, edx
+    call disk_mount_result wrt ..plt
+    test eax, eax
+    jnz .success_consumed
+    mov rdi, r12
     ccall g_mount_get_root
     mov r13, rax
     mov rdi, r12
@@ -542,11 +560,27 @@ func mount_finished
     mov rdi, r12
     ccall g_free
     jmp .refresh
+.success_consumed:
+    mov rdi, r12
+    ccall g_object_unref
+    jmp .refresh
 .failed:
     cmp dword [password_needed], 0
-    je .mount_error
+    je .disk_error
     lea rdi, [password_unsupported]
     jmp .notice
+.disk_error:
+    mov rdi, rbx
+    xor esi, esi
+    mov rdx, [rsp]
+    call disk_mount_result wrt ..plt
+    test eax, eax
+    jz .mount_error
+    mov rdi, [rsp]
+    test rdi, rdi
+    jz .refresh
+    ccall g_error_free
+    jmp .refresh
 .mount_error:
     lea rdi, [mount_failed]
     mov rax, [rsp]
@@ -673,6 +707,59 @@ func sidebar_click
     call favorites_remove wrt ..plt
     call queue_update wrt ..plt
 .done:
+    finish
+
+; El menú guarda la selección en el backend antes de mostrar sus acciones.
+func sidebar_context
+    sub edi, SIDE_BASE
+    cmp edi, VOLUMES_START
+    jb .no
+    mov ebx, edi
+    mov eax, ebx
+    sub eax, VOLUMES_START
+    cmp eax, [n_mounts]
+    jae .no
+    cmp dword [mount_dirty], 0
+    jne .no
+    cmp dword [mount_busy], 0
+    jne .no
+    lea rax, [volumes]
+    mov rdi, [rax+rbx*8]
+    lea rax, [mounts]
+    mov rsi, [rax+rbx*8]
+    call disk_select wrt ..plt
+    test eax, eax
+    jz .no
+    mov edi, MENU_DISK_MOUNT
+    lea rax, [mounts]
+    cmp qword [rax+rbx*8], 0
+    je .popup
+    mov edi, MENU_DISK_MOUNTED
+.popup:
+    mov esi, [mouse_x]
+    mov edx, [mouse_y]
+    lea rax, [row_top]
+    mov r14d, [rax+rbx*4]
+    sub r14d, [offset_y]
+    test esi, esi
+    js .keyboard_origin
+    cmp esi, [side_w]
+    jae .keyboard_origin
+    cmp edx, r14d
+    jl .keyboard_origin
+    lea ecx, [r14d+BUTTON_H]
+    cmp edx, ecx
+    jb .show
+.keyboard_origin:
+    mov esi, 52
+    mov edx, r14d
+    add edx, BUTTON_H/2
+.show:
+    call popup_menu wrt ..plt
+    mov eax, 1
+    finish
+.no:
+    xor eax, eax
     finish
 
 ; El desplazamiento se expresa en píxeles lógicos. Se vuelve a limitar al

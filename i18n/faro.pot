@@ -10,7 +10,7 @@ msgstr ""
 msgid "Faro no pudo abrir la ventana o su superficie. %s\n"
 msgstr ""
 
-#: src/light/main.asm:53
+#: src/light/main.asm:54
 msgid "Hay una operación en curso. Pulsa Esc para cancelarla antes de salir."
 msgstr ""
 
@@ -34,19 +34,19 @@ msgstr ""
 msgid "Este elemento ha cambiado. Actualiza la carpeta."
 msgstr ""
 
-#: src/light/commands.inc:646
+#: src/light/commands.inc:705
 msgid "No se pudo iniciar Code. Comprueba que esté instalado."
 msgstr ""
 
-#: src/light/commands.inc:647
+#: src/light/commands.inc:706
 msgid "No se pudo iniciar Konsole. Comprueba que esté instalado."
 msgstr ""
 
-#: src/light/commands.inc:648
+#: src/light/commands.inc:707
 msgid "Actualiza la carpeta antes de abrirla."
 msgstr ""
 
-#: src/light/commands.inc:649
+#: src/light/commands.inc:708
 msgid "La galería solo muestra imágenes. Sal con Esc para crear carpetas o archivos."
 msgstr ""
 
@@ -54,7 +54,7 @@ msgstr ""
 msgid "Nuevo"
 msgstr ""
 
-#: src/light/menu.asm:81 src/light/menu.asm:96 src/light/menu.asm:176
+#: src/light/menu.asm:81 src/light/menu.asm:96 src/light/menu.asm:185
 msgid "Nueva pestaña"
 msgstr ""
 
@@ -334,15 +334,15 @@ msgstr ""
 msgid "La selección cambió durante el arrastre."
 msgstr ""
 
-#: src/light/sidebar.asm:42 src/light/activity.inc:20
+#: src/light/sidebar.asm:41 src/light/activity.inc:20
 msgid "Recientes"
 msgstr ""
 
-#: src/light/sidebar.asm:40 src/light/activity.inc:21
+#: src/light/sidebar.asm:39 src/light/activity.inc:21
 msgid "Visitas"
 msgstr ""
 
-#: src/light/activity.inc:22
+#: src/light/activity.inc:22 src/light/disk_dialog.c:20
 msgid "Cerrar"
 msgstr ""
 
@@ -405,7 +405,7 @@ msgstr ""
 msgid "Guardar"
 msgstr ""
 
-#: src/light/activity.inc:39
+#: src/light/activity.inc:39 src/light/disks.c:16
 msgid "Confirmar"
 msgstr ""
 
@@ -613,7 +613,7 @@ msgstr ""
 msgid "Abrir segundo panel"
 msgstr ""
 
-#: src/light/menu.asm:42 src/light/menu.asm:244
+#: src/light/menu.asm:42 src/light/menu.asm:253
 msgid "Salir de la galería"
 msgstr ""
 
@@ -621,35 +621,35 @@ msgstr ""
 msgid "Atajos"
 msgstr ""
 
-#: src/light/menu.asm:44 src/light/menu.asm:191 src/light/menu.asm:224
+#: src/light/menu.asm:44 src/light/menu.asm:200 src/light/menu.asm:233
 msgid "Esc"
 msgstr ""
 
-#: src/light/menu.asm:79 src/light/menu.asm:186
+#: src/light/menu.asm:79 src/light/menu.asm:195
 msgid "Nueva carpeta"
 msgstr ""
 
-#: src/light/menu.asm:79 src/light/menu.asm:186
+#: src/light/menu.asm:79 src/light/menu.asm:195
 msgid "Ctrl+Mayús+N"
 msgstr ""
 
-#: src/light/menu.asm:80 src/light/menu.asm:187
+#: src/light/menu.asm:80 src/light/menu.asm:196
 msgid "Nuevo archivo"
 msgstr ""
 
-#: src/light/menu.asm:80 src/light/menu.asm:187
+#: src/light/menu.asm:80 src/light/menu.asm:196
 msgid "Ctrl+N"
 msgstr ""
 
-#: src/light/menu.asm:81 src/light/menu.asm:96 src/light/menu.asm:176
+#: src/light/menu.asm:81 src/light/menu.asm:96 src/light/menu.asm:185
 msgid "Ctrl+T"
 msgstr ""
 
-#: src/light/menu.asm:82 src/light/menu.asm:123 src/light/menu.asm:198
+#: src/light/menu.asm:82 src/light/menu.asm:123 src/light/menu.asm:207
 msgid "Pegar"
 msgstr ""
 
-#: src/light/menu.asm:82 src/light/menu.asm:123 src/light/menu.asm:198
+#: src/light/menu.asm:82 src/light/menu.asm:123 src/light/menu.asm:207
 msgid "Ctrl+V"
 msgstr ""
 
@@ -665,23 +665,23 @@ msgstr ""
 msgid "Ver imágenes"
 msgstr ""
 
-#: src/light/menu.asm:85 src/light/menu.asm:236
+#: src/light/menu.asm:85 src/light/menu.asm:245
 msgid "Ctrl+G"
 msgstr ""
 
-#: src/light/menu.asm:86 src/light/menu.asm:104 src/light/menu.asm:212
+#: src/light/menu.asm:86 src/light/menu.asm:104 src/light/menu.asm:221
 msgid "Mostrar ocultos"
 msgstr ""
 
-#: src/light/menu.asm:86 src/light/menu.asm:104 src/light/menu.asm:212
+#: src/light/menu.asm:86 src/light/menu.asm:104 src/light/menu.asm:221
 msgid "Ctrl+H"
 msgstr ""
 
-#: src/light/menu.asm:87 src/light/menu.asm:102 src/light/menu.asm:174
+#: src/light/menu.asm:87 src/light/menu.asm:102 src/light/menu.asm:183
 msgid "Actualizar"
 msgstr ""
 
-#: src/light/menu.asm:87 src/light/menu.asm:102 src/light/menu.asm:174
+#: src/light/menu.asm:87 src/light/menu.asm:102 src/light/menu.asm:183
 msgid "F5"
 msgstr ""
 
@@ -693,43 +693,43 @@ msgstr ""
 msgid "Descendente"
 msgstr ""
 
-#: src/light/menu.asm:97 src/light/menu.asm:177
+#: src/light/menu.asm:97 src/light/menu.asm:186
 msgid "Cerrar pestaña"
 msgstr ""
 
-#: src/light/menu.asm:97 src/light/menu.asm:177
+#: src/light/menu.asm:97 src/light/menu.asm:186
 msgid "Ctrl+W"
 msgstr ""
 
-#: src/light/menu.asm:98 src/light/menu.asm:181
+#: src/light/menu.asm:98 src/light/menu.asm:190
 msgid "Vista dividida"
 msgstr ""
 
-#: src/light/menu.asm:98 src/light/menu.asm:181
+#: src/light/menu.asm:98 src/light/menu.asm:190
 msgid "F3"
 msgstr ""
 
-#: src/light/menu.asm:99 src/light/menu.asm:182
+#: src/light/menu.asm:99 src/light/menu.asm:191
 msgid "Cambiar de panel"
 msgstr ""
 
-#: src/light/menu.asm:99 src/light/menu.asm:182
+#: src/light/menu.asm:99 src/light/menu.asm:191
 msgid "F6"
 msgstr ""
 
-#: src/light/menu.asm:100 src/light/menu.asm:169
+#: src/light/menu.asm:100 src/light/menu.asm:178
 msgid "Buscar en subcarpetas"
 msgstr ""
 
-#: src/light/menu.asm:100 src/light/menu.asm:169
+#: src/light/menu.asm:100 src/light/menu.asm:178
 msgid "Ctrl+Mayús+F"
 msgstr ""
 
-#: src/light/menu.asm:101 src/light/menu.asm:190
+#: src/light/menu.asm:101 src/light/menu.asm:199
 msgid "Deshacer"
 msgstr ""
 
-#: src/light/menu.asm:101 src/light/menu.asm:190
+#: src/light/menu.asm:101 src/light/menu.asm:199
 msgid "Ctrl+Z"
 msgstr ""
 
@@ -737,15 +737,15 @@ msgstr ""
 msgid "Añadir a favoritos"
 msgstr ""
 
-#: src/light/menu.asm:103 src/light/menu.asm:183
+#: src/light/menu.asm:103 src/light/menu.asm:192
 msgid "Ctrl+D"
 msgstr ""
 
-#: src/light/menu.asm:105 src/light/menu.asm:213
+#: src/light/menu.asm:105 src/light/menu.asm:222
 msgid "Panel lateral"
 msgstr ""
 
-#: src/light/menu.asm:105 src/light/menu.asm:213
+#: src/light/menu.asm:105 src/light/menu.asm:222
 msgid "F9"
 msgstr ""
 
@@ -757,11 +757,11 @@ msgstr ""
 msgid "F4"
 msgstr ""
 
-#: src/light/appearance.asm:574 src/light/menu.asm:107 src/light/menu.asm:206
+#: src/light/appearance.asm:574 src/light/menu.asm:107 src/light/menu.asm:215
 msgid "Apariencia"
 msgstr ""
 
-#: src/light/menu.asm:107 src/light/menu.asm:206
+#: src/light/menu.asm:107 src/light/menu.asm:215
 msgid "Ctrl+,"
 msgstr ""
 
@@ -773,7 +773,7 @@ msgstr ""
 msgid "Atajos y gestos"
 msgstr ""
 
-#: src/light/menu.asm:109 src/light/menu.asm:222
+#: src/light/menu.asm:109 src/light/menu.asm:231
 msgid "F1"
 msgstr ""
 
@@ -781,23 +781,23 @@ msgstr ""
 msgid "Salir"
 msgstr ""
 
-#: src/light/menu.asm:110 src/light/menu.asm:184
+#: src/light/menu.asm:110 src/light/menu.asm:193
 msgid "Ctrl+Q"
 msgstr ""
 
-#: src/light/menu.asm:113 src/light/menu.asm:166
+#: src/light/menu.asm:113 src/light/menu.asm:175
 msgid "Abrir"
 msgstr ""
 
-#: src/light/menu.asm:113 src/light/menu.asm:166 src/light/menu.asm:227
+#: src/light/menu.asm:113 src/light/menu.asm:175 src/light/menu.asm:236
 msgid "Intro"
 msgstr ""
 
-#: src/light/menu.asm:114 src/light/menu.asm:180
+#: src/light/menu.asm:114 src/light/menu.asm:189
 msgid "Abrir en otra pestaña"
 msgstr ""
 
-#: src/light/menu.asm:114 src/light/menu.asm:180
+#: src/light/menu.asm:114 src/light/menu.asm:189
 msgid "Clic central"
 msgstr ""
 
@@ -813,513 +813,525 @@ msgstr ""
 msgid "Abrir con otra aplicación"
 msgstr ""
 
-#: src/light/menu.asm:121 src/light/menu.asm:196
+#: src/light/menu.asm:121 src/light/menu.asm:205
 msgid "Copiar"
 msgstr ""
 
-#: src/light/menu.asm:121 src/light/menu.asm:196
+#: src/light/menu.asm:121 src/light/menu.asm:205
 msgid "Ctrl+C"
 msgstr ""
 
-#: src/light/menu.asm:122 src/light/menu.asm:197
+#: src/light/menu.asm:122 src/light/menu.asm:206
 msgid "Cortar"
 msgstr ""
 
-#: src/light/menu.asm:122 src/light/menu.asm:197
+#: src/light/menu.asm:122 src/light/menu.asm:206
 msgid "Ctrl+X"
 msgstr ""
 
-#: src/light/inspector.asm:71 src/light/menu.asm:124 src/light/menu.asm:199
+#: src/light/inspector.asm:71 src/light/menu.asm:124 src/light/menu.asm:208
 msgid "Copiar ruta"
 msgstr ""
 
-#: src/light/menu.asm:124 src/light/menu.asm:199
+#: src/light/menu.asm:124 src/light/menu.asm:208
 msgid "Ctrl+Mayús+C"
 msgstr ""
 
-#: src/light/menu.asm:125 src/light/menu.asm:188
+#: src/light/menu.asm:125 src/light/menu.asm:197
 msgid "Cambiar nombre"
 msgstr ""
 
-#: src/light/menu.asm:125 src/light/menu.asm:188
+#: src/light/menu.asm:125 src/light/menu.asm:197
 msgid "F2"
 msgstr ""
 
-#: src/light/menu.asm:127 src/light/menu.asm:189 src/light/menu.asm:243
+#: src/light/menu.asm:127 src/light/menu.asm:198 src/light/menu.asm:252
 msgid "Mover a la papelera"
 msgstr ""
 
-#: src/light/menu.asm:127 src/light/menu.asm:189 src/light/menu.asm:243
+#: src/light/menu.asm:127 src/light/menu.asm:198 src/light/menu.asm:252
 msgid "Supr"
 msgstr ""
 
-#: src/light/menu.asm:131
-msgid "Inglés"
+#: src/light/menu.asm:130 src/light/disks.c:39
+msgid "Montar"
 msgstr ""
 
-#: src/light/menu.asm:132
-msgid "Chino"
-msgstr ""
-
-#: src/light/menu.asm:133
-msgid "Hindi"
+#: src/light/menu.asm:131 src/light/menu.asm:135 src/light/disks.c:29
+msgid "Reparar"
 msgstr ""
 
 #: src/light/menu.asm:134
-msgid "Español"
-msgstr ""
-
-#: src/light/menu.asm:135
-msgid "Árabe"
-msgstr ""
-
-#: src/light/menu.asm:136
-msgid "Francés"
-msgstr ""
-
-#: src/light/menu.asm:137
-msgid "Bengalí"
-msgstr ""
-
-#: src/light/menu.asm:138
-msgid "Portugués"
+msgid "Desmontar"
 msgstr ""
 
 #: src/light/menu.asm:139
-msgid "Ruso"
+msgid "Inglés"
 msgstr ""
 
 #: src/light/menu.asm:140
+msgid "Chino"
+msgstr ""
+
+#: src/light/menu.asm:141
+msgid "Hindi"
+msgstr ""
+
+#: src/light/menu.asm:142
+msgid "Español"
+msgstr ""
+
+#: src/light/menu.asm:143
+msgid "Árabe"
+msgstr ""
+
+#: src/light/menu.asm:144
+msgid "Francés"
+msgstr ""
+
+#: src/light/menu.asm:145
+msgid "Bengalí"
+msgstr ""
+
+#: src/light/menu.asm:146
+msgid "Portugués"
+msgstr ""
+
+#: src/light/menu.asm:147
+msgid "Ruso"
+msgstr ""
+
+#: src/light/menu.asm:148
 msgid "Indonesio"
 msgstr ""
 
-#: src/light/inspector.asm:73 src/light/menu.asm:167
+#: src/light/inspector.asm:73 src/light/menu.asm:176
 msgid "Editar ruta"
 msgstr ""
 
-#: src/light/menu.asm:167
+#: src/light/menu.asm:176
 msgid "Ctrl+L"
 msgstr ""
 
-#: src/light/menu.asm:168
+#: src/light/menu.asm:177
 msgid "Filtrar esta carpeta"
 msgstr ""
 
-#: src/light/menu.asm:168 src/light/menu.asm:240
+#: src/light/menu.asm:177 src/light/menu.asm:249
 msgid "Ctrl+F"
 msgstr ""
 
-#: src/light/menu.asm:170
+#: src/light/menu.asm:179
 msgid "Ir a los resultados"
 msgstr ""
 
-#: src/light/menu.asm:170
+#: src/light/menu.asm:179
 msgid "Tab o ↓"
 msgstr ""
 
-#: src/light/menu.asm:171
+#: src/light/menu.asm:180
 msgid "Atrás y adelante"
 msgstr ""
 
-#: src/light/menu.asm:171
+#: src/light/menu.asm:180
 msgid "Alt+← / →"
 msgstr ""
 
-#: src/light/menu.asm:172
+#: src/light/menu.asm:181
 msgid "Subir un nivel"
 msgstr ""
 
-#: src/light/menu.asm:172
+#: src/light/menu.asm:181
 msgid "Alt+↑"
 msgstr ""
 
-#: src/light/menu.asm:173
+#: src/light/menu.asm:182
 msgid "Ir al inicio"
 msgstr ""
 
-#: src/light/menu.asm:173
+#: src/light/menu.asm:182
 msgid "Alt+Inicio"
 msgstr ""
 
-#: src/light/menu.asm:178
+#: src/light/menu.asm:187
 msgid "Pestaña siguiente"
 msgstr ""
 
-#: src/light/menu.asm:178
+#: src/light/menu.asm:187
 msgid "Ctrl+Tab"
 msgstr ""
 
-#: src/light/menu.asm:179
+#: src/light/menu.asm:188
 msgid "Pestaña anterior"
 msgstr ""
 
-#: src/light/menu.asm:179
+#: src/light/menu.asm:188
 msgid "Ctrl+Mayús+Tab"
 msgstr ""
 
-#: src/light/menu.asm:183
+#: src/light/menu.asm:192
 msgid "Alternar favorito"
 msgstr ""
 
-#: src/light/menu.asm:184
+#: src/light/menu.asm:193
 msgid "Salir de Faro"
 msgstr ""
 
-#: src/light/menu.asm:191
+#: src/light/menu.asm:200
 msgid "Cancelar operación"
 msgstr ""
 
-#: src/light/menu.asm:192
+#: src/light/menu.asm:201
 msgid "Seleccionar todo"
 msgstr ""
 
-#: src/light/menu.asm:192
+#: src/light/menu.asm:201
 msgid "Ctrl+A"
 msgstr ""
 
-#: src/light/menu.asm:193
+#: src/light/menu.asm:202
 msgid "Quitar selección"
 msgstr ""
 
-#: src/light/menu.asm:193
+#: src/light/menu.asm:202
 msgid "Ctrl+Mayús+A"
 msgstr ""
 
-#: src/light/menu.asm:194
+#: src/light/menu.asm:203
 msgid "Menú contextual"
 msgstr ""
 
-#: src/light/menu.asm:194 src/light/menu.asm:237
+#: src/light/menu.asm:203 src/light/menu.asm:246
 msgid "Clic derecho"
 msgstr ""
 
-#: src/light/menu.asm:200
+#: src/light/menu.asm:209
 msgid "Alternar selección"
 msgstr ""
 
-#: src/light/menu.asm:200
+#: src/light/menu.asm:209
 msgid "Ctrl+clic"
 msgstr ""
 
-#: src/light/menu.asm:201
+#: src/light/menu.asm:210
 msgid "Elegir un intervalo"
 msgstr ""
 
-#: src/light/menu.asm:201
+#: src/light/menu.asm:210
 msgid "Mayús+clic"
 msgstr ""
 
-#: src/light/menu.asm:202
+#: src/light/menu.asm:211
 msgid "Recorrer los archivos"
 msgstr ""
 
-#: src/light/menu.asm:202
+#: src/light/menu.asm:211
 msgid "Flechas"
 msgstr ""
 
-#: src/light/menu.asm:203
+#: src/light/menu.asm:212
 msgid "Primer elemento"
 msgstr ""
 
-#: src/light/menu.asm:203
+#: src/light/menu.asm:212
 msgctxt "tecla"
 msgid "Inicio"
 msgstr ""
 
-#: src/light/menu.asm:204
+#: src/light/menu.asm:213
 msgid "Último elemento"
 msgstr ""
 
-#: src/light/menu.asm:204
+#: src/light/menu.asm:213
 msgctxt "tecla"
 msgid "Fin"
 msgstr ""
 
-#: src/light/menu.asm:207
+#: src/light/menu.asm:216
 msgid "Vista de iconos"
 msgstr ""
 
-#: src/light/menu.asm:207
+#: src/light/menu.asm:216
 msgid "Ctrl+1"
 msgstr ""
 
-#: src/light/menu.asm:208
+#: src/light/menu.asm:217
 msgid "Vista de lista"
 msgstr ""
 
-#: src/light/menu.asm:208
+#: src/light/menu.asm:217
 msgid "Ctrl+2"
 msgstr ""
 
-#: src/light/menu.asm:209
+#: src/light/menu.asm:218
 msgid "Vista de imágenes"
 msgstr ""
 
-#: src/light/menu.asm:209
+#: src/light/menu.asm:218
 msgid "Ctrl+3"
 msgstr ""
 
-#: src/light/menu.asm:210
+#: src/light/menu.asm:219
 msgid "Tamaño de iconos"
 msgstr ""
 
-#: src/light/menu.asm:210
+#: src/light/menu.asm:219
 msgid "Ctrl + (+) / (−)"
 msgstr ""
 
-#: src/light/menu.asm:211
+#: src/light/menu.asm:220
 msgid "Tamaño original"
 msgstr ""
 
-#: src/light/menu.asm:211
+#: src/light/menu.asm:220
 msgid "Ctrl+0"
 msgstr ""
 
-#: src/light/menu.asm:216
+#: src/light/menu.asm:225
 msgid "Control siguiente"
 msgstr ""
 
-#: src/light/menu.asm:216
+#: src/light/menu.asm:225
 msgid "Tab"
 msgstr ""
 
-#: src/light/menu.asm:217
+#: src/light/menu.asm:226
 msgid "Control anterior"
 msgstr ""
 
-#: src/light/menu.asm:217
+#: src/light/menu.asm:226
 msgid "Mayús+Tab"
 msgstr ""
 
-#: src/light/menu.asm:218
+#: src/light/menu.asm:227
 msgid "Activar un control"
 msgstr ""
 
-#: src/light/menu.asm:218
+#: src/light/menu.asm:227
 msgid "Intro o espacio"
 msgstr ""
 
-#: src/light/menu.asm:219
+#: src/light/menu.asm:228
 msgid "Página anterior"
 msgstr ""
 
-#: src/light/menu.asm:219
+#: src/light/menu.asm:228
 msgid "Re Pág"
 msgstr ""
 
-#: src/light/menu.asm:220
+#: src/light/menu.asm:229
 msgid "Página siguiente"
 msgstr ""
 
-#: src/light/menu.asm:220
+#: src/light/menu.asm:229
 msgid "Av Pág"
 msgstr ""
 
-#: src/light/menu.asm:221
+#: src/light/menu.asm:230
 msgid "Recorrer un menú"
 msgstr ""
 
-#: src/light/menu.asm:221
+#: src/light/menu.asm:230
 msgid "↑ / ↓"
 msgstr ""
 
-#: src/light/menu.asm:222
+#: src/light/menu.asm:231
 msgid "Abrir esta guía"
 msgstr ""
 
-#: src/light/menu.asm:223
+#: src/light/menu.asm:232
 msgid "Cambiar de sección"
 msgstr ""
 
-#: src/light/menu.asm:223 src/light/menu.asm:228
+#: src/light/menu.asm:232 src/light/menu.asm:237
 msgid "← / →"
 msgstr ""
 
-#: src/light/menu.asm:224
+#: src/light/menu.asm:233
 msgid "Cerrar la guía"
 msgstr ""
 
-#: src/light/menu.asm:226
+#: src/light/menu.asm:235
 msgid "Vista previa"
 msgstr ""
 
-#: src/light/menu.asm:226
+#: src/light/menu.asm:235
 msgid "Espacio"
 msgstr ""
 
-#: src/light/menu.asm:227
+#: src/light/menu.asm:236
 msgid "Abrir en el visor"
 msgstr ""
 
-#: src/light/menu.asm:228
+#: src/light/menu.asm:237
 msgid "Anterior o siguiente"
 msgstr ""
 
-#: src/light/menu.asm:229
+#: src/light/menu.asm:238
 msgid "Primera o última"
 msgstr ""
 
-#: src/light/menu.asm:229
+#: src/light/menu.asm:238
 msgid "Inicio / Fin"
 msgstr ""
 
-#: src/light/menu.asm:230
+#: src/light/menu.asm:239
 msgid "Ajustar o tamaño real"
 msgstr ""
 
-#: src/light/menu.asm:230
+#: src/light/menu.asm:239
 msgid "0 / 1"
 msgstr ""
 
-#: src/light/menu.asm:231
+#: src/light/menu.asm:240
 msgid "Acercar o alejar"
 msgstr ""
 
-#: src/light/menu.asm:231
+#: src/light/menu.asm:240
 msgid "+ / −"
 msgstr ""
 
-#: src/light/menu.asm:232
+#: src/light/menu.asm:241
 msgid "Girar"
 msgstr ""
 
-#: src/light/menu.asm:232
+#: src/light/menu.asm:241
 msgid "R / Mayús+R"
 msgstr ""
 
-#: src/light/menu.asm:233
+#: src/light/menu.asm:242
 msgid "Pantalla completa"
 msgstr ""
 
-#: src/light/menu.asm:233
+#: src/light/menu.asm:242
 msgid "F o F11"
 msgstr ""
 
-#: src/light/menu.asm:234
+#: src/light/menu.asm:243
 msgid "Volver a la carpeta"
 msgstr ""
 
-#: src/light/menu.asm:236
+#: src/light/menu.asm:245
 msgid "Abrir o cerrar la galería"
 msgstr ""
 
-#: src/light/menu.asm:237
+#: src/light/menu.asm:246
 msgid "Galería de una carpeta"
 msgstr ""
 
-#: src/light/menu.asm:238
+#: src/light/menu.asm:247
 msgid "Menos subcarpetas"
 msgstr ""
 
-#: src/light/menu.asm:238
+#: src/light/menu.asm:247
 msgid "Alt+−"
 msgstr ""
 
-#: src/light/menu.asm:239
+#: src/light/menu.asm:248
 msgid "Más subcarpetas"
 msgstr ""
 
-#: src/light/menu.asm:239
+#: src/light/menu.asm:248
 msgid "Alt++"
 msgstr ""
 
-#: src/light/menu.asm:240
+#: src/light/menu.asm:249
 msgid "Filtrar por nombre o ruta"
 msgstr ""
 
-#: src/light/menu.asm:241
+#: src/light/menu.asm:250
 msgid "Miniaturas más grandes"
 msgstr ""
 
-#: src/light/menu.asm:241
+#: src/light/menu.asm:250
 msgid "Ctrl+rueda"
 msgstr ""
 
-#: src/light/menu.asm:242
+#: src/light/menu.asm:251
 msgid "Marcar sin vista previa"
 msgstr ""
 
-#: src/light/menu.asm:242
+#: src/light/menu.asm:251
 msgid "Ctrl+Espacio"
 msgstr ""
 
-#: src/light/menu.asm:268
+#: src/light/menu.asm:277
 msgid "Explorar"
 msgstr ""
 
-#: src/light/menu.asm:268
+#: src/light/menu.asm:277
 msgid "CARPETAS Y BÚSQUEDA"
 msgstr ""
 
-#: src/light/menu.asm:268
+#: src/light/menu.asm:277
 msgid "PESTAÑAS Y PANELES"
 msgstr ""
 
-#: src/light/menu.asm:269
+#: src/light/menu.asm:278
 msgid "Ctrl+F filtra la carpeta actual. Ctrl+Mayús+F también busca en sus subcarpetas."
 msgstr ""
 
-#: src/light/menu.asm:270
+#: src/light/menu.asm:279
 msgid "Puedes omitir las tildes. Por ejemplo, «musica» encuentra «Música»."
 msgstr ""
 
-#: src/light/inspector.asm:62 src/light/menu.asm:271
+#: src/light/inspector.asm:62 src/light/menu.asm:280
 msgid "Archivos"
 msgstr ""
 
-#: src/light/menu.asm:271
+#: src/light/menu.asm:280
 msgid "OPERACIONES"
 msgstr ""
 
-#: src/light/menu.asm:271
+#: src/light/menu.asm:280
 msgid "PORTAPAPELES Y SELECCIÓN"
 msgstr ""
 
-#: src/light/menu.asm:272
+#: src/light/menu.asm:281
 msgid "Arrastra archivos al otro panel o desde otra aplicación para copiarlos."
 msgstr ""
 
-#: src/light/menu.asm:273
+#: src/light/menu.asm:282
 msgid "Arrastra desde un hueco para seleccionar. Usa Ctrl para sumar elementos."
 msgstr ""
 
-#: src/light/inspector.asm:60 src/light/menu.asm:274
+#: src/light/inspector.asm:60 src/light/menu.asm:283
 msgid "Vista"
 msgstr ""
 
-#: src/light/menu.asm:274
+#: src/light/menu.asm:283
 msgid "ASPECTO Y PANELES"
 msgstr ""
 
-#: src/light/menu.asm:274
+#: src/light/menu.asm:283
 msgid "CONTROLES Y AYUDA"
 msgstr ""
 
-#: src/light/menu.asm:275
+#: src/light/menu.asm:284
 msgid "Elige color y densidad en Apariencia. Ajusta los iconos con Ctrl y la rueda."
 msgstr ""
 
-#: src/light/menu.asm:276
+#: src/light/menu.asm:285
 msgid "Para ordenar la carpeta, pulsa Nombre, Fecha o Tamaño."
 msgstr ""
 
-#: src/light/inspector.asm:68 src/light/menu.asm:277
+#: src/light/inspector.asm:68 src/light/menu.asm:286
 msgid "Imágenes"
 msgstr ""
 
-#: src/light/menu.asm:277
+#: src/light/menu.asm:286
 msgid "VISOR"
 msgstr ""
 
-#: src/light/menu.asm:277
+#: src/light/menu.asm:286
 msgid "GALERÍA"
 msgstr ""
 
-#: src/light/menu.asm:278
+#: src/light/menu.asm:287
 msgid "El botón Imágenes, junto a Iconos y Lista, reúne también las subcarpetas."
 msgstr ""
 
-#: src/light/menu.asm:279
+#: src/light/menu.asm:288
 msgid "El control Subcarpetas de la barra fija cuántos niveles se recorren."
 msgstr ""
 
@@ -1579,15 +1591,15 @@ msgstr ""
 msgid "EQUIPO"
 msgstr ""
 
-#: src/light/sidebar.asm:44
+#: src/light/sidebar.asm:43
 msgid "Papelera"
 msgstr ""
 
-#: src/light/sidebar.asm:47
+#: src/light/sidebar.asm:46
 msgid "No se pudo abrir la papelera local."
 msgstr ""
 
-#: src/light/shortcuts.asm:9 src/light/sidebar.asm:48
+#: src/light/shortcuts.asm:9 src/light/sidebar.asm:47
 msgid "Accesos directos"
 msgstr ""
 
@@ -1994,7 +2006,171 @@ msgstr ""
 msgid "No se pudo enviar a la papelera. El original se conserva."
 msgstr ""
 
-#: visor/src/ffi.rs:403 visor/src/ffi.rs:414 visor/src/ffi.rs:418
+#: src/light/disks.c:48
+msgid "El sistema montó la unidad con escritura. Desmóntala antes de continuar."
+msgstr ""
+
+#: src/light/disks.c:47
+msgid "La unidad está protegida contra escritura."
+msgstr ""
+
+#: src/light/disks.c:46
+msgid "No se pudo completar la operación."
+msgstr ""
+
+#: src/light/disks.c:45
+msgid "No se autorizó la operación."
+msgstr ""
+
+#: src/light/disks.c:44
+msgid "La unidad cambió o se desconectó. Vuelve a seleccionarla."
+msgstr ""
+
+#: src/light/disks.c:43
+msgid "El sistema no dispone de una herramienta compatible para esta operación."
+msgstr ""
+
+#: src/light/disks.c:42
+msgid "Prueba a abrirla en modo de solo lectura para copiar tus archivos."
+msgstr ""
+
+#: src/light/disks.c:41
+msgid "No es seguro reparar esta unidad desde Faro."
+msgstr ""
+
+#: src/light/disks.c:40
+msgid "Reparación terminada."
+msgstr ""
+
+#: src/light/disks.c:38
+msgid "Solo lectura"
+msgstr ""
+
+#: src/light/disks.c:37
+msgid "No se pudo montar la unidad con escritura."
+msgstr ""
+
+#: src/light/disks.c:36
+msgid "Desmontar y comprobar"
+msgstr ""
+
+#: src/light/disks.c:35
+msgid "Cierra los archivos abiertos. Para comprobar la unidad, primero hay que desmontarla."
+msgstr ""
+
+#: src/light/disks.c:34
+msgid "La unidad está montada."
+msgstr ""
+
+#: src/light/disks.c:33
+msgid "chkdsk X: /f"
+msgstr ""
+
+#: src/light/disks.c:32
+msgid "Abre una terminal como administrador en Windows. Sustituye X por la letra de esta unidad."
+msgstr ""
+
+#: src/light/disks.c:31
+msgid "Revisión completa de NTFS en Windows"
+msgstr ""
+
+#: src/light/disks.c:30
+msgid "En Windows"
+msgstr ""
+
+#: src/light/disks.c:28
+msgid "La reparación puede modificar archivos. Guarda una copia antes de continuar."
+msgstr ""
+
+#: src/light/disks.c:27
+msgid "La reparación básica reinicia el diario de NTFS. Guarda una copia de tus archivos antes de continuar."
+msgstr ""
+
+#: src/light/disks.c:26
+msgid "NTFS tiene una revisión pendiente."
+msgstr ""
+
+#: src/light/disks.c:25
+msgid "Se detectaron errores en el sistema de archivos."
+msgstr ""
+
+#: src/light/disks.c:24
+msgid "NTFS no indica ninguna revisión pendiente. Esta comprobación básica no descarta otros errores."
+msgstr ""
+
+#: src/light/disks.c:23
+msgid "La comprobación básica no detectó errores."
+msgstr ""
+
+#: src/light/disks.c:22
+msgid "No se necesita reparación."
+msgstr ""
+
+#: src/light/disks.c:21
+msgid "Comprobar"
+msgstr ""
+
+#: src/light/disks.c:20
+msgid "La comprobación no modifica tus archivos."
+msgstr ""
+
+#: src/light/disks.c:19
+msgid "Se necesitan permisos para comprobar la unidad."
+msgstr ""
+
+#: src/light/disks.c:18
+msgid "Comprobando la unidad…"
+msgstr ""
+
+#: src/light/disks.c:17
+msgid "Cierra los archivos que tengas abiertos en esta unidad."
+msgstr ""
+
+#: src/light/disks.c:15
+msgid "Si hacen falta permisos, el sistema te los pedirá al confirmar."
+msgstr ""
+
+#: src/light/disks.c:14
+msgid "Elige el acceso"
+msgstr ""
+
+#: src/light/disks.c:13
+msgid "Reparar unidad"
+msgstr ""
+
+#: src/light/disks.c:12
+msgid "Desmontar unidad"
+msgstr ""
+
+#: src/light/disks.c:11
+msgid "Montar unidad"
+msgstr ""
+
+#: src/light/disk_dialog.c:26
+msgid "Procesando…"
+msgstr ""
+
+#: src/light/disk_dialog.c:25
+msgid "Entiendo que la reparación puede causar pérdida de datos."
+msgstr ""
+
+#: src/light/disk_dialog.c:24
+msgid "Crear, modificar y eliminar archivos."
+msgstr ""
+
+#: src/light/disk_dialog.c:23
+msgid "Escritura"
+msgstr ""
+
+#: src/light/disk_dialog.c:22
+msgid "Abrir y copiar archivos."
+msgstr ""
+
+#: src/light/disk_dialog.c:21
+msgid "Lectura"
+msgstr ""
+
+#: visor/src/ffi.rs:417 visor/src/ffi.rs:429 visor/src/ffi.rs:433
 msgid "fotogramas"
 msgstr ""
 
@@ -2046,6 +2222,6 @@ msgstr ""
 msgid "No tienes permiso para leer esta imagen."
 msgstr ""
 
-#: visor/src/ffi.rs:143 visor/src/ffi.rs:402
+#: visor/src/ffi.rs:143 visor/src/ffi.rs:416
 msgid "bytes"
 msgstr ""

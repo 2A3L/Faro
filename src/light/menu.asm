@@ -126,6 +126,14 @@ item_rows:
     row INSPECT, "Detalles", "F4", "ui-inspect"
     row 6, "Mover a la papelera", "Supr", "ui-trash", 1
 item_n equ ($-item_rows)/Row_size
+disk_mount_rows:
+    row DISK_MOUNT, "Montar", "", "ui-drive"
+    row DISK_REPAIR, "Reparar", "", "ui-undo"
+disk_mount_n equ ($-disk_mount_rows)/Row_size
+disk_unmount_rows:
+    row DISK_UNMOUNT, "Desmontar", "", "ui-drive"
+    row DISK_REPAIR, "Reparar", "", "ui-undo"
+disk_unmount_n equ ($-disk_unmount_rows)/Row_size
 ; Mismo orden que los códigos de i18n.asm.
 language_rows:
     language 0, "English", "Inglés"
@@ -142,9 +150,10 @@ language_n equ ($-language_rows)/Row_size
 %if language_n != LANGUAGES
     %error "El menú Idioma debe tener una fila por idioma."
 %endif
-; Por cada MENU_* consecutivo desde MENU_NEW hasta MENU_ITEM.
+; Primero los menús de archivos, después las dos variantes de disco.
 tables:
     dq new_rows, new_n, sort_rows, sort_n, more_rows, more_n, item_rows, item_n
+    dq disk_mount_rows, disk_mount_n, disk_unmount_rows, disk_unmount_n
 
 ; Un tercer argumento da contexto a una tecla cuyo nombre coincide con otro
 ; texto, como Inicio, que también es la carpeta personal (ver tr).
@@ -515,7 +524,12 @@ popup_menu:
     mov eax,edi
     sub eax,MENU_NEW
     cmp eax,MENU_ITEM-MENU_NEW
+    jbe .table
+    lea eax,[rdi-MENU_DISK_MOUNT]
+    cmp eax,MENU_DISK_MOUNTED-MENU_DISK_MOUNT
     ja menu_close
+    add eax,MENU_ITEM-MENU_NEW+1
+.table:
     mov [menu_kind],edi
     mov [origin_x],esi
     mov [origin_y],edx

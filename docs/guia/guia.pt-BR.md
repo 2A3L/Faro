@@ -67,7 +67,15 @@ Os links são salvos em `$XDG_DATA_HOME/faro/Accesos directos`, normalmente `~/.
 
 ## Discos
 
-Em **Computador**, os volumes disponíveis não montados aparecem com o estado **Não montado**. Clique em um para montá-lo e abri-lo. Se o sistema recusar a operação, o Faro mostra o erro.
+Em **Computador**, um clique monta e abre uma unidade disponível. Para escolher o tipo de acesso, clique com o botão direito no disco local ou selecione-o e pressione **Shift + F10**.
+
+- **Montar** abre uma janela com **Leitura** marcada. Marque também **Escrita** para criar, modificar ou excluir arquivos. Clique em **Confirmar** e autorize a operação se o sistema solicitar.
+- **Desmontar** pede confirmação. Feche antes os arquivos que estiver usando na unidade.
+- **Reparar** verifica a unidade. Se ela estiver montada, você pode escolher **Desmontar e verificar**. Quando forem necessárias permissões, clique em **Verificar**. Se nenhum erro for encontrado, o Faro informa e não oferece o reparo.
+
+Se a montagem com acesso de escrita falhar, o Faro abre **Reparar**. Você pode tentar **Somente leitura** para copiar arquivos, se disponível. O reparo nunca começa automaticamente. Faça uma cópia de segurança, confira se a unidade selecionada está correta, marque a caixa de risco e clique em **Reparar**.
+
+As opções dependem do formato e das ferramentas instaladas. Para NTFS, o reparo básico no Linux pode reiniciar o diário. **No Windows** explica como fazer uma verificação completa com `chkdsk X: /f`, em que `X` é a letra dessa unidade no Windows.
 
 ## Seleção com o mouse
 

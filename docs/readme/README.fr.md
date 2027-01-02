@@ -2,7 +2,7 @@
 
 # Faro 1.0.1
 
-Explorateur de fichiers pour Linux x86-64, écrit en assembleur NASM, avec une visionneuse d’images en Rust dans le même exécutable. Il ouvre un dossier de 10 000 fichiers en environ 70 ms et occupe quelque 20 MiB de mémoire. Il propose des onglets, un double volet, une galerie d’images avec les sous-dossiers, une visionneuse intégrée, la recherche dans les sous-dossiers et l’annulation.
+Explorateur de fichiers pour Linux x86-64, écrit en assembleur NASM, avec la gestion des disques en C et une visionneuse d’images en Rust dans le même exécutable. Il ouvre un dossier de 10 000 fichiers en environ 70 ms et occupe quelque 20 MiB de mémoire. Il propose des onglets, un double volet, une galerie d’images avec les sous-dossiers, une visionneuse intégrée, la recherche dans les sous-dossiers et l’annulation.
 
 L’interface, le « client léger », utilise SDL3 pour la fenêtre et les entrées, Cairo pour le dessin et Pango pour le texte. Elle fonctionne sous Wayland natif, par mémoire partagée, et sous X11 avec une surface CPU. GIO se charge des associations de fichiers, des volumes et de la corbeille.
 
@@ -28,7 +28,7 @@ L’interface, le « client léger », utilise SDL3 pour la fenêtre et les en
 - Voir les photos dans la [visionneuse](../guia/guia.fr.md#voir-les-images), avec zoom, rotation et plein écran, ou toutes ensemble dans la [galerie](../guia/guia.fr.md#galerie-dimages), avec une limite de sous-dossiers.
 - Filtrer le dossier ou [rechercher dans les sous-dossiers](../guia/guia.fr.md#rechercher-et-personnaliser) sans distinguer les majuscules ni les accents, et sauter à un fichier en tapant son initiale.
 - Copier, déplacer, renommer et mettre à la corbeille, avec progression, annulation en cours et [annulation après coup](../guia/guia.fr.md#transferts-et-annulation). Échanger des fichiers avec d’autres applications par glisser-déposer et presse-papiers.
-- Consulter où vous passez votre temps dans [Visites](../guia/guia.fr.md#visites) et [Récents](../guia/guia.fr.md#visites), enregistrer des [raccourcis](../guia/guia.fr.md#raccourcis) et des favoris, et monter des disques depuis **Ordinateur**.
+- Consulter où vous passez votre temps dans [Visites](../guia/guia.fr.md#visites) et [Récents](../guia/guia.fr.md#visites), enregistrer des [raccourcis](../guia/guia.fr.md#raccourcis) et des favoris, et [monter, démonter et réparer les disques](../guia/guia.fr.md#disques) depuis **Ordinateur**.
 - Choisir le thème clair ou sombre, quatre couleurs d’accent, trois densités et cinq tailles d’icônes. Tout se commande aussi au [clavier](../guia/guia.fr.md#clavier-et-souris).
 - Utiliser Faro dans l’une des dix [langues](../guia/guia.fr.md#langues) les plus parlées du monde. Il démarre dans la langue du système, que l’on peut changer depuis le menu.
 
@@ -61,7 +61,7 @@ Faro 1.0, PCManFM 1.4.0, Thunar 4.20.10 et Dolphin 26.08.3 ont été mesurés su
 
 ## Compiler et installer
 
-Sur CachyOS et Arch, il faut NASM, Make, GCC pour l’édition de liens, Rust ≥ 1.85 avec Cargo, pkgconf, SDL3 ≥ 3.2, wayland-client ≥ 1.24, libX11, Cairo, Pango, GLib/GIO ≥ 2.72, SQLite ≥ 3.38 et GdkPixbuf. La commande `rsvg-convert` de librsvg convertit les icônes en PNG à la compilation. L’exécutable embarque les ressources. La première compilation télécharge les bibliothèques Rust fixées dans `visor/Cargo.lock`. Python n’intervient que dans les tests. Pour déposer dans des sous-dossiers et agir sur les descendants d’une recherche, on utilise `openat2`. Si le noyau ne permet pas la résolution restreinte, l’opération est refusée.
+Sur CachyOS et Arch, il faut NASM, Make, GCC, Rust ≥ 1.85 avec Cargo, pkgconf, SDL3 ≥ 3.2, wayland-client ≥ 1.24, libX11, Cairo, Pango, GLib/GIO ≥ 2.72, SQLite ≥ 3.38 et GdkPixbuf. La commande `rsvg-convert` de librsvg convertit les icônes en PNG à la compilation. L’exécutable embarque les ressources. La première compilation télécharge les bibliothèques Rust fixées dans `visor/Cargo.lock`. Python génère les catalogues de langues et exécute les tests. Pour déposer dans des sous-dossiers et agir sur les descendants d’une recherche, on utilise `openat2`. Si le noyau ne permet pas la résolution restreinte, l’opération est refusée.
 
 ```sh
 make -j
@@ -69,6 +69,7 @@ make -j
 make install
 ```
 
+Le menu des disques utilise UDisks2 et l’agent d’autorisation Polkit du bureau. La vérification et la réparation de NTFS nécessitent les outils `ntfs-3g`.
 Pour les miniatures et la visionneuse des formats isolés, il faut `bubblewrap` et `ffmpeg` avec librsvg ; pour les PDF, `pdftoppm` de Poppler. Sans eux, ces fichiers s’affichent avec leur icône et la visionneuse avertit qu’elle ne peut pas les ouvrir.
 
 L’installation par utilisateur remplace l’exécutable `~/.local/bin/faro` et met à jour l’entrée de menu et son icône. Elle ne modifie ni l’application par défaut ni le fichier des favoris. Si des fenêtres étaient ouvertes, lancez-en une autre pour utiliser le nouvel exécutable. `make uninstall` retire les trois fichiers installés et conserve les favoris.

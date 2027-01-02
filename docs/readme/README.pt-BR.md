@@ -2,7 +2,7 @@
 
 # Faro 1.0.1
 
-Gerenciador de arquivos para Linux x86-64, escrito em assembly NASM, com um visualizador de imagens em Rust no mesmo executável. Abre uma pasta de 10.000 arquivos em cerca de 70 ms e ocupa cerca de 20 MiB de memória. Tem abas, painel duplo, galeria de imagens com subpastas, visualizador integrado, busca em subpastas e desfazer.
+Gerenciador de arquivos para Linux x86-64, escrito em assembly NASM, com gerenciamento de discos em C e um visualizador de imagens em Rust no mesmo executável. Abre uma pasta de 10.000 arquivos em cerca de 70 ms e ocupa cerca de 20 MiB de memória. Tem abas, painel duplo, galeria de imagens com subpastas, visualizador integrado, busca em subpastas e desfazer.
 
 A interface, o «cliente leve», usa SDL3 para a janela e a entrada, Cairo para o desenho e Pango para o texto. Funciona em Wayland nativo, por meio de memória compartilhada, e em X11 com uma superfície de CPU. O GIO cuida das associações de arquivos, dos volumes e da lixeira.
 
@@ -28,7 +28,7 @@ A interface, o «cliente leve», usa SDL3 para a janela e a entrada, Cairo para 
 - Ver as fotos no [visualizador](../guia/guia.pt-BR.md#ver-imagens), com zoom, rotação e tela cheia, ou todas juntas na [galeria](../guia/guia.pt-BR.md#galeria-de-imagens), com um limite de subpastas.
 - Filtrar a pasta ou [buscar em subpastas](../guia/guia.pt-BR.md#buscar-e-personalizar) sem diferenciar maiúsculas nem acentos, e saltar para um arquivo digitando sua inicial.
 - Copiar, mover, renomear e enviar para a lixeira, com progresso, cancelamento e [desfazer](../guia/guia.pt-BR.md#transferências-e-desfazer). Trocar arquivos com outros aplicativos por arrastar e soltar e pela área de transferência.
-- Consultar onde você passa o tempo em [Visitas](../guia/guia.pt-BR.md#visitas) e [Recentes](../guia/guia.pt-BR.md#visitas), salvar [atalhos](../guia/guia.pt-BR.md#atalhos) e favoritos, e montar discos em **Computador**.
+- Consultar onde você passa o tempo em [Visitas](../guia/guia.pt-BR.md#visitas) e [Recentes](../guia/guia.pt-BR.md#visitas), salvar [atalhos](../guia/guia.pt-BR.md#atalhos) e favoritos, e [montar, desmontar e reparar discos](../guia/guia.pt-BR.md#discos) em **Computador**.
 - Escolher tema claro ou escuro, quatro cores de destaque, três densidades e cinco tamanhos de ícones. Tudo também pode ser controlado pelo [teclado](../guia/guia.pt-BR.md#teclado-e-mouse).
 - Usar o Faro em qualquer um dos dez [idiomas](../guia/guia.pt-BR.md#idiomas) mais falados do mundo. Ele inicia no idioma do sistema, que pode ser trocado pelo menu.
 
@@ -61,7 +61,7 @@ Faro 1.0, PCManFM 1.4.0, Thunar 4.20.10 e Dolphin 26.08.3 foram medidos no mesmo
 
 ## Compilar e instalar
 
-No CachyOS e no Arch são necessários NASM, Make, GCC para a linkedição, Rust ≥ 1.85 com Cargo, pkgconf, SDL3 ≥ 3.2, wayland-client ≥ 1.24, libX11, Cairo, Pango, GLib/GIO ≥ 2.72, SQLite ≥ 3.38 e GdkPixbuf. O comando `rsvg-convert` do librsvg converte os ícones em PNG na compilação. O executável leva os recursos incorporados. A primeira compilação baixa as bibliotecas Rust fixadas em `visor/Cargo.lock`. O Python participa apenas dos testes. Para soltar em subpastas e operar sobre descendentes de uma busca é usado `openat2`. Se o kernel não permitir a resolução restrita, a operação é recusada.
+No CachyOS e no Arch, são necessários NASM, Make, GCC, Rust ≥ 1.85 com Cargo, pkgconf, SDL3 ≥ 3.2, wayland-client ≥ 1.24, libX11, Cairo, Pango, GLib/GIO ≥ 2.72, SQLite ≥ 3.38 e GdkPixbuf. O comando `rsvg-convert` do librsvg converte os ícones para PNG durante a compilação. Os recursos ficam incorporados ao executável. A primeira compilação baixa as bibliotecas Rust fixadas em `visor/Cargo.lock`. Python gera os catálogos de idiomas e executa os testes. Para soltar arquivos em subpastas e operar sobre descendentes de uma busca, usa-se `openat2`. Se o kernel não permitir a resolução restrita, a operação será recusada.
 
 ```sh
 make -j
@@ -69,6 +69,7 @@ make -j
 make install
 ```
 
+O menu de discos usa o UDisks2 e o agente de autorização Polkit do ambiente de trabalho. A verificação e o reparo de NTFS exigem os utilitários `ntfs-3g`.
 Para as miniaturas e o visualizador dos formatos isolados são necessários `bubblewrap` e `ffmpeg` com librsvg; para os PDF, `pdftoppm` do Poppler. Sem eles, esses arquivos são mostrados com seu ícone e o visualizador avisa que não pode abri-los.
 
 A instalação por usuário substitui o executável de `~/.local/bin/faro` e atualiza a entrada de menu e seu ícone. Não modifica o aplicativo padrão nem o arquivo de favoritos. Se havia janelas abertas, inicie outra para usar o novo executável. `make uninstall` remove os três arquivos instalados e mantém os favoritos.

@@ -2049,3 +2049,179 @@ msgstr "आपको यह छवि पढ़ने की अनुमति 
 #: visor/src/ffi.rs:143 visor/src/ffi.rs:402
 msgid "bytes"
 msgstr "बाइट"
+
+#: src/light/disks.c:32
+msgid "Abre una terminal como administrador en Windows. Sustituye X por la letra de esta unidad."
+msgstr "Windows में एडमिनिस्ट्रेटर के रूप में टर्मिनल खोलें। X की जगह इस ड्राइव का अक्षर लिखें।"
+
+#: src/light/disk_dialog.c:22
+msgid "Abrir y copiar archivos."
+msgstr "फ़ाइलें खोलें और कॉपी करें।"
+
+#: src/light/disks.c:35
+msgid "Cierra los archivos abiertos. Para comprobar la unidad, primero hay que desmontarla."
+msgstr "खुली फ़ाइलें बंद करें। ड्राइव की जाँच से पहले उसे अनमाउंट करना होगा।"
+
+#: src/light/disks.c:17
+msgid "Cierra los archivos que tengas abiertos en esta unidad."
+msgstr "इस ड्राइव में खुली फ़ाइलें बंद करें।"
+
+#: src/light/disks.c:18
+msgid "Comprobando la unidad…"
+msgstr "ड्राइव की जाँच हो रही है…"
+
+#: src/light/disks.c:21
+msgid "Comprobar"
+msgstr "जाँचें"
+
+#: src/light/disk_dialog.c:24
+msgid "Crear, modificar y eliminar archivos."
+msgstr "फ़ाइलें बनाएँ, बदलें और मिटाएँ।"
+
+#: src/light/menu.asm:134
+msgid "Desmontar"
+msgstr "अनमाउंट करें"
+
+#: src/light/disks.c:12
+msgid "Desmontar unidad"
+msgstr "ड्राइव अनमाउंट करें"
+
+#: src/light/disks.c:36
+msgid "Desmontar y comprobar"
+msgstr "अनमाउंट करके जाँचें"
+
+#: src/light/disks.c:48
+msgid "El sistema montó la unidad con escritura. Desmóntala antes de continuar."
+msgstr "सिस्टम ने ड्राइव को लिखने की सुविधा के साथ माउंट किया। आगे बढ़ने से पहले उसे अनमाउंट करें।"
+
+#: src/light/disks.c:43
+msgid "El sistema no dispone de una herramienta compatible para esta operación."
+msgstr "इस कार्रवाई के लिए सिस्टम में कोई संगत टूल नहीं है।"
+
+#: src/light/disks.c:14
+msgid "Elige el acceso"
+msgstr "पहुँच चुनें"
+
+#: src/light/disks.c:30
+msgid "En Windows"
+msgstr "Windows में"
+
+#: src/light/disk_dialog.c:25
+msgid "Entiendo que la reparación puede causar pérdida de datos."
+msgstr "मैं समझता/समझती हूँ कि मरम्मत से डेटा खो सकता है।"
+
+#: src/light/disk_dialog.c:23
+msgid "Escritura"
+msgstr "लिखना"
+
+#: src/light/disks.c:23
+msgid "La comprobación básica no detectó errores."
+msgstr "मूल जाँच में कोई त्रुटि नहीं मिली।"
+
+#: src/light/disks.c:20
+msgid "La comprobación no modifica tus archivos."
+msgstr "जाँच से आपकी फ़ाइलें नहीं बदलेंगी।"
+
+#: src/light/disks.c:27
+msgid "La reparación básica reinicia el diario de NTFS. Guarda una copia de tus archivos antes de continuar."
+msgstr "मूल मरम्मत NTFS जर्नल को रीसेट करती है। आगे बढ़ने से पहले फ़ाइलों की कॉपी सहेजें।"
+
+#: src/light/disks.c:28
+msgid "La reparación puede modificar archivos. Guarda una copia antes de continuar."
+msgstr "मरम्मत से फ़ाइलें बदल सकती हैं। आगे बढ़ने से पहले उनकी कॉपी सहेजें।"
+
+#: src/light/disks.c:44
+msgid "La unidad cambió o se desconectó. Vuelve a seleccionarla."
+msgstr "ड्राइव बदल गई या डिस्कनेक्ट हो गई। उसे फिर चुनें।"
+
+#: src/light/disks.c:34
+msgid "La unidad está montada."
+msgstr "ड्राइव माउंट है।"
+
+#: src/light/disks.c:47
+msgid "La unidad está protegida contra escritura."
+msgstr "ड्राइव पर लिखने की रोक है।"
+
+#: src/light/disk_dialog.c:21
+msgid "Lectura"
+msgstr "पढ़ना"
+
+#: src/light/menu.asm:130 src/light/disks.c:39
+msgid "Montar"
+msgstr "माउंट करें"
+
+#: src/light/disks.c:11
+msgid "Montar unidad"
+msgstr "ड्राइव माउंट करें"
+
+#: src/light/disks.c:24
+msgid "NTFS no indica ninguna revisión pendiente. Esta comprobación básica no descarta otros errores."
+msgstr "NTFS में जाँच लंबित होने का संकेत नहीं है। यह मूल जाँच दूसरी त्रुटियों को खारिज नहीं करती।"
+
+#: src/light/disks.c:26
+msgid "NTFS tiene una revisión pendiente."
+msgstr "NTFS की जाँच बाकी है।"
+
+#: src/light/disks.c:41
+msgid "No es seguro reparar esta unidad desde Faro."
+msgstr "Faro से इस ड्राइव की मरम्मत करना सुरक्षित नहीं है।"
+
+#: src/light/disks.c:45
+msgid "No se autorizó la operación."
+msgstr "कार्रवाई की अनुमति नहीं मिली।"
+
+#: src/light/disks.c:22
+msgid "No se necesita reparación."
+msgstr "मरम्मत की ज़रूरत नहीं है।"
+
+#: src/light/disks.c:46
+msgid "No se pudo completar la operación."
+msgstr "कार्रवाई पूरी नहीं हो सकी।"
+
+#: src/light/disks.c:37
+msgid "No se pudo montar la unidad con escritura."
+msgstr "ड्राइव को लिखने की सुविधा के साथ माउंट नहीं किया जा सका।"
+
+#: src/light/disk_dialog.c:26
+msgid "Procesando…"
+msgstr "प्रक्रिया जारी है…"
+
+#: src/light/disks.c:42
+msgid "Prueba a abrirla en modo de solo lectura para copiar tus archivos."
+msgstr "फ़ाइलें कॉपी करने के लिए इसे केवल-पढ़ने के मोड में खोलकर देखें।"
+
+#: src/light/disks.c:40
+msgid "Reparación terminada."
+msgstr "मरम्मत पूरी हुई।"
+
+#: src/light/menu.asm:131 src/light/menu.asm:135 src/light/disks.c:29
+msgid "Reparar"
+msgstr "मरम्मत करें"
+
+#: src/light/disks.c:13
+msgid "Reparar unidad"
+msgstr "ड्राइव की मरम्मत करें"
+
+#: src/light/disks.c:31
+msgid "Revisión completa de NTFS en Windows"
+msgstr "Windows में NTFS की पूरी जाँच"
+
+#: src/light/disks.c:25
+msgid "Se detectaron errores en el sistema de archivos."
+msgstr "फ़ाइल सिस्टम में त्रुटियाँ मिलीं।"
+
+#: src/light/disks.c:19
+msgid "Se necesitan permisos para comprobar la unidad."
+msgstr "ड्राइव की जाँच के लिए अनुमति चाहिए।"
+
+#: src/light/disks.c:15
+msgid "Si hacen falta permisos, el sistema te los pedirá al confirmar."
+msgstr "ज़रूरत पड़ने पर पुष्टि करते समय सिस्टम अनुमति माँगेगा।"
+
+#: src/light/disks.c:38
+msgid "Solo lectura"
+msgstr "केवल पढ़ना"
+
+#: src/light/disks.c:33
+msgid "chkdsk X: /f"
+msgstr "chkdsk X: /f"

@@ -2049,3 +2049,179 @@ msgstr "Anda tidak memiliki izin untuk membaca gambar ini."
 #: visor/src/ffi.rs:143 visor/src/ffi.rs:402
 msgid "bytes"
 msgstr "bita"
+
+#: src/light/menu.asm:130 src/light/disks.c:39
+msgid "Montar"
+msgstr "Pasang"
+
+#: src/light/menu.asm:131 src/light/menu.asm:135 src/light/disks.c:29
+msgid "Reparar"
+msgstr "Perbaiki"
+
+#: src/light/menu.asm:134
+msgid "Desmontar"
+msgstr "Lepas"
+
+#: src/light/disks.c:48
+msgid "El sistema montó la unidad con escritura. Desmóntala antes de continuar."
+msgstr "Sistem memasang drive dengan akses tulis. Lepas drive sebelum melanjutkan."
+
+#: src/light/disks.c:47
+msgid "La unidad está protegida contra escritura."
+msgstr "Drive dilindungi dari penulisan."
+
+#: src/light/disks.c:46
+msgid "No se pudo completar la operación."
+msgstr "Operasi tidak dapat diselesaikan."
+
+#: src/light/disks.c:45
+msgid "No se autorizó la operación."
+msgstr "Operasi tidak diizinkan."
+
+#: src/light/disks.c:44
+msgid "La unidad cambió o se desconectó. Vuelve a seleccionarla."
+msgstr "Drive berubah atau terputus. Pilih kembali."
+
+#: src/light/disks.c:43
+msgid "El sistema no dispone de una herramienta compatible para esta operación."
+msgstr "Sistem tidak memiliki alat yang kompatibel untuk operasi ini."
+
+#: src/light/disks.c:42
+msgid "Prueba a abrirla en modo de solo lectura para copiar tus archivos."
+msgstr "Coba buka dalam mode hanya baca untuk menyalin berkas Anda."
+
+#: src/light/disks.c:41
+msgid "No es seguro reparar esta unidad desde Faro."
+msgstr "Drive ini tidak aman diperbaiki dari Faro."
+
+#: src/light/disks.c:40
+msgid "Reparación terminada."
+msgstr "Perbaikan selesai."
+
+#: src/light/disks.c:38
+msgid "Solo lectura"
+msgstr "Hanya baca"
+
+#: src/light/disks.c:37
+msgid "No se pudo montar la unidad con escritura."
+msgstr "Drive tidak dapat dipasang dengan akses tulis."
+
+#: src/light/disks.c:36
+msgid "Desmontar y comprobar"
+msgstr "Lepas dan periksa"
+
+#: src/light/disks.c:35
+msgid "Cierra los archivos abiertos. Para comprobar la unidad, primero hay que desmontarla."
+msgstr "Tutup berkas yang terbuka. Drive harus dilepas sebelum diperiksa."
+
+#: src/light/disks.c:34
+msgid "La unidad está montada."
+msgstr "Drive terpasang."
+
+#: src/light/disks.c:33
+msgid "chkdsk X: /f"
+msgstr "chkdsk X: /f"
+
+#: src/light/disks.c:32
+msgid "Abre una terminal como administrador en Windows. Sustituye X por la letra de esta unidad."
+msgstr "Buka terminal sebagai administrator di Windows. Ganti X dengan huruf drive ini."
+
+#: src/light/disks.c:31
+msgid "Revisión completa de NTFS en Windows"
+msgstr "Pemeriksaan NTFS lengkap di Windows"
+
+#: src/light/disks.c:30
+msgid "En Windows"
+msgstr "Di Windows"
+
+#: src/light/disks.c:28
+msgid "La reparación puede modificar archivos. Guarda una copia antes de continuar."
+msgstr "Perbaikan dapat mengubah berkas. Simpan salinannya sebelum melanjutkan."
+
+#: src/light/disks.c:27
+msgid "La reparación básica reinicia el diario de NTFS. Guarda una copia de tus archivos antes de continuar."
+msgstr "Perbaikan dasar memulai ulang jurnal NTFS. Simpan salinan berkas sebelum melanjutkan."
+
+#: src/light/disks.c:26
+msgid "NTFS tiene una revisión pendiente."
+msgstr "NTFS memiliki pemeriksaan tertunda."
+
+#: src/light/disks.c:25
+msgid "Se detectaron errores en el sistema de archivos."
+msgstr "Kesalahan ditemukan pada sistem berkas."
+
+#: src/light/disks.c:24
+msgid "NTFS no indica ninguna revisión pendiente. Esta comprobación básica no descarta otros errores."
+msgstr "NTFS tidak menunjukkan pemeriksaan tertunda. Pemeriksaan dasar ini tidak menyingkirkan kesalahan lain."
+
+#: src/light/disks.c:23
+msgid "La comprobación básica no detectó errores."
+msgstr "Pemeriksaan dasar tidak menemukan kesalahan."
+
+#: src/light/disks.c:22
+msgid "No se necesita reparación."
+msgstr "Perbaikan tidak diperlukan."
+
+#: src/light/disks.c:21
+msgid "Comprobar"
+msgstr "Periksa"
+
+#: src/light/disks.c:20
+msgid "La comprobación no modifica tus archivos."
+msgstr "Pemeriksaan tidak mengubah berkas Anda."
+
+#: src/light/disks.c:19
+msgid "Se necesitan permisos para comprobar la unidad."
+msgstr "Izin diperlukan untuk memeriksa drive."
+
+#: src/light/disks.c:18
+msgid "Comprobando la unidad…"
+msgstr "Memeriksa drive…"
+
+#: src/light/disks.c:17
+msgid "Cierra los archivos que tengas abiertos en esta unidad."
+msgstr "Tutup berkas yang sedang dibuka di drive ini."
+
+#: src/light/disks.c:15
+msgid "Si hacen falta permisos, el sistema te los pedirá al confirmar."
+msgstr "Jika perlu izin, sistem akan memintanya saat Anda mengonfirmasi."
+
+#: src/light/disks.c:14
+msgid "Elige el acceso"
+msgstr "Pilih akses"
+
+#: src/light/disks.c:13
+msgid "Reparar unidad"
+msgstr "Perbaiki drive"
+
+#: src/light/disks.c:12
+msgid "Desmontar unidad"
+msgstr "Lepas drive"
+
+#: src/light/disks.c:11
+msgid "Montar unidad"
+msgstr "Pasang drive"
+
+#: src/light/disk_dialog.c:26
+msgid "Procesando…"
+msgstr "Memproses…"
+
+#: src/light/disk_dialog.c:25
+msgid "Entiendo que la reparación puede causar pérdida de datos."
+msgstr "Saya memahami perbaikan dapat menyebabkan kehilangan data."
+
+#: src/light/disk_dialog.c:24
+msgid "Crear, modificar y eliminar archivos."
+msgstr "Membuat, mengubah, dan menghapus berkas."
+
+#: src/light/disk_dialog.c:23
+msgid "Escritura"
+msgstr "Tulis"
+
+#: src/light/disk_dialog.c:22
+msgid "Abrir y copiar archivos."
+msgstr "Membuka dan menyalin berkas."
+
+#: src/light/disk_dialog.c:21
+msgid "Lectura"
+msgstr "Baca"

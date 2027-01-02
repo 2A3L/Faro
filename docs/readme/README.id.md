@@ -2,7 +2,7 @@
 
 # Faro 1.0.1
 
-Pengelola berkas untuk Linux x86-64, ditulis dalam assembler NASM, dengan penampil gambar dalam Rust di dalam berkas eksekusi yang sama. Membuka folder berisi 10.000 berkas dalam sekitar 70 ms dan memakai sekitar 20 MiB memori. Memiliki tab, panel ganda, galeri gambar beserta subfolder, penampil terintegrasi, pencarian di subfolder, dan urungkan.
+Pengelola berkas untuk Linux x86-64, ditulis dalam assembler NASM, dengan pengelolaan disk dalam C dan penampil gambar dalam Rust di dalam berkas eksekusi yang sama. Membuka folder berisi 10.000 berkas dalam sekitar 70 ms dan memakai sekitar 20 MiB memori. Memiliki tab, panel ganda, galeri gambar beserta subfolder, penampil terintegrasi, pencarian di subfolder, dan urungkan.
 
 Antarmukanya, “klien ringan”, memakai SDL3 untuk jendela dan masukan, Cairo untuk penggambaran, dan Pango untuk teks. Berjalan di Wayland natif, melalui memori bersama, dan di X11 dengan permukaan CPU. GIO menangani asosiasi berkas, volume, dan tong sampah.
 
@@ -28,7 +28,7 @@ Antarmukanya, “klien ringan”, memakai SDL3 untuk jendela dan masukan, Cairo 
 - Melihat foto di [penampil](../guia/guia.id.md#melihat-gambar), dengan zum, putar, dan layar penuh, atau semuanya sekaligus di [galeri](../guia/guia.id.md#galeri-gambar), dengan batas tingkat subfolder.
 - Menyaring folder atau [mencari di subfolder](../guia/guia.id.md#mencari-dan-menyesuaikan) tanpa membedakan huruf besar-kecil maupun tanda aksen, dan melompat ke sebuah berkas dengan mengetik huruf awalnya.
 - Menyalin, memindahkan, mengganti nama, dan mengirim ke tong sampah, dengan progres, pembatalan, dan [urungkan](../guia/guia.id.md#transfer-dan-urungkan). Bertukar berkas dengan aplikasi lain melalui seret dan papan klip.
-- Melihat di mana Anda menghabiskan waktu di [Kunjungan](../guia/guia.id.md#kunjungan) dan [Terbaru](../guia/guia.id.md#kunjungan), menyimpan [pintasan](../guia/guia.id.md#pintasan) dan favorit, serta mengaitkan disk dari **Komputer**.
+- Melihat di mana Anda menghabiskan waktu di [Kunjungan](../guia/guia.id.md#kunjungan) dan [Terbaru](../guia/guia.id.md#kunjungan), menyimpan [pintasan](../guia/guia.id.md#pintasan) dan favorit, serta [memasang, melepas, dan memperbaiki disk](../guia/guia.id.md#disk) dari **Komputer**.
 - Memilih tema terang atau gelap, empat warna aksen, tiga kerapatan, dan lima ukuran ikon. Semuanya juga bisa dioperasikan dengan [papan ketik](../guia/guia.id.md#papan-ketik-dan-tetikus).
 - Memakai Faro dalam salah satu dari sepuluh [bahasa](../guia/guia.id.md#bahasa) yang paling banyak dituturkan di dunia. Dimulai dalam bahasa sistem dan bisa diganti dari menu.
 
@@ -61,13 +61,15 @@ Faro 1.0, PCManFM 1.4.0, Thunar 4.20.10, dan Dolphin 26.08.3 diukur pada kompute
 
 ## Kompilasi dan pemasangan
 
-Di CachyOS dan Arch diperlukan NASM, Make, GCC untuk penautan, Rust ≥ 1.85 dengan Cargo, pkgconf, SDL3 ≥ 3.2, wayland-client ≥ 1.24, libX11, Cairo, Pango, GLib/GIO ≥ 2.72, SQLite ≥ 3.38, dan GdkPixbuf. Perintah `rsvg-convert` dari librsvg mengubah ikon menjadi PNG saat kompilasi. Berkas eksekusi membawa sumber dayanya di dalamnya. Kompilasi pertama mengunduh pustaka Rust yang ditetapkan di `visor/Cargo.lock`. Python hanya terlibat dalam pengujian. Untuk melepas di subfolder dan mengoperasikan keturunan hasil pencarian digunakan `openat2`. Jika kernel tidak mengizinkan resolusi terbatas, operasi ditolak.
+Di CachyOS dan Arch diperlukan NASM, Make, GCC, Rust ≥ 1.85 dengan Cargo, pkgconf, SDL3 ≥ 3.2, wayland-client ≥ 1.24, libX11, Cairo, Pango, GLib/GIO ≥ 2.72, SQLite ≥ 3.38, dan GdkPixbuf. Perintah `rsvg-convert` dari librsvg mengubah ikon menjadi PNG saat kompilasi. Berkas eksekusi membawa sumber dayanya di dalamnya. Kompilasi pertama mengunduh pustaka Rust yang ditetapkan di `visor/Cargo.lock`. Python menghasilkan katalog bahasa dan menjalankan pengujian. Untuk melepas di subfolder dan mengoperasikan keturunan hasil pencarian digunakan `openat2`. Jika kernel tidak mengizinkan resolusi terbatas, operasi ditolak.
 
 ```sh
 make -j
 ./build/faro .
 make install
 ```
+
+Menu disk menggunakan UDisks2 dan agen otorisasi Polkit dari desktop. Utilitas `ntfs-3g` diperlukan untuk memeriksa dan memperbaiki NTFS.
 
 Untuk miniatur dan penampil format terisolasi diperlukan `bubblewrap` dan `ffmpeg` dengan librsvg; untuk PDF, `pdftoppm` dari Poppler. Tanpanya, berkas-berkas itu ditampilkan dengan ikonnya dan penampil memberi tahu bahwa ia tidak dapat membukanya.
 

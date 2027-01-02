@@ -6,6 +6,7 @@
 
 ### Interface
 
+- In **Computer**, each local disk’s menu lets you choose read or write access, unmount, and check the drive. If mounting for writing fails, **Repair** opens. Repair requires confirmation.
 - With two or more tabs, the tab bar appears above the path bar. When only one tab remains, the tab bar is hidden.
 - In narrow windows with multiple tabs, the path bar sits to the right of **Places**, keeping the panel heading visible.
 

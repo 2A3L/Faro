@@ -9,7 +9,8 @@ HARDEN := -pie -Wl,-z,relro,-z,now,-z,noexecstack
 LIGHT_PKGS := sqlite3 sdl3 x11 wayland-client pangocairo gio-2.0 gdk-pixbuf-2.0
 LIGHT := main wayland paint views model editor menu actions inspector preview sidebar visits shortcuts favorites \
          appearance transfer undo clipboard drag_x drag_wl i18n
-LIGHT_OBJECTS := $(addprefix build/light/,$(addsuffix .o,$(LIGHT))) build/light/catalog.o build/fs.o
+DISK_OBJECTS := build/light/disks.o build/light/disk_dialog.o build/light/disk_ops.o
+LIGHT_OBJECTS := $(addprefix build/light/,$(addsuffix .o,$(LIGHT))) build/light/catalog.o build/fs.o $(DISK_OBJECTS)
 # Traducciones de la interfaz. El español es el original de los textos.
 I18N_PO := $(sort $(wildcard i18n/*.po))
 ICONS := $(sort $(wildcard assets/icons/*.svg assets/ui/*.svg))
@@ -38,6 +39,8 @@ build/light/icons.inc: $(PNG) Makefile | build/light
 build/light/paint.o: build/light/icons.inc $(PNG)
 build/light/%.o: src/light/%.asm src/abi.inc $(wildcard src/light/*.inc) | build/light
 	$(NASM) $(NASMFLAGS) -I src/light/ -I src/ -I build/light/ -o $@ $<
+$(DISK_OBJECTS): build/light/%.o: src/light/%.c src/light/disk_dialog.h src/light/disk_ops.h | build/light
+	$(CC) -std=gnu11 -O2 -fPIE -Wall -Wextra $(CPPFLAGS) $(CFLAGS) $(shell $(PKG_CONFIG) --cflags gio-2.0 sdl3 cairo) -c $< -o $@
 # Los archivos PO se convierten en tablas dentro del ejecutable.
 build/light/catalog.asm: tools/i18n/catalogo.py tools/i18n/po.py $(I18N_PO) | build/light
 	python3 -I tools/i18n/catalogo.py $@ $(I18N_PO)

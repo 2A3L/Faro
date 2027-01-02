@@ -47,6 +47,7 @@ def texts(binary):
 
 def references(messages):
     sources = sorted(ROOT.glob("src/light/*.asm")) + sorted(ROOT.glob("src/light/*.inc")) + \
+        sorted(ROOT.glob("src/light/*.c")) + \
         [ROOT / "src/fs.asm"] + sorted(ROOT.glob("visor/src/*.rs"))
     found = {message: [] for message in messages}
     for source in sources:

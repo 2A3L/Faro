@@ -2,7 +2,7 @@
 
 # Faro 1.0.1
 
-A file manager for Linux x86-64, written in NASM assembly, with an image viewer in Rust in the same executable. It opens a folder of 10,000 files in about 70 ms and takes up about 20 MiB of memory. It has tabs, dual pane, an image gallery with subfolders, a built-in viewer, search in subfolders, and undo.
+A file manager for Linux x86-64, written in NASM assembly, with disk management in C and an image viewer in Rust in the same executable. It opens a folder of 10,000 files in about 70 ms and takes up about 20 MiB of memory. It has tabs, dual pane, an image gallery with subfolders, a built-in viewer, search in subfolders, and undo.
 
 The interface, the “light client”, uses SDL3 for the window and input, Cairo for drawing, and Pango for text. It runs on native Wayland, through shared memory, and on X11 with a CPU surface. GIO takes care of file associations, volumes, and the trash.
 
@@ -28,7 +28,7 @@ The interface, the “light client”, uses SDL3 for the window and input, Cairo
 - View photos in the [viewer](../guia/guia.en.md#view-images), with zoom, rotation, and full screen, or all together in the [gallery](../guia/guia.en.md#image-gallery), with a subfolder depth limit.
 - Filter the folder or [search in subfolders](../guia/guia.en.md#search-and-customize) ignoring case and accents, and jump to a file by typing its initial.
 - Copy, move, rename, and send to the trash, with progress, cancellation, and [undo](../guia/guia.en.md#transfers-and-undo). Exchange files with other applications through drag and drop and the clipboard.
-- See where you spend your time in [Visits](../guia/guia.en.md#visits) and [Recent](../guia/guia.en.md#visits), save [shortcuts](../guia/guia.en.md#shortcuts) and favorites, and mount disks from **Computer**.
+- See where you spend your time in [Visits](../guia/guia.en.md#visits) and [Recent](../guia/guia.en.md#visits), save [shortcuts](../guia/guia.en.md#shortcuts) and favorites, and [mount, unmount, and repair disks](../guia/guia.en.md#disks) from **Computer**.
 - Choose a light or dark theme, four accent colors, three densities, and five icon sizes. Everything can also be operated with the [keyboard](../guia/guia.en.md#keyboard-and-mouse).
 - Use Faro in any of the ten most spoken [languages](../guia/guia.en.md#languages) in the world. It starts in the system language and can be changed from the menu.
 
@@ -61,7 +61,7 @@ Faro 1.0, PCManFM 1.4.0, Thunar 4.20.10, and Dolphin 26.08.3 were measured on th
 
 ## Build and install
 
-On CachyOS and Arch you need NASM, Make, GCC for linking, Rust ≥ 1.85 with Cargo, pkgconf, SDL3 ≥ 3.2, wayland-client ≥ 1.24, libX11, Cairo, Pango, GLib/GIO ≥ 2.72, SQLite ≥ 3.38, and GdkPixbuf. The `rsvg-convert` command from librsvg converts the icons to PNG at build time. The executable carries the resources embedded. The first build downloads the Rust libraries pinned in `visor/Cargo.lock`. Python only takes part in the tests. To drop into subfolders and operate on descendants from a search `openat2` is used. If the kernel does not allow restricted path resolution, the operation is rejected.
+On CachyOS and Arch, you need NASM, Make, GCC, Rust ≥ 1.85 with Cargo, pkgconf, SDL3 ≥ 3.2, wayland-client ≥ 1.24, libX11, Cairo, Pango, GLib/GIO ≥ 2.72, SQLite ≥ 3.38, and GdkPixbuf. The `rsvg-convert` command from librsvg converts icons to PNG during the build. Resources are embedded in the executable. The first build downloads the Rust libraries pinned in `visor/Cargo.lock`. Python generates language catalogs and runs the tests. `openat2` is used to drop files into subfolders and operate on search results’ descendants. If the kernel does not allow restricted resolution, the operation is rejected.
 
 ```sh
 make -j
@@ -69,6 +69,7 @@ make -j
 make install
 ```
 
+The disk menu uses UDisks2 and the desktop’s Polkit authorization agent. NTFS checks and repairs require the `ntfs-3g` utilities.
 Thumbnails and the viewer for the isolated formats require `bubblewrap` and `ffmpeg` with librsvg; for PDFs, Poppler’s `pdftoppm`. Without them, those files are shown with their icon and the viewer warns that it cannot open them.
 
 The per-user installation replaces the executable at `~/.local/bin/faro` and updates the menu entry and its icon. It does not modify the default application or the favorites file. If there were open windows, start another to use the new executable. `make uninstall` removes the three installed files and keeps the favorites.

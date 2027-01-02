@@ -2049,3 +2049,179 @@ msgstr "Vous n’avez pas l’autorisation de lire cette image."
 #: visor/src/ffi.rs:143 visor/src/ffi.rs:402
 msgid "bytes"
 msgstr "octets"
+
+#: src/light/menu.asm:130 src/light/disks.c:39
+msgid "Montar"
+msgstr "Monter"
+
+#: src/light/menu.asm:131 src/light/menu.asm:135 src/light/disks.c:29
+msgid "Reparar"
+msgstr "Réparer"
+
+#: src/light/menu.asm:134
+msgid "Desmontar"
+msgstr "Démonter"
+
+#: src/light/disks.c:48
+msgid "El sistema montó la unidad con escritura. Desmóntala antes de continuar."
+msgstr "Le système a monté le disque en écriture. Démontez-le avant de continuer."
+
+#: src/light/disks.c:47
+msgid "La unidad está protegida contra escritura."
+msgstr "Le disque est protégé en écriture."
+
+#: src/light/disks.c:46
+msgid "No se pudo completar la operación."
+msgstr "Impossible de terminer l’opération."
+
+#: src/light/disks.c:45
+msgid "No se autorizó la operación."
+msgstr "L’opération n’a pas été autorisée."
+
+#: src/light/disks.c:44
+msgid "La unidad cambió o se desconectó. Vuelve a seleccionarla."
+msgstr "Le disque a changé ou a été déconnecté. Sélectionnez-le à nouveau."
+
+#: src/light/disks.c:43
+msgid "El sistema no dispone de una herramienta compatible para esta operación."
+msgstr "Le système ne dispose d’aucun outil compatible avec cette opération."
+
+#: src/light/disks.c:42
+msgid "Prueba a abrirla en modo de solo lectura para copiar tus archivos."
+msgstr "Essayez de l’ouvrir en lecture seule pour copier vos fichiers."
+
+#: src/light/disks.c:41
+msgid "No es seguro reparar esta unidad desde Faro."
+msgstr "Il n’est pas sûr de réparer ce disque depuis Faro."
+
+#: src/light/disks.c:40
+msgid "Reparación terminada."
+msgstr "Réparation terminée."
+
+#: src/light/disks.c:38
+msgid "Solo lectura"
+msgstr "Lecture seule"
+
+#: src/light/disks.c:37
+msgid "No se pudo montar la unidad con escritura."
+msgstr "Impossible de monter le disque en écriture."
+
+#: src/light/disks.c:36
+msgid "Desmontar y comprobar"
+msgstr "Démonter et vérifier"
+
+#: src/light/disks.c:35
+msgid "Cierra los archivos abiertos. Para comprobar la unidad, primero hay que desmontarla."
+msgstr "Fermez les fichiers ouverts. Le disque doit être démonté avant la vérification."
+
+#: src/light/disks.c:34
+msgid "La unidad está montada."
+msgstr "Le disque est monté."
+
+#: src/light/disks.c:33
+msgid "chkdsk X: /f"
+msgstr "chkdsk X: /f"
+
+#: src/light/disks.c:32
+msgid "Abre una terminal como administrador en Windows. Sustituye X por la letra de esta unidad."
+msgstr "Ouvrez un terminal en tant qu’administrateur sous Windows. Remplacez X par la lettre de ce disque."
+
+#: src/light/disks.c:31
+msgid "Revisión completa de NTFS en Windows"
+msgstr "Vérification complète de NTFS sous Windows"
+
+#: src/light/disks.c:30
+msgid "En Windows"
+msgstr "Sous Windows"
+
+#: src/light/disks.c:28
+msgid "La reparación puede modificar archivos. Guarda una copia antes de continuar."
+msgstr "La réparation peut modifier des fichiers. Faites une copie avant de continuer."
+
+#: src/light/disks.c:27
+msgid "La reparación básica reinicia el diario de NTFS. Guarda una copia de tus archivos antes de continuar."
+msgstr "La réparation de base réinitialise le journal NTFS. Sauvegardez vos fichiers avant de continuer."
+
+#: src/light/disks.c:26
+msgid "NTFS tiene una revisión pendiente."
+msgstr "Une vérification de NTFS est en attente."
+
+#: src/light/disks.c:25
+msgid "Se detectaron errores en el sistema de archivos."
+msgstr "Des erreurs ont été détectées dans le système de fichiers."
+
+#: src/light/disks.c:24
+msgid "NTFS no indica ninguna revisión pendiente. Esta comprobación básica no descarta otros errores."
+msgstr "NTFS ne signale aucune vérification en attente. Cette vérification de base n’exclut pas d’autres erreurs."
+
+#: src/light/disks.c:23
+msgid "La comprobación básica no detectó errores."
+msgstr "La vérification de base n’a détecté aucune erreur."
+
+#: src/light/disks.c:22
+msgid "No se necesita reparación."
+msgstr "Aucune réparation nécessaire."
+
+#: src/light/disks.c:21
+msgid "Comprobar"
+msgstr "Vérifier"
+
+#: src/light/disks.c:20
+msgid "La comprobación no modifica tus archivos."
+msgstr "La vérification ne modifie pas vos fichiers."
+
+#: src/light/disks.c:19
+msgid "Se necesitan permisos para comprobar la unidad."
+msgstr "Des droits sont nécessaires pour vérifier le disque."
+
+#: src/light/disks.c:18
+msgid "Comprobando la unidad…"
+msgstr "Vérification du disque…"
+
+#: src/light/disks.c:17
+msgid "Cierra los archivos que tengas abiertos en esta unidad."
+msgstr "Fermez les fichiers ouverts sur ce disque."
+
+#: src/light/disks.c:15
+msgid "Si hacen falta permisos, el sistema te los pedirá al confirmar."
+msgstr "Si des droits sont nécessaires, le système les demandera à la confirmation."
+
+#: src/light/disks.c:14
+msgid "Elige el acceso"
+msgstr "Choisir le mode d’accès"
+
+#: src/light/disks.c:13
+msgid "Reparar unidad"
+msgstr "Réparer le disque"
+
+#: src/light/disks.c:12
+msgid "Desmontar unidad"
+msgstr "Démonter le disque"
+
+#: src/light/disks.c:11
+msgid "Montar unidad"
+msgstr "Monter le disque"
+
+#: src/light/disk_dialog.c:26
+msgid "Procesando…"
+msgstr "Traitement…"
+
+#: src/light/disk_dialog.c:25
+msgid "Entiendo que la reparación puede causar pérdida de datos."
+msgstr "Je comprends que la réparation peut entraîner une perte de données."
+
+#: src/light/disk_dialog.c:24
+msgid "Crear, modificar y eliminar archivos."
+msgstr "Créer, modifier et supprimer des fichiers."
+
+#: src/light/disk_dialog.c:23
+msgid "Escritura"
+msgstr "Écriture"
+
+#: src/light/disk_dialog.c:22
+msgid "Abrir y copiar archivos."
+msgstr "Ouvrir et copier des fichiers."
+
+#: src/light/disk_dialog.c:21
+msgid "Lectura"
+msgstr "Lecture"

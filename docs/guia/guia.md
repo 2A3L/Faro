@@ -67,7 +67,15 @@ Los enlaces se guardan en `$XDG_DATA_HOME/faro/Accesos directos`, normalmente `~
 
 ## Discos
 
-En **Equipo**, los volúmenes disponibles sin montar aparecen con el estado **No montado**. Pulsa uno para montarlo y abrirlo. Si el sistema rechaza la operación, Faro muestra el error.
+En **Equipo**, un clic monta y abre una unidad disponible. Para elegir cómo acceder, haz clic derecho sobre el disco local o enfócalo y pulsa **Mayús + F10**.
+
+- **Montar** abre un diálogo con **Lectura** marcada. Marca también **Escritura** para crear, modificar o eliminar archivos. Pulsa **Confirmar** y autoriza la operación si el sistema lo solicita.
+- **Desmontar** pide confirmación. Cierra primero los archivos que estés usando en la unidad.
+- **Reparar** comprueba la unidad. Si está montada, puedes elegir **Desmontar y comprobar**. Cuando se necesitan permisos, pulsa **Comprobar**. Si no hay errores, Faro lo indica y no ofrece reparar.
+
+Si falla el montaje con escritura, Faro abre **Reparar**. Puedes probar **Solo lectura** para copiar archivos cuando esté disponible. La reparación nunca empieza automáticamente. Haz una copia de seguridad, revisa la unidad seleccionada, marca la casilla de riesgo y pulsa **Reparar**.
+
+Las opciones dependen del formato y de las herramientas instaladas. Para NTFS, la reparación básica en Linux puede reiniciar el diario. **En Windows** explica cómo hacer una revisión completa con `chkdsk X: /f`, donde `X` es la letra de esa unidad en Windows.
 
 ## Selección con el ratón
 

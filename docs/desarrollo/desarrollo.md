@@ -60,7 +60,7 @@ env HOME="$qa/home" XDG_CONFIG_HOME="$qa/config" XDG_DATA_HOME="$qa/data" XDG_CA
 | `tests/i18n.py` | La plantilla coincide con los textos del ejecutable; cada idioma traduce todos, con los mismos marcadores de formato y nombres de tecla, y pasa `msgfmt --check`. Entrada de escritorio en los diez idiomas. |
 | `tests/language.py` | Cambio de idioma desde el menú, perfil guardado y reinicio, vuelta exacta al español, rechazo de enlaces y contenidos desconocidos, y elección por `LANG` y `LANGUAGE`. |
 | `tests/context.py` | Code y Konsole desde el menú de un elemento y del fondo, rutas literales, selección múltiple y Papelera local sin lanzar otras aplicaciones. |
-| `tests/volumes.py` | Montaje desde **Equipo** sin modificar dispositivos del equipo. |
+| `tests/volumes.py` | Menú de discos, permisos de montaje, desmontaje, comprobación y consentimiento de reparación con dispositivos simulados. |
 | `tests/gallery.py` | Menú de carpeta, filtro de imágenes, tope de niveles, visor y papelera en subcarpetas, Esc, Ctrl+G, fin al navegar y **Abrir ubicación** desde la galería, la búsqueda y un enlace. |
 | `tests/viewer.py` y `make test-visor` | Orientación EXIF, zoom hacia el puntero, recorrido, GIF animado, formatos aislados, enlaces, papelera, renombrado, pantalla completa y vista previa. |
 | `tests/open.py` | Asociación de prueba en una sesión privada, rutas exactas y contenido por SHA-256, incluidos espacios y porcentajes literales. |
@@ -101,4 +101,5 @@ Cada proceso usa un perfil nuevo en Xvfb, la misma ventana de 1170 × 744 y carp
 - [inspector.asm](../../src/light/inspector.asm) y [preview.asm](../../src/light/preview.asm) muestran los detalles, el texto y las miniaturas.
 - [actions.asm](../../src/light/actions.asm) prepara las operaciones que ejecuta el [motor común](../../src/fs.asm).
 - [sidebar.asm](../../src/light/sidebar.asm) y [favorites.asm](../../src/light/favorites.asm) gestionan los accesos, los discos y el espacio disponible.
+- [disks.c](../../src/light/disks.c) coordina el [diálogo](../../src/light/disk_dialog.c) y las [operaciones de disco](../../src/light/disk_ops.c). Un `GTask` consulta UDisks2 y comprueba la identidad del dispositivo y el modo de montaje. Polkit gestiona la autorización.
 - [assets/icons](../../assets/icons) y [assets/ui](../../assets/ui) contienen los iconos originales. La interfaz GTK anterior conserva su [descripción](../../assets/window.ui) y [estilo](../../assets/faro.css).

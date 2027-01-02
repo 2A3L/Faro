@@ -2049,3 +2049,179 @@ msgstr "您没有权限读取此图片。"
 #: visor/src/ffi.rs:143 visor/src/ffi.rs:402
 msgid "bytes"
 msgstr "字节"
+
+#: src/light/disks.c:32
+msgid "Abre una terminal como administrador en Windows. Sustituye X por la letra de esta unidad."
+msgstr "在 Windows 中以管理员身份打开终端。将 X 替换为此驱动器的盘符。"
+
+#: src/light/disk_dialog.c:22
+msgid "Abrir y copiar archivos."
+msgstr "打开并复制文件。"
+
+#: src/light/disks.c:35
+msgid "Cierra los archivos abiertos. Para comprobar la unidad, primero hay que desmontarla."
+msgstr "请关闭已打开的文件。检查驱动器前，必须先将其卸载。"
+
+#: src/light/disks.c:17
+msgid "Cierra los archivos que tengas abiertos en esta unidad."
+msgstr "请关闭此驱动器上打开的文件。"
+
+#: src/light/disks.c:18
+msgid "Comprobando la unidad…"
+msgstr "正在检查驱动器…"
+
+#: src/light/disks.c:21
+msgid "Comprobar"
+msgstr "检查"
+
+#: src/light/disk_dialog.c:24
+msgid "Crear, modificar y eliminar archivos."
+msgstr "创建、修改和删除文件。"
+
+#: src/light/menu.asm:134
+msgid "Desmontar"
+msgstr "卸载"
+
+#: src/light/disks.c:12
+msgid "Desmontar unidad"
+msgstr "卸载驱动器"
+
+#: src/light/disks.c:36
+msgid "Desmontar y comprobar"
+msgstr "卸载并检查"
+
+#: src/light/disks.c:48
+msgid "El sistema montó la unidad con escritura. Desmóntala antes de continuar."
+msgstr "系统已以可写方式挂载驱动器。请先卸载它再继续。"
+
+#: src/light/disks.c:43
+msgid "El sistema no dispone de una herramienta compatible para esta operación."
+msgstr "系统没有可用于此操作的兼容工具。"
+
+#: src/light/disks.c:14
+msgid "Elige el acceso"
+msgstr "选择访问方式"
+
+#: src/light/disks.c:30
+msgid "En Windows"
+msgstr "在 Windows 中"
+
+#: src/light/disk_dialog.c:25
+msgid "Entiendo que la reparación puede causar pérdida de datos."
+msgstr "我了解修复可能导致数据丢失。"
+
+#: src/light/disk_dialog.c:23
+msgid "Escritura"
+msgstr "写入"
+
+#: src/light/disks.c:23
+msgid "La comprobación básica no detectó errores."
+msgstr "基本检查未发现错误。"
+
+#: src/light/disks.c:20
+msgid "La comprobación no modifica tus archivos."
+msgstr "检查不会修改你的文件。"
+
+#: src/light/disks.c:27
+msgid "La reparación básica reinicia el diario de NTFS. Guarda una copia de tus archivos antes de continuar."
+msgstr "基本修复会重置 NTFS 日志。继续前请备份文件。"
+
+#: src/light/disks.c:28
+msgid "La reparación puede modificar archivos. Guarda una copia antes de continuar."
+msgstr "修复可能会修改文件。继续前请先备份。"
+
+#: src/light/disks.c:44
+msgid "La unidad cambió o se desconectó. Vuelve a seleccionarla."
+msgstr "驱动器已更改或断开连接。请重新选择。"
+
+#: src/light/disks.c:34
+msgid "La unidad está montada."
+msgstr "驱动器已挂载。"
+
+#: src/light/disks.c:47
+msgid "La unidad está protegida contra escritura."
+msgstr "驱动器已设为写保护。"
+
+#: src/light/disk_dialog.c:21
+msgid "Lectura"
+msgstr "读取"
+
+#: src/light/menu.asm:130 src/light/disks.c:39
+msgid "Montar"
+msgstr "挂载"
+
+#: src/light/disks.c:11
+msgid "Montar unidad"
+msgstr "挂载驱动器"
+
+#: src/light/disks.c:24
+msgid "NTFS no indica ninguna revisión pendiente. Esta comprobación básica no descarta otros errores."
+msgstr "NTFS 未提示需要检查。此基本检查不能排除其他错误。"
+
+#: src/light/disks.c:26
+msgid "NTFS tiene una revisión pendiente."
+msgstr "NTFS 有待检查的问题。"
+
+#: src/light/disks.c:41
+msgid "No es seguro reparar esta unidad desde Faro."
+msgstr "在 Faro 中修复此驱动器不安全。"
+
+#: src/light/disks.c:45
+msgid "No se autorizó la operación."
+msgstr "操作未获授权。"
+
+#: src/light/disks.c:22
+msgid "No se necesita reparación."
+msgstr "无需修复。"
+
+#: src/light/disks.c:46
+msgid "No se pudo completar la operación."
+msgstr "无法完成操作。"
+
+#: src/light/disks.c:37
+msgid "No se pudo montar la unidad con escritura."
+msgstr "无法以可写方式挂载驱动器。"
+
+#: src/light/disk_dialog.c:26
+msgid "Procesando…"
+msgstr "正在处理…"
+
+#: src/light/disks.c:42
+msgid "Prueba a abrirla en modo de solo lectura para copiar tus archivos."
+msgstr "请尝试以只读模式打开，以便复制文件。"
+
+#: src/light/disks.c:40
+msgid "Reparación terminada."
+msgstr "修复完成。"
+
+#: src/light/menu.asm:131 src/light/menu.asm:135 src/light/disks.c:29
+msgid "Reparar"
+msgstr "修复"
+
+#: src/light/disks.c:13
+msgid "Reparar unidad"
+msgstr "修复驱动器"
+
+#: src/light/disks.c:31
+msgid "Revisión completa de NTFS en Windows"
+msgstr "在 Windows 中完整检查 NTFS"
+
+#: src/light/disks.c:25
+msgid "Se detectaron errores en el sistema de archivos."
+msgstr "检测到文件系统错误。"
+
+#: src/light/disks.c:19
+msgid "Se necesitan permisos para comprobar la unidad."
+msgstr "检查驱动器需要权限。"
+
+#: src/light/disks.c:15
+msgid "Si hacen falta permisos, el sistema te los pedirá al confirmar."
+msgstr "如需权限，系统会在确认时请求授权。"
+
+#: src/light/disks.c:38
+msgid "Solo lectura"
+msgstr "只读"
+
+#: src/light/disks.c:33
+msgid "chkdsk X: /f"
+msgstr "chkdsk X: /f"

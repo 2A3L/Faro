@@ -6,6 +6,7 @@
 
 ### Interface
 
+- Em **Computador**, o menu de cada disco local permite escolher acesso de leitura ou escrita, desmontar e verificar a unidade. Se a montagem com acesso de escrita falhar, **Reparar** será aberto. O reparo exige confirmação.
 - Com duas ou mais abas, a barra de abas aparece acima da barra de caminho. Quando resta apenas uma aba, a barra de abas fica oculta.
 - Em janelas estreitas com várias abas, a barra de caminho fica à direita de **Locais**, mantendo visível o cabeçalho do painel.
 

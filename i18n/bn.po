@@ -2049,3 +2049,179 @@ msgstr "এই ছবিটি পড়ার অনুমতি আপনা�
 #: visor/src/ffi.rs:143 visor/src/ffi.rs:402
 msgid "bytes"
 msgstr "বাইট"
+
+#: src/light/disks.c:32
+msgid "Abre una terminal como administrador en Windows. Sustituye X por la letra de esta unidad."
+msgstr "Windows-এ অ্যাডমিনিস্ট্রেটর হিসেবে টার্মিনাল খুলুন। X-এর জায়গায় এই ড্রাইভের অক্ষর দিন।"
+
+#: src/light/disk_dialog.c:22
+msgid "Abrir y copiar archivos."
+msgstr "ফাইল খুলুন ও কপি করুন।"
+
+#: src/light/disks.c:35
+msgid "Cierra los archivos abiertos. Para comprobar la unidad, primero hay que desmontarla."
+msgstr "খোলা ফাইলগুলো বন্ধ করুন। ড্রাইভ পরীক্ষা করতে হলে আগে আনমাউন্ট করতে হবে।"
+
+#: src/light/disks.c:17
+msgid "Cierra los archivos que tengas abiertos en esta unidad."
+msgstr "এই ড্রাইভে খোলা ফাইলগুলো বন্ধ করুন।"
+
+#: src/light/disks.c:18
+msgid "Comprobando la unidad…"
+msgstr "ড্রাইভ পরীক্ষা হচ্ছে…"
+
+#: src/light/disks.c:21
+msgid "Comprobar"
+msgstr "পরীক্ষা করুন"
+
+#: src/light/disk_dialog.c:24
+msgid "Crear, modificar y eliminar archivos."
+msgstr "ফাইল তৈরি, পরিবর্তন ও মুছুন।"
+
+#: src/light/menu.asm:134
+msgid "Desmontar"
+msgstr "আনমাউন্ট করুন"
+
+#: src/light/disks.c:12
+msgid "Desmontar unidad"
+msgstr "ড্রাইভ আনমাউন্ট করুন"
+
+#: src/light/disks.c:36
+msgid "Desmontar y comprobar"
+msgstr "আনমাউন্ট করে পরীক্ষা করুন"
+
+#: src/light/disks.c:48
+msgid "El sistema montó la unidad con escritura. Desmóntala antes de continuar."
+msgstr "সিস্টেম ড্রাইভটি লেখার সুবিধাসহ মাউন্ট করেছে। এগোনোর আগে আনমাউন্ট করুন।"
+
+#: src/light/disks.c:43
+msgid "El sistema no dispone de una herramienta compatible para esta operación."
+msgstr "এই কাজের জন্য সিস্টেমে কোনো উপযুক্ত টুল নেই।"
+
+#: src/light/disks.c:14
+msgid "Elige el acceso"
+msgstr "অ্যাক্সেস বেছে নিন"
+
+#: src/light/disks.c:30
+msgid "En Windows"
+msgstr "Windows-এ"
+
+#: src/light/disk_dialog.c:25
+msgid "Entiendo que la reparación puede causar pérdida de datos."
+msgstr "আমি বুঝি, মেরামতের ফলে ডেটা হারাতে পারে।"
+
+#: src/light/disk_dialog.c:23
+msgid "Escritura"
+msgstr "লেখা"
+
+#: src/light/disks.c:23
+msgid "La comprobación básica no detectó errores."
+msgstr "প্রাথমিক পরীক্ষায় কোনো ত্রুটি পাওয়া যায়নি।"
+
+#: src/light/disks.c:20
+msgid "La comprobación no modifica tus archivos."
+msgstr "পরীক্ষায় আপনার ফাইল বদলাবে না।"
+
+#: src/light/disks.c:27
+msgid "La reparación básica reinicia el diario de NTFS. Guarda una copia de tus archivos antes de continuar."
+msgstr "প্রাথমিক মেরামতে NTFS জার্নাল রিসেট হয়। এগোনোর আগে ফাইলের ব্যাকআপ নিন।"
+
+#: src/light/disks.c:28
+msgid "La reparación puede modificar archivos. Guarda una copia antes de continuar."
+msgstr "মেরামতে ফাইল বদলে যেতে পারে। এগোনোর আগে ব্যাকআপ নিন।"
+
+#: src/light/disks.c:44
+msgid "La unidad cambió o se desconectó. Vuelve a seleccionarla."
+msgstr "ড্রাইভ বদলেছে বা সংযোগ বিচ্ছিন্ন হয়েছে। আবার নির্বাচন করুন।"
+
+#: src/light/disks.c:34
+msgid "La unidad está montada."
+msgstr "ড্রাইভটি মাউন্ট করা আছে।"
+
+#: src/light/disks.c:47
+msgid "La unidad está protegida contra escritura."
+msgstr "ড্রাইভটি লেখার-সুরক্ষিত।"
+
+#: src/light/disk_dialog.c:21
+msgid "Lectura"
+msgstr "পড়া"
+
+#: src/light/menu.asm:130 src/light/disks.c:39
+msgid "Montar"
+msgstr "মাউন্ট করুন"
+
+#: src/light/disks.c:11
+msgid "Montar unidad"
+msgstr "ড্রাইভ মাউন্ট করুন"
+
+#: src/light/disks.c:24
+msgid "NTFS no indica ninguna revisión pendiente. Esta comprobación básica no descarta otros errores."
+msgstr "NTFS-এ পরীক্ষার কোনো অপেক্ষমাণ অনুরোধ নেই। এই প্রাথমিক পরীক্ষায় অন্য ত্রুটি নেই বলে নিশ্চিত হওয়া যায় না।"
+
+#: src/light/disks.c:26
+msgid "NTFS tiene una revisión pendiente."
+msgstr "NTFS পরীক্ষা করা বাকি আছে।"
+
+#: src/light/disks.c:41
+msgid "No es seguro reparar esta unidad desde Faro."
+msgstr "Faro থেকে এই ড্রাইভ মেরামত করা নিরাপদ নয়।"
+
+#: src/light/disks.c:45
+msgid "No se autorizó la operación."
+msgstr "কাজটির অনুমতি দেওয়া হয়নি।"
+
+#: src/light/disks.c:22
+msgid "No se necesita reparación."
+msgstr "মেরামতের দরকার নেই।"
+
+#: src/light/disks.c:46
+msgid "No se pudo completar la operación."
+msgstr "কাজটি সম্পন্ন করা যায়নি।"
+
+#: src/light/disks.c:37
+msgid "No se pudo montar la unidad con escritura."
+msgstr "ড্রাইভটি লেখার সুবিধাসহ মাউন্ট করা যায়নি।"
+
+#: src/light/disk_dialog.c:26
+msgid "Procesando…"
+msgstr "প্রক্রিয়া চলছে…"
+
+#: src/light/disks.c:42
+msgid "Prueba a abrirla en modo de solo lectura para copiar tus archivos."
+msgstr "ফাইল কপি করতে শুধু-পড়া মোডে খোলার চেষ্টা করুন।"
+
+#: src/light/disks.c:40
+msgid "Reparación terminada."
+msgstr "মেরামত শেষ হয়েছে।"
+
+#: src/light/menu.asm:131 src/light/menu.asm:135 src/light/disks.c:29
+msgid "Reparar"
+msgstr "মেরামত করুন"
+
+#: src/light/disks.c:13
+msgid "Reparar unidad"
+msgstr "ড্রাইভ মেরামত করুন"
+
+#: src/light/disks.c:31
+msgid "Revisión completa de NTFS en Windows"
+msgstr "Windows-এ NTFS-এর পূর্ণ পরীক্ষা"
+
+#: src/light/disks.c:25
+msgid "Se detectaron errores en el sistema de archivos."
+msgstr "ফাইল সিস্টেমে ত্রুটি পাওয়া গেছে।"
+
+#: src/light/disks.c:19
+msgid "Se necesitan permisos para comprobar la unidad."
+msgstr "ড্রাইভ পরীক্ষা করতে অনুমতি লাগবে।"
+
+#: src/light/disks.c:15
+msgid "Si hacen falta permisos, el sistema te los pedirá al confirmar."
+msgstr "অনুমতি লাগলে নিশ্চিত করার সময় সিস্টেম তা চাইবে।"
+
+#: src/light/disks.c:38
+msgid "Solo lectura"
+msgstr "শুধু পড়া"
+
+#: src/light/disks.c:33
+msgid "chkdsk X: /f"
+msgstr "chkdsk X: /f"

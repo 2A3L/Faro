@@ -60,7 +60,7 @@ env HOME="$qa/home" XDG_CONFIG_HOME="$qa/config" XDG_DATA_HOME="$qa/data" XDG_CA
 | `tests/i18n.py` | 模板与可执行文件中的文本一致；每种语言都翻译了全部文本，格式占位符和按键名称相同，并通过 `msgfmt --check`。十种语言的桌面条目。 |
 | `tests/language.py` | 从菜单更改语言、保存配置和重启、精确恢复为西班牙语、拒绝链接和未知内容，以及按 `LANG` 和 `LANGUAGE` 选择语言。 |
 | `tests/context.py` | 从项目菜单和背景菜单启动 Code 和 Konsole、字面路径、多选以及本地回收站，且不启动其他应用。 |
-| `tests/volumes.py` | 从**计算机**挂载，且不修改本机设备。 |
+| `tests/volumes.py` | 使用模拟设备测试磁盘菜单、挂载权限、卸载、检查和修复确认。 |
 | `tests/gallery.py` | 文件夹菜单、图片筛选、层数上限、子文件夹中的查看器和回收站、Esc、Ctrl+G、导航时结束，以及从图库、搜索和链接处使用**打开所在位置**。 |
 | `tests/viewer.py` 和 `make test-visor` | EXIF 方向、朝指针缩放、浏览、动画 GIF、隔离格式、链接、回收站、重命名、全屏和预览。 |
 | `tests/open.py` | 私有会话中的测试关联、精确路径和按 SHA-256 核对内容，包括字面空格和百分号。 |
@@ -101,4 +101,5 @@ python3 -B tests/bench_light.py build/faro build/faro-gtk --rondas 6
 - [inspector.asm](../../src/light/inspector.asm) 和 [preview.asm](../../src/light/preview.asm) 显示详细信息、文本和缩略图。
 - [actions.asm](../../src/light/actions.asm) 准备由[通用引擎](../../src/fs.asm)执行的操作。
 - [sidebar.asm](../../src/light/sidebar.asm) 和 [favorites.asm](../../src/light/favorites.asm) 管理快捷入口、磁盘和可用空间。
+- [disks.c](../../src/light/disks.c) 协调[对话框](../../src/light/disk_dialog.c)和[磁盘操作](../../src/light/disk_ops.c)。`GTask` 会查询 UDisks2，并检查设备身份和挂载模式。Polkit 负责授权。
 - [assets/icons](../../assets/icons) 和 [assets/ui](../../assets/ui) 包含原创图标。旧的 GTK 界面保留其[描述](../../assets/window.ui)和[样式](../../assets/faro.css)。

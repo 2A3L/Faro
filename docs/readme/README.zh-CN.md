@@ -2,7 +2,7 @@
 
 # Faro 1.0.1
 
-面向 Linux x86-64 的文件管理器，用 NASM 汇编编写，同一个可执行文件中内置一个用 Rust 编写的图片查看器。打开包含 10,000 个文件的文件夹约需 70 ms，占用约 20 MiB 内存。它具有标签页、双窗格、包含子文件夹的图片图库、内置查看器、子文件夹搜索和撤销功能。
+面向 Linux x86-64 的文件管理器，用 NASM 汇编编写，含 C 语言磁盘管理和 Rust 图片查看器，均集成在同一个可执行文件中。打开包含 10,000 个文件的文件夹约需 70 ms，占用约 20 MiB 内存。它具有标签页、双窗格、包含子文件夹的图片图库、内置查看器、子文件夹搜索和撤销功能。
 
 其界面（即“轻量客户端”）使用 SDL3 处理窗口和输入，使用 Cairo 绘图，使用 Pango 排版文字。它通过共享内存在原生 Wayland 上运行，在 X11 上则使用 CPU 表面运行。文件关联、卷和回收站由 GIO 负责。
 
@@ -28,7 +28,7 @@
 - 在[查看器](../guia/guia.zh-CN.md#查看图片)中查看照片，支持缩放、旋转和全屏，或在[图库](../guia/guia.zh-CN.md#图库)中一起查看，并可限定子文件夹层数。
 - 筛选文件夹或[在子文件夹中搜索](../guia/guia.zh-CN.md#搜索与个性化)，不区分大小写和重音符号，还可通过输入首字母跳转到某个文件。
 - 复制、移动、重命名和移到回收站，支持进度显示、取消和[撤销](../guia/guia.zh-CN.md#传输与撤销)。通过拖放和剪贴板与其他应用交换文件。
-- 在[访问记录](../guia/guia.zh-CN.md#访问记录)和[最近](../guia/guia.zh-CN.md#访问记录)中查看你把时间花在哪里，保存[快捷方式](../guia/guia.zh-CN.md#快捷方式)和收藏夹，并从**计算机**挂载磁盘。
+- 在[访问记录](../guia/guia.zh-CN.md#访问记录)和[最近](../guia/guia.zh-CN.md#访问记录)中查看你把时间花在哪里，保存[快捷方式](../guia/guia.zh-CN.md#快捷方式)和收藏夹，并从**计算机**[挂载、卸载和修复磁盘](../guia/guia.zh-CN.md#磁盘)。
 - 选择浅色或深色主题、四种强调色、三种密度和五种图标大小。所有操作也都可以用[键盘](../guia/guia.zh-CN.md#键盘与鼠标)完成。
 - 以全球使用人数最多的十种[语言](../guia/guia.zh-CN.md#语言)中的任意一种使用 Faro。它以系统语言启动，并可从菜单中更改。
 
@@ -61,13 +61,14 @@ Faro 1.0、PCManFM 1.4.0、Thunar 4.20.10 和 Dolphin 26.08.3 于 2026 年 12 �
 
 ## 编译与安装
 
-在 CachyOS 和 Arch 上需要 NASM、Make、用于链接的 GCC、带 Cargo 的 Rust ≥ 1.85、pkgconf、SDL3 ≥ 3.2、wayland-client ≥ 1.24、libX11、Cairo、Pango、GLib/GIO ≥ 2.72、SQLite ≥ 3.38 和 GdkPixbuf。librsvg 的 `rsvg-convert` 命令在编译时将图标转换为 PNG。资源内嵌在可执行文件中。首次编译会下载 `visor/Cargo.lock` 中锁定的 Rust 库。Python 仅用于测试。拖放到子文件夹以及操作搜索结果中的下级项目时使用 `openat2`。如果内核不允许受限路径解析，则拒绝该操作。
+在 CachyOS 和 Arch 上需要 NASM、Make、GCC、带 Cargo 的 Rust ≥ 1.85、pkgconf、SDL3 ≥ 3.2、wayland-client ≥ 1.24、libX11、Cairo、Pango、GLib/GIO ≥ 2.72、SQLite ≥ 3.38 和 GdkPixbuf。librsvg 的 `rsvg-convert` 命令在编译时将图标转换为 PNG。资源内嵌在可执行文件中。首次编译会下载 `visor/Cargo.lock` 中锁定的 Rust 库。Python 用于生成语言目录和运行测试。拖放到子文件夹以及操作搜索结果中的下级项目时使用 `openat2`。如果内核不允许受限路径解析，则拒绝该操作。
 
 ```sh
 make -j
 ./build/faro .
 make install
 ```
+磁盘菜单使用 UDisks2 和桌面环境的 Polkit 授权代理。检查和修复 NTFS 需要 `ntfs-3g` 工具。
 
 隔离格式的缩略图和查看器需要 `bubblewrap` 和带 librsvg 的 `ffmpeg`；PDF 需要 Poppler 的 `pdftoppm`。缺少它们时，这些文件显示为图标，查看器会提示无法打开。
 

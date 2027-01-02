@@ -6,6 +6,7 @@
 
 ### Interfaz
 
+- En **Equipo**, el menú de cada disco local permite elegir el acceso de lectura o escritura, desmontar y comprobar la unidad. Si falla el montaje con escritura, se abre **Reparar**. Reparar exige confirmación.
 - Con dos o más pestañas, la barra de pestañas aparece encima de la barra de ruta. Cuando solo queda una, la barra de pestañas se oculta.
 - En ventanas estrechas con varias pestañas, la barra de ruta queda a la derecha de **Lugares** y deja visible el encabezado del panel.
 

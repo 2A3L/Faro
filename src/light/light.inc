@@ -89,12 +89,20 @@ endstruc
 %define VISIT_RECENT 3
 %define SIDE_BASE   100
 %define FAV_REMOVE  300
+%define FAVORITES_START 12
+%define VOLUMES_START   (FAVORITES_START + 64)
+%define ROW_LIMIT       (FAV_REMOVE - SIDE_BASE)
 ; «Abrir ubicación» del menú de un elemento. Queda por encima de los
 ; identificadores de la barra lateral (SIDE_BASE .. FAV_REMOVE + 63).
 %define REVEAL_ITEM 400
 ; Idiomas (i18n.asm). Los índices siguen el orden del menú Idioma.
 %define LANG_MENU   401
 %define MENU_LANG   402
+%define MENU_DISK_MOUNT   403
+%define MENU_DISK_MOUNTED 404
+%define DISK_MOUNT   405
+%define DISK_UNMOUNT 406
+%define DISK_REPAIR  407
 %define LANG_BASE   410          ; LANG_BASE + índice, hasta LANG_BASE + 9
 %define LANGUAGES   10
 %define ENGLISH     0

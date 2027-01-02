@@ -2,7 +2,7 @@
 
 # Faro 1.0.1
 
-Explorador de archivos para Linux x86-64, escrito en ensamblador NASM, con un visor de imágenes en Rust en el mismo ejecutable. Abre una carpeta de 10.000 archivos en unos 70 ms y ocupa unos 20 MiB de memoria. Tiene pestañas, doble panel, galería de imágenes con subcarpetas, visor integrado, búsqueda en subcarpetas y deshacer.
+Explorador de archivos para Linux x86-64, escrito en ensamblador NASM, con gestión de discos en C y un visor de imágenes en Rust en el mismo ejecutable. Abre una carpeta de 10.000 archivos en unos 70 ms y ocupa unos 20 MiB de memoria. Tiene pestañas, doble panel, galería de imágenes con subcarpetas, visor integrado, búsqueda en subcarpetas y deshacer.
 
 La interfaz, el «cliente ligero», usa SDL3 para la ventana y la entrada, Cairo para el dibujo y Pango para el texto. Funciona en Wayland nativo, mediante memoria compartida, y en X11 con una superficie de CPU. GIO se ocupa de las asociaciones de archivos, los volúmenes y la papelera.
 
@@ -28,7 +28,7 @@ La interfaz, el «cliente ligero», usa SDL3 para la ventana y la entrada, Cairo
 - Ver las fotos en el [visor](docs/guia/guia.md#ver-imágenes), con zoom, giro y pantalla completa, o todas juntas en la [galería](docs/guia/guia.md#galería-de-imágenes), con un tope de subcarpetas.
 - Filtrar la carpeta o [buscar en subcarpetas](docs/guia/guia.md#buscar-y-personalizar) sin distinguir mayúsculas ni tildes, y saltar a un archivo escribiendo su inicial.
 - Copiar, mover, renombrar y enviar a la papelera, con progreso, cancelación y [deshacer](docs/guia/guia.md#transferencias-y-deshacer). Intercambiar archivos con otras aplicaciones mediante arrastre y portapapeles.
-- Consultar dónde pasas el tiempo en [Visitas](docs/guia/guia.md#visitas) y [Recientes](docs/guia/guia.md#visitas), guardar [accesos directos](docs/guia/guia.md#accesos-directos) y favoritos, y montar discos desde **Equipo**.
+- Consultar dónde pasas el tiempo en [Visitas](docs/guia/guia.md#visitas) y [Recientes](docs/guia/guia.md#visitas), guardar [accesos directos](docs/guia/guia.md#accesos-directos) y favoritos, y [montar, desmontar y reparar discos](docs/guia/guia.md#discos) desde **Equipo**.
 - Elegir tema claro u oscuro, cuatro colores de acento, tres densidades y cinco tamaños de iconos. Todo se maneja también con el [teclado](docs/guia/guia.md#teclado-y-ratón).
 - Usar Faro en cualquiera de los diez [idiomas](docs/guia/guia.md#idiomas) más hablados del mundo. Arranca en el idioma del sistema y se cambia desde el menú.
 
@@ -61,13 +61,15 @@ Faro 1.0, PCManFM 1.4.0, Thunar 4.20.10 y Dolphin 26.08.3 se midieron en el mism
 
 ## Compilar e instalar
 
-En CachyOS y Arch se necesitan NASM, Make, GCC para el enlace, Rust ≥ 1.85 con Cargo, pkgconf, SDL3 ≥ 3.2, wayland-client ≥ 1.24, libX11, Cairo, Pango, GLib/GIO ≥ 2.72, SQLite ≥ 3.38 y GdkPixbuf. El comando `rsvg-convert` de librsvg convierte los iconos en PNG al compilar. El ejecutable lleva los recursos incorporados. La primera compilación descarga las bibliotecas de Rust fijadas en `visor/Cargo.lock`. Python solo participa en las pruebas. Para soltar en subcarpetas y operar sobre descendientes de una búsqueda se usa `openat2`. Si el núcleo no permite la resolución restringida, la operación se rechaza.
+En CachyOS y Arch se necesitan NASM, Make, GCC, Rust ≥ 1.85 con Cargo, pkgconf, SDL3 ≥ 3.2, wayland-client ≥ 1.24, libX11, Cairo, Pango, GLib/GIO ≥ 2.72, SQLite ≥ 3.38 y GdkPixbuf. El comando `rsvg-convert` de librsvg convierte los iconos en PNG al compilar. El ejecutable lleva los recursos incorporados. La primera compilación descarga las bibliotecas de Rust fijadas en `visor/Cargo.lock`. Python genera los catálogos de idiomas y ejecuta las pruebas. Para soltar en subcarpetas y operar sobre descendientes de una búsqueda se usa `openat2`. Si el núcleo no permite la resolución restringida, la operación se rechaza.
 
 ```sh
 make -j
 ./build/faro .
 make install
 ```
+
+El menú de discos usa UDisks2 y el agente de autorización de Polkit del escritorio. Para comprobar y reparar NTFS se necesitan las utilidades de `ntfs-3g`.
 
 Para las miniaturas y el visor de los formatos aislados hacen falta `bubblewrap` y `ffmpeg` con librsvg; para los PDF, `pdftoppm` de Poppler. Sin ellos, esos archivos se muestran con su icono y el visor avisa de que no puede abrirlos.
 
