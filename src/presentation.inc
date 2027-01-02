@@ -379,7 +379,7 @@ func help_dialog
     finish
 
 section .rodata
-app_version: db "1.0.1  ·  NASM x86-64  /  GTK 4",0
+app_version: db "1.1.0  ·  NASM x86-64  /  GTK 4",0
 help_text:
     db "Ctrl + L    Editar la ruta",10
     db "Ctrl + F    Filtrar esta carpeta",10

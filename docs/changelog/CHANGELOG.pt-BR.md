@@ -2,7 +2,7 @@
 
 # Mudanças
 
-## Não publicado
+## 1.1.0 · 1 de janeiro de 2027
 
 ### Interface
 

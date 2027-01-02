@@ -2,7 +2,7 @@
 
 # Perubahan
 
-## Belum dirilis
+## 1.1.0 · 1 Januari 2027
 
 ### Antarmuka
 

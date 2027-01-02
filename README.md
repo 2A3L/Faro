@@ -1,6 +1,6 @@
 [English](docs/readme/README.en.md) · [中文](docs/readme/README.zh-CN.md) · [हिन्दी](docs/readme/README.hi.md) · **Español** · [العربية](docs/readme/README.ar.md) · [Français](docs/readme/README.fr.md) · [বাংলা](docs/readme/README.bn.md) · [Português](docs/readme/README.pt-BR.md) · [Русский](docs/readme/README.ru.md) · [Bahasa Indonesia](docs/readme/README.id.md)
 
-# Faro 1.0.1
+# Faro 1.1.0
 
 Explorador de archivos para Linux x86-64, escrito en ensamblador NASM, con gestión de discos en C y un visor de imágenes en Rust en el mismo ejecutable. Abre una carpeta de 10.000 archivos en unos 70 ms y ocupa unos 20 MiB de memoria. Tiene pestañas, doble panel, galería de imágenes con subcarpetas, visor integrado, búsqueda en subcarpetas y deshacer.
 
@@ -8,7 +8,7 @@ La interfaz, el «cliente ligero», usa SDL3 para la ventana y la entrada, Cairo
 
 ![Faro en cifras: ejecutable de 4,9 MB, abre 10.000 archivos en 73 ms, lee más de 20 formatos de imagen y carga 55 bibliotecas, frente a 84 de PCManFM, 91 de Thunar y 273 de Dolphin](docs/infografias/resumen.gif)
 
-**Contenido:** [Por qué Faro](#por-qué-faro) · [Qué puedes hacer](#qué-puedes-hacer) · [Formatos](#formatos) · [Consumo medido](#consumo-medido) · [Compilar e instalar](#compilar-e-instalar) · [Documentación](#documentación)
+**Contenido:** [Por qué Faro](#por-qué-faro) · [Qué puedes hacer](#qué-puedes-hacer) · [Formatos](#formatos) · [Consumo medido](#consumo-medido) · [Compilar e instalar](#compilar-e-instalar) · [Versionado](#versionado) · [Documentación](#documentación)
 
 ## Por qué Faro
 
@@ -76,6 +76,16 @@ Para las miniaturas y el visor de los formatos aislados hacen falta `bubblewrap`
 La instalación por usuario reemplaza el ejecutable de `~/.local/bin/faro` y actualiza la entrada de menú y su icono. No modifica la aplicación predeterminada ni el archivo de favoritos. Si había ventanas abiertas, inicia otra para usar el ejecutable nuevo. `make uninstall` retira los tres archivos instalados y conserva los favoritos.
 
 Para que otras aplicaciones de KDE abran las carpetas con Faro y usen su selector de archivos, consulta la [integración con KDE](docs/desarrollo/desarrollo.md#integración-de-faro-con-el-escritorio-kde).
+
+## Versionado
+
+Faro usa el formato `X.Y.Z`. Cada número indica el alcance de la entrega.
+
+- **`X` · Arquitectura o sistema.** Sube cuando cambia la arquitectura de Faro o el sistema en que se basa. `Y` y `Z` vuelven a cero.
+- **`X.Y` · Funciones.** Sube `Y` al añadir una función. `Z` vuelve a cero.
+- **`X.Y.Z` · Mantenimiento.** Sube `Z` para cambios de documentación, organización, correcciones menores y otros ajustes sin funciones nuevas.
+
+Por ejemplo, el menú de discos es una función nueva y lleva Faro de `1.0.1` a `1.1.0`. Una entrega posterior dedicada a la documentación sería `1.1.1`.
 
 ## Documentación
 

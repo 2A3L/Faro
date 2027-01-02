@@ -2,7 +2,7 @@
 
 # Cambios
 
-## Sin publicar
+## 1.1.0 · 1 de enero de 2027
 
 ### Interfaz
 
@@ -12,6 +12,7 @@
 
 ### Documentación
 
+- El README explica el [versionado de Faro](../../README.md#versionado).
 - El README enlaza la [guía de uso](../guia/guia.md) y la [guía de desarrollo](../desarrollo/desarrollo.md). Las instrucciones para integrar Faro con KDE están ahora en los diez idiomas.
 - Las mediciones de Faro 0.2.x, antes repartidas entre `dolphin.md` y `rendimiento.md`, se reúnen en un [historial](../rendimiento/historial.md) separado de la [comparativa de Faro 1.0](../rendimiento/comparativa.md).
 - Los README traducidos están en `docs/readme/` y los registros de cambios en `docs/changelog/`.
