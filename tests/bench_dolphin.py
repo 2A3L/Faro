@@ -88,7 +88,8 @@ def trial(screen, name, exe, digest, folder, reference=None, shot=None):
             elapsed = round(1000 * (time.monotonic() - proc.start), 2)
             startup_cpu = proc.cpu()
         current, resized = window(proc, name)
-        process = Path(f"/proc/{proc.pid}")
+        main = proc.main()
+        process = Path(f"/proc/{main}")
         binary = (process / "exe").read_bytes()
         # Un lanzador de guion deja el intérprete como exe: solo se comprueban los ELF.
         if Path(exe).read_bytes()[:4] == b"\x7fELF":
@@ -104,8 +105,8 @@ def trial(screen, name, exe, digest, folder, reference=None, shot=None):
         t0 = time.monotonic()
         samples = []
         for _ in range(3):
-            own = memory(proc.pid)
-            _, group, names = pss(proc.cgroup, proc.pid, proc.shared)
+            own = memory(proc.main())
+            _, group, names = pss(proc.cgroup, proc.main(), proc.shared)
             samples.append({**own, "pss_grupo_MiB": group})
             time.sleep(0.5)
         idle = proc.cpu() - before

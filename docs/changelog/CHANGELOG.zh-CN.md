@@ -11,7 +11,8 @@
 
 ### 文档与测试
 
-- [对比文档](../rendimiento/comparativa.zh-CN.md#复制日常使用与-rustyfiles--2027-年-1-月-2-日)新增了复制、包含 1,000 和 100,000 个文件的文件夹、日常使用以及 rustyfiles。
+- [对比文档](../rendimiento/comparativa.zh-CN.md)新增了复制、包含 1,000 和 100,000 个文件的文件夹、日常使用以及 rustyfiles。
+- 对比文档现在用相同的测试和相同的方法测量五款文件管理器（Faro、PCManFM、Thunar、Dolphin 和 rustyfiles），并指出 Faro 未胜出之处。
 - 指南注明了子文件夹搜索的 100,000 个条目上限。
 - 新的测量：`tests/bench_copia.py`、`tests/bench_uso.py` 和 `tests/bench_rustyfiles.py`。
 

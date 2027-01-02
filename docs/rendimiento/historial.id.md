@@ -2,7 +2,7 @@
 
 # Pengukuran sebelumnya · Faro 0.2.x
 
-Pengukuran tanggal 12 Desember 2026, sebelum [perbandingan Faro 1.0](comparativa.id.md). Disimpan sebagai catatan; angka terkini ada di perbandingan tersebut. Pengukuran ini menggunakan metode yang berbeda dari metode saat ini, yang dijelaskan di [Cara pengukuran](comparativa.id.md#cara-pengukuran), sehingga angka-angkanya tidak dapat dibandingkan dengan angka Faro 1.0.
+Pengukuran tanggal 12 Desember 2026, sebelum [perbandingan saat ini](comparativa.id.md). Disimpan sebagai catatan; angka terkini ada di perbandingan tersebut. Pengukuran ini menggunakan metode yang berbeda dari metode saat ini, yang dijelaskan di [Cara pengukuran](comparativa.id.md#cara-pengukuran), sehingga angka-angkanya tidak dapat dibandingkan dengan angka di perbandingan tersebut.
 
 ## Faro dan Dolphin di komputer yang sama
 

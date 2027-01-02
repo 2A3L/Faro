@@ -3,7 +3,8 @@
 
 Uso: python3 -B tests/bench_rustyfiles.py build/faro CARPETA_APPIMAGE [--rondas 3]
 
-CARPETA_APPIMAGE es el squashfs-root que deja «--appimage-extract». rustyfiles
+CARPETA_APPIMAGE es el squashfs-root que deja «--appimage-extract», ejecutado dentro de bubblewrap
+(ver docs/rendimiento/comparativa.md). rustyfiles
 corre dentro de bubblewrap, sin red y con una carpeta personal desechable.
 Sin GPU dibuja con llvmpipe, que le cuesta tiempo y memoria.
 """
@@ -26,10 +27,11 @@ AREA = (0, 0, 1440, 960)
 def sandbox(appdir, work, folder):
     links = [a for name, target in (("/lib", "usr/lib"), ("/lib64", "usr/lib"), ("/bin", "usr/bin"))
              for a in ("--symlink", target, name)]
+    socket = "/tmp/.X11-unix/X" + os.environ["DISPLAY"].rpartition(":")[2].split(".")[0]
     return ["bwrap", "--ro-bind", "/usr", "/usr", *links, "--ro-bind", "/etc", "/etc",
             "--ro-bind", str(appdir), "/app", "--proc", "/proc", "--dev", "/dev",
             "--tmpfs", "/tmp", "--bind", str(work), str(work),
-            "--ro-bind", "/tmp/.X11-unix", "/tmp/.X11-unix",
+            "--ro-bind", socket, socket,
             "--ro-bind", os.environ["XAUTHORITY"], "/tmp/xauth",
             "--setenv", "XAUTHORITY", "/tmp/xauth", "--unshare-all", "--die-with-parent",
             "/app/usr/bin/rustyfiles", str(folder)]

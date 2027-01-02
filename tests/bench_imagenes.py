@@ -89,13 +89,14 @@ def trial(screen, app, exe, folder, profile, shots):
                 changed = now                     # aún sin miniaturas: seguir esperando
             time.sleep(0.02)
         done = round((changed - start) * 1000)
-        cpu_done, (own, total, _) = proc.cpu(), pss(proc.cgroup, proc.pid, proc.shared)
+        main = proc.main()
+        cpu_done, (own, total, _) = proc.cpu(), pss(proc.cgroup, main, proc.shared)
         Image.frombytes("RGB", (w, h), frame, "raw", "BGRX").save(shots / f"{app}-{profile.name}.png")
         time.sleep(max(0.0, start + LATE - time.monotonic()))
-        late_own, late_total, names = pss(proc.cgroup, proc.pid, proc.shared)
-        status = Path(f"/proc/{proc.pid}/status").read_text()
+        late_own, late_total, names = pss(proc.cgroup, main, proc.shared)
+        status = Path(f"/proc/{main}/status").read_text()
         threads = int(next(l.split()[1] for l in status.splitlines() if l.startswith("Threads:")))
-        libs = {l.split()[-1] for l in Path(f"/proc/{proc.pid}/maps").read_text().splitlines()
+        libs = {l.split()[-1] for l in Path(f"/proc/{main}/maps").read_text().splitlines()
                 if ".so" in l.split()[-1]}
         return {"geometria": f"{w}x{h}", "redimensionada": str(resized), "miniaturas": count,
                 "completo_ms": done, "cpu_completo_ms": cpu_done, "pss_MiB": own,

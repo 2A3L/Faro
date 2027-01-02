@@ -67,7 +67,7 @@ env HOME="$qa/home" XDG_CONFIG_HOME="$qa/config" XDG_DATA_HOME="$qa/data" XDG_CA
 
 ### Mengukur konsumsi dan respons
 
-[Faro 1.0 dibandingkan PCManFM, Thunar, dan Dolphin](../rendimiento/comparativa.id.md) · [Perbandingan Faro 0.2.1 dan 0.2.2 dengan Dolphin](../rendimiento/historial.id.md#faro-dan-dolphin-di-komputer-yang-sama) · [Pengukuran Faro 0.2.1 dan migrasi](../rendimiento/historial.id.md#kinerja-faro--12-desember-2026).
+[Faro dibandingkan PCManFM, Thunar, Dolphin, dan rustyfiles](../rendimiento/comparativa.id.md) · [Perbandingan Faro 0.2.1 dan 0.2.2 dengan Dolphin](../rendimiento/historial.id.md#faro-dan-dolphin-di-komputer-yang-sama) · [Pengukuran Faro 0.2.1 dan migrasi](../rendimiento/historial.id.md#kinerja-faro--12-desember-2026).
 
 Diperlukan Tesseract dengan bahasa Spanyol. `make bench` mengukur klien ringan. Untuk membandingkan dengan GTK dan dengan variannya tanpa GL/Vulkan, jalankan kedua kompilasi dan selang-selingkan urutan keenam putaran.
 
@@ -78,7 +78,7 @@ python3 -B tests/bench_light.py build/faro build/faro-gtk --rondas 6
 
 Untuk membandingkan dengan pengelola berkas lain, `tests/bench_dolphin.py` mengukur pembukaan folder dan `tests/bench_imagenes.py` mengukur miniatur 48 foto, dibandingkan Dolphin atau pengelola berkas yang Anda tentukan dengan `--app Nombre=ruta`. `make infografias` membuat ulang GIF di `docs/infografias` dari angka di `tools/infografias/datos.json`; memerlukan `rsvg-convert` dan `ffmpeg`.
 
-`tests/bench_copia.py` mengukur penyalinan dan tong sampah dibandingkan `cp` dan `gio`, `tests/bench_uso.py` mengukur pengguliran, tab, pratinjau, pencarian, dan folder yang berubah, dan `tests/bench_rustyfiles.py` membandingkan pembukaan dan penyalinan dengan rustyfiles. Hasil dan cara mengulanginya ada di [perbandingan](../rendimiento/comparativa.id.md#penyalinan-penggunaan-sehari-hari-dan-rustyfiles--2-januari-2027).
+`tests/bench_copia_ventana.py` mengukur penyalinan dari jendela setiap pengelola berkas, `tests/bench_uso.py` mengukur pengguliran, tab, pratinjau, pencarian, dan folder yang berubah, dan `tests/bench_copia.py` mengukur penyalinan dan tong sampah dibandingkan `cp` dan `gio`. `tests/bench_rustyfiles.py` membandingkan pembukaan dan penyalinan hanya dengan rustyfiles. Hasil dan cara mengulanginya ada di [perbandingan](../rendimiento/comparativa.id.md#cara-mengulanginya).
 
 Setiap proses memakai profil baru di Xvfb, jendela 1170 × 744 yang sama, dan folder sementara berisi 100 dan 10.000 berkas. Penghitung waktu membedakan nama pertama yang terlihat dari saat terlihatnya dua nama pertama yang terurut dan jumlah total yang tepat. Kalibrasi dengan OCR dilakukan di luar selang waktu. Memori RSS dan PSS proporsional berasal dari `/proc/PID/smaps_rollup` milik proses jendela. Terhadap pengelola berkas lain, proses yang dijalankan masing-masing juga dijumlahkan, dan layanan yang biasanya sudah berjalan di desktop dijalankan sebelum penghitung waktu ([metode](../rendimiento/comparativa.id.md)). Pengujian membiarkan tembolok sistem utuh. Hasilnya bergantung pada pustaka bersama, ukuran jendela, dan beban komputer. Desktop Wayland dan penyimpanan dalam keadaan dingin dievaluasi terpisah.
 

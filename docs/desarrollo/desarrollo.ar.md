@@ -67,7 +67,7 @@ env HOME="$qa/home" XDG_CONFIG_HOME="$qa/config" XDG_DATA_HOME="$qa/data" XDG_CA
 
 ### قياس الاستهلاك والاستجابة
 
-‏[Faro 1.0 مقابل PCManFM وThunar وDolphin](../rendimiento/comparativa.ar.md) · [مقارنة Faro 0.2.1 و0.2.2 مع Dolphin](../rendimiento/historial.ar.md#faro-وdolphin-على-الجهاز-نفسه) · [قياسات Faro 0.2.1 وعملية الترحيل](../rendimiento/historial.ar.md#أداء-faro--12-ديسمبر-2026).
+‏[Faro مقابل PCManFM وThunar وDolphin وrustyfiles](../rendimiento/comparativa.ar.md) · [مقارنة Faro 0.2.1 و0.2.2 مع Dolphin](../rendimiento/historial.ar.md#faro-وdolphin-على-الجهاز-نفسه) · [قياسات Faro 0.2.1 وعملية الترحيل](../rendimiento/historial.ar.md#أداء-faro--12-ديسمبر-2026).
 
 يلزم Tesseract مع اللغة الإسبانية. يقيس `make bench` العميل الخفيف. للمقارنة مع GTK ومع نسخته دون GL/Vulkan، شغّل كلتا النسختين المبنيتين وبدّل ترتيب الجولات الست.
 
@@ -78,7 +78,7 @@ python3 -B tests/bench_light.py build/faro build/faro-gtk --rondas 6
 
 للمقارنة مع مديري ملفات آخرين، يقيس `tests/bench_dolphin.py` فتح المجلدات و`tests/bench_imagenes.py` مصغّرات 48 صورة، مقابل Dolphin أو مديري الملفات الذين تحددها بالخيار ‎`--app Nombre=ruta`. يعيد `make infografias` توليد ملفات GIF في `docs/infografias` من أرقام `tools/infografias/datos.json`؛ ويحتاج إلى `rsvg-convert` و`ffmpeg`.
 
-يقيس `tests/bench_copia.py` النسخ وسلة المهملات مقابل `cp` و`gio`، ويقيس `tests/bench_uso.py` التمرير، والتبويبات، والمعاينة، والبحث، ومجلدًا يتغير، ويقارن `tests/bench_rustyfiles.py` الفتح والنسخ مع rustyfiles. النتائج وطريقة إعادتها موجودة في [المقارنة](../rendimiento/comparativa.ar.md#النسخ-والاستخدام-اليومي-وrustyfiles--2-يناير-2027).
+يقيس `tests/bench_copia_ventana.py` النسخ من نافذة كل مدير ملفات، ويقيس `tests/bench_uso.py` التمرير، والتبويبات، والمعاينة، والبحث، ومجلدًا يتغير، ويقيس `tests/bench_copia.py` النسخ وسلة المهملات مقابل `cp` و`gio`. ويقارن `tests/bench_rustyfiles.py` الفتح والنسخ مع rustyfiles وحده. النتائج وطريقة إعادتها موجودة في [المقارنة](../rendimiento/comparativa.ar.md#كيفية-إعادة-القياس).
 
 تستخدم كل عملية ملف تعريف جديدًا في Xvfb، ونافذة 1170 × 744 نفسها، ومجلدات مؤقتة فيها 100 و10,000 ملف. يميّز المؤقّت بين ظهور أول اسم واللحظة التي يظهر فيها أول اسمين مرتبين والعدد الإجمالي الدقيق. تجري معايرة OCR خارج الفترة المقيسة. تأتي ذاكرة RSS والذاكرة التناسبية PSS من ‎`/proc/PID/smaps_rollup` لعملية النافذة. وعند المقارنة مع مديري ملفات آخرين تُضاف أيضًا العمليات التي يشغّلها كل منها، وتُشغَّل قبل المؤقّت الخدمات التي يكون سطح المكتب قد شغّلها سلفًا ([الطريقة](../rendimiento/comparativa.ar.md)). يترك الاختبار ذاكرات النظام المؤقتة كما هي. تعتمد النتائج على المكتبات المشتركة وحجم النافذة وحِمل الجهاز. ويُقيَّم سطح مكتب Wayland والتخزين البارد كلٌّ على حدة.
 

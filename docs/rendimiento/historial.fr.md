@@ -2,7 +2,7 @@
 
 # Mesures antérieures · Faro 0.2.x
 
-Mesures du 12 décembre 2026, antérieures au [comparatif de Faro 1.0](comparativa.fr.md). Elles sont conservées à titre d’archive ; les chiffres actuels figurent dans ce comparatif. Elles utilisent une méthode différente de l’actuelle, décrite dans [Comment on mesure](comparativa.fr.md#comment-on-mesure) ; leurs chiffres ne sont donc pas comparables à ceux de Faro 1.0.
+Mesures du 12 décembre 2026, antérieures au [comparatif actuel](comparativa.fr.md). Elles sont conservées à titre d’archive ; les chiffres actuels figurent dans ce comparatif. Elles utilisent une méthode différente de l’actuelle, décrite dans [Comment on mesure](comparativa.fr.md#comment-on-mesure) ; leurs chiffres ne sont donc pas comparables à ceux de ce comparatif.
 
 ## Faro et Dolphin sur la même machine
 

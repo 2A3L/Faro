@@ -11,7 +11,8 @@
 
 ### Documentação e testes
 
-- O [comparativo](../rendimiento/comparativa.pt-BR.md#cópia-uso-diário-e-rustyfiles--2-de-janeiro-de-2027) acrescenta cópia, pastas de 1.000 e 100.000 arquivos, uso diário e rustyfiles.
+- O [comparativo](../rendimiento/comparativa.pt-BR.md) acrescenta cópia, pastas de 1.000 e 100.000 arquivos, uso diário e rustyfiles.
+- O comparativo mede agora os cinco gerenciadores de arquivos (Faro, PCManFM, Thunar, Dolphin e rustyfiles) nos mesmos testes e com o mesmo método, e diz onde o Faro não ganha.
 - O guia indica o limite de 100.000 entradas da busca em subpastas.
 - Novas medições: `tests/bench_copia.py`, `tests/bench_uso.py` e `tests/bench_rustyfiles.py`.
 

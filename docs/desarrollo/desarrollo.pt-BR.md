@@ -67,7 +67,7 @@ env HOME="$qa/home" XDG_CONFIG_HOME="$qa/config" XDG_DATA_HOME="$qa/data" XDG_CA
 
 ### Medir o consumo e a resposta
 
-[Faro 1.0 em comparação com PCManFM, Thunar e Dolphin](../rendimiento/comparativa.pt-BR.md) · [Comparação do Faro 0.2.1 e 0.2.2 com o Dolphin](../rendimiento/historial.pt-BR.md#faro-e-dolphin-no-mesmo-computador) · [Medições do Faro 0.2.1 e da migração](../rendimiento/historial.pt-BR.md#desempenho-do-faro--12-de-dezembro-de-2026).
+[Faro em comparação com PCManFM, Thunar, Dolphin e rustyfiles](../rendimiento/comparativa.pt-BR.md) · [Comparação do Faro 0.2.1 e 0.2.2 com o Dolphin](../rendimiento/historial.pt-BR.md#faro-e-dolphin-no-mesmo-computador) · [Medições do Faro 0.2.1 e da migração](../rendimiento/historial.pt-BR.md#desempenho-do-faro--12-de-dezembro-de-2026).
 
 É necessário o Tesseract com espanhol. `make bench` mede o cliente leve. Para comparar com o GTK e com sua variante sem GL/Vulkan, execute as duas compilações e alterne a ordem das seis rodadas.
 
@@ -78,7 +78,7 @@ python3 -B tests/bench_light.py build/faro build/faro-gtk --rondas 6
 
 Para comparar com outros gerenciadores, `tests/bench_dolphin.py` mede a abertura de pastas e `tests/bench_imagenes.py` as miniaturas de 48 fotos, em comparação com o Dolphin ou com os gerenciadores que você indicar com `--app Nombre=ruta`. `make infografias` regenera os GIF de `docs/infografias` a partir dos números de `tools/infografias/datos.json`; precisa de `rsvg-convert` e `ffmpeg`.
 
-`tests/bench_copia.py` mede a cópia e a lixeira em comparação com `cp` e `gio`, `tests/bench_uso.py` a rolagem, as abas, a pré-visualização, a busca e uma pasta que muda, e `tests/bench_rustyfiles.py` compara a abertura e a cópia com o rustyfiles. Os resultados e como repeti-los estão no [comparativo](../rendimiento/comparativa.pt-BR.md#cópia-uso-diário-e-rustyfiles--2-de-janeiro-de-2027).
+`tests/bench_copia_ventana.py` mede a cópia a partir da janela de cada gerenciador, `tests/bench_uso.py` a rolagem, as abas, a pré-visualização, a busca e uma pasta que muda, e `tests/bench_copia.py` a cópia e a lixeira em comparação com `cp` e `gio`. `tests/bench_rustyfiles.py` compara a abertura e a cópia somente com o rustyfiles. Os resultados e como repeti-los estão no [comparativo](../rendimiento/comparativa.pt-BR.md#como-repetir).
 
 Cada processo usa um perfil novo no Xvfb, a mesma janela de 1170 × 744 e pastas temporárias com 100 e 10.000 arquivos. O cronômetro distingue o primeiro nome visível do momento em que são vistos os dois primeiros nomes ordenados e o total exato. A calibração por OCR ocorre fora do intervalo. A memória RSS e a proporcional PSS vêm de `/proc/PID/smaps_rollup` do processo da janela. Em comparação com outros gerenciadores, também se somam os processos que cada um inicia, e os serviços que o ambiente de trabalho já teria em execução são iniciados antes do cronômetro ([método](../rendimiento/comparativa.pt-BR.md)). O teste deixa os caches do sistema intactos. Os resultados dependem das bibliotecas compartilhadas, do tamanho da janela e da carga do computador. O ambiente Wayland e o armazenamento a frio são avaliados separadamente.
 

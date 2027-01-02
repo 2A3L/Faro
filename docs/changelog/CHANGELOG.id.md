@@ -11,7 +11,8 @@
 
 ### Dokumentasi dan pengujian
 
-- [Perbandingan](../rendimiento/comparativa.id.md#penyalinan-penggunaan-sehari-hari-dan-rustyfiles--2-januari-2027) menambahkan penyalinan, folder berisi 1.000 dan 100.000 berkas, penggunaan sehari-hari, dan rustyfiles.
+- [Perbandingan](../rendimiento/comparativa.id.md) menambahkan penyalinan, folder berisi 1.000 dan 100.000 berkas, penggunaan sehari-hari, dan rustyfiles.
+- Perbandingan kini mengukur kelima pengelola berkas (Faro, PCManFM, Thunar, Dolphin, dan rustyfiles) dalam pengujian yang sama dan dengan metode yang sama, serta menyebutkan di mana Faro tidak unggul.
 - Panduan mencantumkan batas 100.000 entri pada pencarian di subfolder.
 - Pengukuran baru: `tests/bench_copia.py`, `tests/bench_uso.py`, dan `tests/bench_rustyfiles.py`.
 

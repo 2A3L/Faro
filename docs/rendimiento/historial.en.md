@@ -2,7 +2,7 @@
 
 # Previous measurements · Faro 0.2.x
 
-Measurements from December 12, 2026, prior to the [Faro 1.0 comparison](comparativa.en.md). They are kept as a record; the current figures are in that comparison. They use a different method from the current one, described in [How it is measured](comparativa.en.md#how-it-is-measured), so their figures are not comparable with those of Faro 1.0.
+Measurements from December 12, 2026, prior to the [current comparison](comparativa.en.md). They are kept as a record; the current figures are in that comparison. They use a different method from the current one, described in [How it is measured](comparativa.en.md#how-it-is-measured), so their figures are not comparable with those of that comparison.
 
 ## Faro and Dolphin on the same machine
 

@@ -67,7 +67,7 @@ env HOME="$qa/home" XDG_CONFIG_HOME="$qa/config" XDG_DATA_HOME="$qa/data" XDG_CA
 
 ### রিসোর্স ব্যবহার ও সাড়া মাপা
 
-[PCManFM, Thunar ও Dolphin-এর বিপরীতে Faro 1.0](../rendimiento/comparativa.bn.md) · [Dolphin-এর সঙ্গে Faro 0.2.1 ও 0.2.2-এর তুলনা](../rendimiento/historial.bn.md#একই-কম্পিউটারে-faro-ও-dolphin) · [Faro 0.2.1 ও স্থানান্তরের পরিমাপ](../rendimiento/historial.bn.md#faro-র-পারফরম্যান্স--12-ডিসেম্বর-2026)।
+[PCManFM, Thunar, Dolphin ও rustyfiles-এর বিপরীতে Faro](../rendimiento/comparativa.bn.md) · [Dolphin-এর সঙ্গে Faro 0.2.1 ও 0.2.2-এর তুলনা](../rendimiento/historial.bn.md#একই-কম্পিউটারে-faro-ও-dolphin) · [Faro 0.2.1 ও স্থানান্তরের পরিমাপ](../rendimiento/historial.bn.md#faro-র-পারফরম্যান্স--12-ডিসেম্বর-2026)।
 
 স্প্যানিশসহ Tesseract প্রয়োজন। `make bench` হালকা ক্লায়েন্ট মাপে। GTK এবং তার GL/Vulkan-বিহীন সংস্করণের সঙ্গে তুলনা করতে দুটি কম্পাইলই চালান এবং ছয় রাউন্ডের ক্রম অদলবদল করুন।
 
@@ -78,7 +78,7 @@ python3 -B tests/bench_light.py build/faro build/faro-gtk --rondas 6
 
 অন্য ফাইল ম্যানেজারের সঙ্গে তুলনা করতে, `tests/bench_dolphin.py` ফোল্ডার খোলা মাপে এবং `tests/bench_imagenes.py` 48টি ছবির থাম্বনেইল মাপে, Dolphin-এর বিপরীতে অথবা `--app Nombre=ruta` দিয়ে আপনার উল্লেখ করা ফাইল ম্যানেজারগুলোর বিপরীতে। `make infografias` `tools/infografias/datos.json`-এর সংখ্যাগুলো থেকে `docs/infografias`-এর GIF আবার তৈরি করে; এর জন্য `rsvg-convert` ও `ffmpeg` লাগে।
 
-`tests/bench_copia.py` `cp` ও `gio`-র বিপরীতে কপি ও ট্র্যাশ মাপে, `tests/bench_uso.py` স্ক্রল, ট্যাব, প্রিভিউ, অনুসন্ধান ও পরিবর্তনশীল একটি ফোল্ডার মাপে, এবং `tests/bench_rustyfiles.py` rustyfiles-এর সঙ্গে খোলা ও কপির তুলনা করে। ফলাফল ও কীভাবে সেগুলো পুনরায় চালাতে হয় তা [তুলনা](../rendimiento/comparativa.bn.md#কপি-দৈনন্দিন-ব্যবহার-ও-rustyfiles--2-জানুয়ারি-2027)-তে আছে।
+`tests/bench_copia_ventana.py` প্রতিটি ফাইল ম্যানেজারের উইন্ডো থেকে কপি করা মাপে, `tests/bench_uso.py` স্ক্রল, ট্যাব, প্রিভিউ, অনুসন্ধান ও পরিবর্তনশীল একটি ফোল্ডার মাপে, এবং `tests/bench_copia.py` `cp` ও `gio`-র বিপরীতে কপি ও ট্র্যাশ মাপে। `tests/bench_rustyfiles.py` শুধু rustyfiles-এর সঙ্গে খোলা ও কপির তুলনা করে। ফলাফল ও কীভাবে সেগুলো পুনরায় চালাতে হয় তা [তুলনা](../rendimiento/comparativa.bn.md#কীভাবে-পুনরায়-চালাবেন)-তে আছে।
 
 প্রতিটি প্রসেস Xvfb-এ একটি নতুন প্রোফাইল, একই 1170 × 744 উইন্ডো এবং 100 ও 10,000 ফাইলের অস্থায়ী ফোল্ডার ব্যবহার করে। টাইমার প্রথম দৃশ্যমান নামকে সেই মুহূর্ত থেকে আলাদা করে যখন সাজানো প্রথম দুটি নাম ও সঠিক মোট সংখ্যা দেখা যায়। OCR-এর ক্যালিব্রেশন সময়ব্যাপ্তির বাইরে ঘটে। RSS মেমরি ও আনুপাতিক PSS আসে উইন্ডো প্রসেসের `/proc/PID/smaps_rollup` থেকে। অন্য ফাইল ম্যানেজারের বিপরীতে প্রত্যেকটি যেসব প্রসেস চালু করে সেগুলোও যোগ করা হয়, এবং ডেস্কটপে যেসব পরিষেবা আগেই চলমান থাকত সেগুলো টাইমার শুরুর আগে চালু করা হয় ([পদ্ধতি](../rendimiento/comparativa.bn.md))। পরীক্ষাটি সিস্টেমের ক্যাশ অক্ষত রাখে। ফলাফল শেয়ার করা লাইব্রেরি, উইন্ডোর আকার ও কম্পিউটারের লোডের ওপর নির্ভর করে। Wayland ডেস্কটপ ও ঠান্ডা অবস্থায় স্টোরেজ থেকে পড়া আলাদাভাবে মূল্যায়ন করা হয়।
 

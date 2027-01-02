@@ -2,7 +2,7 @@
 
 # Mediciones anteriores · Faro 0.2.x
 
-Mediciones del 12 de diciembre de 2026, anteriores a la [comparativa de Faro 1.0](comparativa.md). Se conservan como registro; las cifras actuales están en esa comparativa. Usan un método distinto al actual, descrito en [Cómo se mide](comparativa.md#cómo-se-mide), así que sus cifras no son comparables con las de Faro 1.0.
+Mediciones del 12 de diciembre de 2026, anteriores a la [comparativa actual](comparativa.md). Se conservan como registro; las cifras actuales están en esa comparativa. Usan un método distinto al actual, descrito en [Cómo se mide](comparativa.md#cómo-se-mide), así que sus cifras no son comparables con las de esa comparativa.
 
 ## Faro y Dolphin en el mismo equipo
 

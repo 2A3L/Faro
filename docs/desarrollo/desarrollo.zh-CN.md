@@ -67,7 +67,7 @@ env HOME="$qa/home" XDG_CONFIG_HOME="$qa/config" XDG_DATA_HOME="$qa/data" XDG_CA
 
 ### 测量资源占用和响应速度
 
-[Faro 1.0 与 PCManFM、Thunar 和 Dolphin 的对比](../rendimiento/comparativa.zh-CN.md) · [Faro 0.2.1 和 0.2.2 与 Dolphin 的比较](../rendimiento/historial.zh-CN.md#同一台机器上的-faro-与-dolphin) · [Faro 0.2.1 及迁移的测量结果](../rendimiento/historial.zh-CN.md#faro-性能--2026-年-12-月-12-日)。
+[Faro 与 PCManFM、Thunar、Dolphin 和 rustyfiles 的对比](../rendimiento/comparativa.zh-CN.md) · [Faro 0.2.1 和 0.2.2 与 Dolphin 的比较](../rendimiento/historial.zh-CN.md#同一台机器上的-faro-与-dolphin) · [Faro 0.2.1 及迁移的测量结果](../rendimiento/historial.zh-CN.md#faro-性能--2026-年-12-月-12-日)。
 
 需要带西班牙语数据的 Tesseract。`make bench` 测量轻量客户端。要与 GTK 及其不带 GL/Vulkan 的变体比较，请运行两个编译版本并交替安排六轮的顺序。
 
@@ -78,7 +78,7 @@ python3 -B tests/bench_light.py build/faro build/faro-gtk --rondas 6
 
 要与其他文件管理器比较，`tests/bench_dolphin.py` 测量打开文件夹，`tests/bench_imagenes.py` 测量 48 张照片的缩略图，对比对象为 Dolphin 或用 `--app Nombre=ruta` 指定的文件管理器。`make infografias` 根据 `tools/infografias/datos.json` 中的数字重新生成 `docs/infografias` 的 GIF；需要 `rsvg-convert` 和 `ffmpeg`。
 
-`tests/bench_copia.py` 对照 `cp` 和 `gio` 测量复制和回收站，`tests/bench_uso.py` 测量滚动、标签页、预览、搜索和一个不断变化的文件夹，`tests/bench_rustyfiles.py` 与 rustyfiles 比较打开和复制。结果以及复现方法见[对比文档](../rendimiento/comparativa.zh-CN.md#复制日常使用与-rustyfiles--2027-年-1-月-2-日)。
+`tests/bench_copia_ventana.py` 测量从每款文件管理器窗口进行的复制，`tests/bench_uso.py` 测量滚动、标签页、预览、搜索和一个不断变化的文件夹，`tests/bench_copia.py` 对照 `cp` 和 `gio` 测量复制和回收站。`tests/bench_rustyfiles.py` 仅与 rustyfiles 比较打开和复制。结果以及复现方法见[对比文档](../rendimiento/comparativa.zh-CN.md#如何复现)。
 
 每个进程在 Xvfb 中使用全新配置文件、相同的 1170 × 744 窗口以及包含 100 和 10,000 个文件的临时文件夹。计时器区分第一个名称可见的时刻与按顺序排列的前两个名称及精确总数可见的时刻。OCR 校准在计时区间之外进行。RSS 内存和按比例分摊内存 PSS 取自窗口进程的 `/proc/PID/smaps_rollup`。与其他文件管理器比较时，还会加上各自启动的进程，而桌面本来就已在运行的服务会在计时前启动（[方法](../rendimiento/comparativa.zh-CN.md)）。测试不触碰系统缓存。结果取决于共享库、窗口大小和电脑负载。Wayland 桌面和冷存储另行评估。
 

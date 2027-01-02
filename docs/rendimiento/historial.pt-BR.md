@@ -2,7 +2,7 @@
 
 # Medições anteriores · Faro 0.2.x
 
-Medições de 12 de dezembro de 2026, anteriores à [comparação do Faro 1.0](comparativa.pt-BR.md). São mantidas como registro; os números atuais estão nessa comparação. Elas usam um método diferente do atual, descrito em [Como é medido](comparativa.pt-BR.md#como-é-medido), portanto seus números não são comparáveis com os do Faro 1.0.
+Medições de 12 de dezembro de 2026, anteriores à [comparação atual](comparativa.pt-BR.md). São mantidas como registro; os números atuais estão nessa comparação. Elas usam um método diferente do atual, descrito em [Como é medido](comparativa.pt-BR.md#como-é-medido), portanto seus números não são comparáveis com os dessa comparação.
 
 ## Faro e Dolphin no mesmo computador
 

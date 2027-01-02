@@ -11,7 +11,8 @@
 
 ### Documentación y pruebas
 
-- La [comparativa](../rendimiento/comparativa.md#copia-uso-diario-y-rustyfiles--2-de-enero-de-2027) añade copia, carpetas de 1.000 y 100.000 archivos, uso diario y rustyfiles.
+- La [comparativa](../rendimiento/comparativa.md) añade copia, carpetas de 1.000 y 100.000 archivos, uso diario y rustyfiles.
+- La comparativa mide ahora los cinco exploradores (Faro, PCManFM, Thunar, Dolphin y rustyfiles) en las mismas pruebas y con el mismo método, y dice dónde Faro no gana.
 - La guía indica el límite de 100.000 entradas de la búsqueda en subcarpetas.
 - Nuevas mediciones: `tests/bench_copia.py`, `tests/bench_uso.py` y `tests/bench_rustyfiles.py`.
 

@@ -2,22 +2,22 @@
 
 # Faro 1.1.1
 
-Explorateur de fichiers pour Linux x86-64, écrit en assembleur NASM, avec la gestion des disques en C et une visionneuse d’images en Rust dans le même exécutable. Il ouvre un dossier de 10 000 fichiers en environ 70 ms et occupe quelque 20 MiB de mémoire. Il propose des onglets, un double volet, une galerie d’images avec les sous-dossiers, une visionneuse intégrée, la recherche dans les sous-dossiers et l’annulation.
+Explorateur de fichiers pour Linux x86-64, écrit en assembleur NASM, avec la gestion des disques en C et une visionneuse d’images en Rust dans le même exécutable. Il ouvre un dossier de 10 000 fichiers en environ 60 ms et occupe quelque 20 MiB de mémoire. Il propose des onglets, un double volet, une galerie d’images avec les sous-dossiers, une visionneuse intégrée, la recherche dans les sous-dossiers et l’annulation.
 
 L’interface, le « client léger », utilise SDL3 pour la fenêtre et les entrées, Cairo pour le dessin et Pango pour le texte. Elle fonctionne sous Wayland natif, par mémoire partagée, et sous X11 avec une surface CPU. GIO se charge des associations de fichiers, des volumes et de la corbeille.
 
-![Faro en chiffres : exécutable de 4,9 Mo, ouvre 10 000 fichiers en 73 ms, lit plus de 20 formats d’image et charge 55 bibliothèques, contre 84 pour PCManFM, 91 pour Thunar et 273 pour Dolphin](../infografias/resumen.gif)
+![Faro en chiffres : exécutable de 4,3 Mo, ouvre 10 000 fichiers en 59 ms, lit plus de 20 formats d’image et charge 55 bibliothèques, contre 64 pour rustyfiles, 84 pour PCManFM, 91 pour Thunar et 273 pour Dolphin](../infografias/resumen.gif)
 
 **Contenu :** [Pourquoi Faro](#pourquoi-faro) · [Ce que vous pouvez faire](#ce-que-vous-pouvez-faire) · [Formats](#formats) · [Consommation mesurée](#consommation-mesurée) · [Compiler et installer](#compiler-et-installer) · [Documentation](#documentation)
 
 ## Pourquoi Faro
 
-- **Il ouvre les dossiers vite et consomme peu de mémoire.** Avec 10 000 fichiers, il a affiché le contenu en 73 ms, 4,4 fois plus vite que PCManFM, le suivant des quatre explorateurs mesurés, et a occupé 19 MiB, moins de la moitié de PCManFM. Les chiffres sont [plus bas](#consommation-mesurée).
-- **Il crée des miniatures sans gaspillage.** Chaque miniature d’une photo de 12 mégapixels coûte 28 ms de CPU, à peu près comme Thunar (26 ms) et Dolphin (29 ms) ; PCManFM dépense 125 ms. Avec ses 24 miniatures à l’écran, Faro occupe 26,5 MiB dans un seul processus ; les autres, avec 48, de 40 à 119 MiB. Les JPEG sont décodés directement en taille réduite, sans passer par la photo entière.
+- **Il ouvre les dossiers vite et consomme peu de mémoire.** Avec 10 000 fichiers, il a affiché le contenu en 59 ms, 4,9 fois plus vite que PCManFM, le suivant des cinq explorateurs mesurés, et a occupé 21 MiB, moins de la moitié de PCManFM. Les chiffres sont [plus bas](#consommation-mesurée).
+- **Il crée des miniatures avec peu de mémoire.** Chaque miniature d’une photo de 12 mégapixels coûte 27 ms de CPU, un peu plus que dans Thunar (23 ms) et Dolphin (25 ms) ; PCManFM dépense 125 ms et rustyfiles, sans GPU, 89 ms. Avec ses 24 miniatures à l’écran, Faro occupe 29 MiB dans un seul processus ; les autres, avec 16 ou 48, de 43 à 184 MiB. Les JPEG sont décodés directement en taille réduite, sans passer par la photo entière.
 - **Les images se voient dans l’explorateur.** Il a une visionneuse et une [galerie](../guia/guia.fr.md#galerie-dimages) qui réunit aussi les photos des sous-dossiers. Vous pouvez supprimer, copier ou renommer sans les quitter. Il lit plus de 20 formats d’image, RAW d’appareil photo compris. Consultez le [tableau des formats](#formats).
 - **Il isole les lecteurs des formats les plus risqués.** PDF, vidéo, SVG, AVIF, HEIC, JPEG XL, PSD et JPEG 2000 s’ouvrent avec `ffmpeg` ou `pdftoppm` dans `bubblewrap`, un environnement isolé du reste du système. Ils n’y ont pas de réseau, ne reçoivent que le fichier et travaillent avec des limites de mémoire, de CPU et de temps. Le reste est lu par du code Rust avec des plafonds de taille.
 - **Il n’écrase pas vos fichiers.** Une copie ne remplace jamais un fichier qui existe déjà. L’annulation vérifie que l’élément est toujours le même avant d’y toucher. La corbeille demande confirmation. Consultez [Protection des données](../guia/guia.fr.md#protection-des-données-et-limites).
-- **C’est un seul exécutable de 4,9 Mo** qui n’a besoin ni de GTK, ni de Qt, ni des bibliothèques de KDE. Une fois ouvert, il a chargé 55 bibliothèques partagées, contre 84 pour PCManFM, 91 pour Thunar et 273 pour Dolphin.
+- **C’est un seul exécutable de 4,3 Mo** qui n’a besoin ni de GTK, ni de Qt, ni des bibliothèques de KDE. Une fois ouvert, il a chargé 55 bibliothèques partagées, contre 64 pour rustyfiles, 84 pour PCManFM, 91 pour Thunar et 273 pour Dolphin.
 - **Rien ne sort de votre ordinateur.** Il ne contient ni code réseau, ni télémétrie, ni comptes. L’historique des [visites](../guia/guia.fr.md#visites) est enregistré dans votre dossier personnel et vous pouvez le suspendre ou l’effacer.
 
 **Limitations.** Il ne fonctionne que sous Linux x86-64. Il n’expose pas ses éléments d’interface aux lecteurs d’écran (AT-SPI) ; pour eux, une [interface GTK](../desarrollo/desarrollo.fr.md#compatibilité) séparée est conservée. Il ne parcourt ni les ressources réseau (SMB, SFTP) ni l’intérieur des fichiers compressés. Il n’enregistre pas de miniatures sur le disque. **Ouvrir un terminal ici** utilise Konsole.
@@ -53,11 +53,13 @@ L’interface, le « client léger », utilise SDL3 pour la fenêtre et les en
 
 ## Consommation mesurée
 
-![Ouvrir un dossier de 10 000 fichiers : Faro met 73 ms, PCManFM 322 ms, Dolphin 420 ms et Thunar 510 ms](../infografias/apertura.gif)
+![Ouvrir un dossier de 10 000 fichiers : Faro met 59 ms, PCManFM 291 ms, Dolphin 299 ms, rustyfiles 318 ms et Thunar 488 ms](../infografias/apertura.gif)
 
-Faro 1.0, PCManFM 1.4.0, Thunar 4.20.10 et Dolphin 26.08.3 ont été mesurés sur la même machine le 31 décembre 2026, sur un serveur X virtuel (Xvfb), avec des profils neufs et une fenêtre de 1170 × 744. Les chiffres sont des médianes de six séries pour l’ouverture des dossiers et de cinq pour les miniatures. Chaque explorateur s’exécute dans son propre groupe de processus, et tout ce qui démarre pour lui est compté, comme les `kioworker` de Dolphin ou le `tumblerd` de Thunar. La méthode complète et l’étendue de chaque série sont dans [docs/rendimiento/comparativa.fr.md](../rendimiento/comparativa.fr.md).
+Faro 1.1.1, PCManFM 1.4.0, Thunar 4.20.10, Dolphin 26.08.3 et rustyfiles 1.3.5 ont été mesurés sur la même machine le 2 janvier 2027, en une seule campagne, sur un serveur X virtuel (Xvfb) sans GPU, avec des profils neufs et une fenêtre de 1170 × 744. L’absence de GPU pénalise rustyfiles. Les chiffres sont des médianes de six séries pour l’ouverture des dossiers et de cinq pour les miniatures. Chaque explorateur s’exécute dans son propre groupe de processus, et tout ce qui démarre pour lui est compté, comme les `kioworker` de Dolphin ou le `tumblerd` de Thunar.
 
-![Miniatures de 48 photos : Faro dépense 28 ms de CPU par miniature, avec 24 à l’écran, 26,5 MiB et un processus ; Thunar 26 ms avec 74,3 MiB ; Dolphin 29 ms avec 118,7 MiB ; PCManFM 125 ms avec 39,8 MiB](../infografias/miniaturas.gif)
+Faro ne gagne pas sur tout : **en copiant depuis la fenêtre, il a eu la plus mauvaise médiane des cinq avec les gros fichiers** et n’a devancé que rustyfiles avec 10 000 petits (Faro assure chaque fichier sur le disque ; PCManFM, Thunar et Dolphin, non). Ce sont des médianes de trois séries avec des plages qui se chevauchent, y compris avec PCManFM pour les gros fichiers. La méthode, les plages et les autres tests sont dans [docs/rendimiento/comparativa.fr.md](../rendimiento/comparativa.fr.md).
+
+![Miniatures de 48 photos : CPU par miniature, Thunar 23 ms, Dolphin 25 ms, Faro 27 ms, rustyfiles 89 ms et PCManFM 125 ms ; Faro occupe 29,1 MiB dans un processus](../infografias/miniaturas.gif)
 
 ## Compiler et installer
 
@@ -80,7 +82,7 @@ Pour que les autres applications KDE ouvrent les dossiers avec Faro et utilisent
 
 - [Guide d’utilisation](../guia/guia.fr.md) : ouvrir, voir des images, onglets et volets, raccourcis clavier, langues et protection des données.
 - [Développement](../desarrollo/desarrollo.fr.md) : l’interface GTK, l’intégration à KDE, les tests, comment mesurer et un plan du code.
-- [Faro 1.0 face à PCManFM, Thunar et Dolphin](../rendimiento/comparativa.fr.md) : versions, méthode, chiffres avec leur étendue, limites de la comparaison et comment la reproduire.
+- [Faro face à PCManFM, Thunar, Dolphin et rustyfiles](../rendimiento/comparativa.fr.md) : versions, méthode, chiffres avec leur étendue, limites de la comparaison et comment la reproduire.
 - [Mesures antérieures](../rendimiento/historial.fr.md) : Faro 0.2.x face à Dolphin, face à la variante GTK de Faro et pendant la migration vers SDL3.
 - [Changements](../changelog/CHANGELOG.fr.md) : ce qu’apporte chaque version.
 - [Infographies](../infografias/) : les GIF de ce document. `make infografias` les régénère avec [tools/infografias](../../tools/infografias/) à partir de `datos.json`.

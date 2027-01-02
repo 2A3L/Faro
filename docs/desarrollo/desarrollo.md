@@ -67,7 +67,7 @@ env HOME="$qa/home" XDG_CONFIG_HOME="$qa/config" XDG_DATA_HOME="$qa/data" XDG_CA
 
 ### Medir el consumo y la respuesta
 
-[Faro 1.0 frente a PCManFM, Thunar y Dolphin](../rendimiento/comparativa.md) · [Comparación de Faro 0.2.1 y 0.2.2 con Dolphin](../rendimiento/historial.md#faro-y-dolphin-en-el-mismo-equipo) · [Mediciones de Faro 0.2.1 y de la migración](../rendimiento/historial.md#rendimiento-de-faro--12-de-diciembre-de-2026).
+[Faro frente a PCManFM, Thunar, Dolphin y rustyfiles](../rendimiento/comparativa.md) · [Comparación de Faro 0.2.1 y 0.2.2 con Dolphin](../rendimiento/historial.md#faro-y-dolphin-en-el-mismo-equipo) · [Mediciones de Faro 0.2.1 y de la migración](../rendimiento/historial.md#rendimiento-de-faro--12-de-diciembre-de-2026).
 
 Se necesita Tesseract con español. `make bench` mide el cliente ligero. Para comparar con GTK y con su variante sin GL/Vulkan, ejecuta ambas compilaciones y alterna el orden de las seis rondas.
 
@@ -78,7 +78,7 @@ python3 -B tests/bench_light.py build/faro build/faro-gtk --rondas 6
 
 Para comparar con otros exploradores, `tests/bench_dolphin.py` mide la apertura de carpetas y `tests/bench_imagenes.py` las miniaturas de 48 fotos, frente a Dolphin o a los exploradores que indiques con `--app Nombre=ruta`. `make infografias` regenera los GIF de `docs/infografias` a partir de las cifras de `tools/infografias/datos.json`; necesita `rsvg-convert` y `ffmpeg`.
 
-`tests/bench_copia.py` mide la copia y la papelera frente a `cp` y `gio`, `tests/bench_uso.py` el desplazamiento, las pestañas, la vista previa, la búsqueda y una carpeta que cambia, y `tests/bench_rustyfiles.py` compara apertura y copia con rustyfiles. Los resultados y cómo repetirlos están en la [comparativa](../rendimiento/comparativa.md#copia-uso-diario-y-rustyfiles--2-de-enero-de-2027).
+`tests/bench_copia_ventana.py` mide la copia desde la ventana de cada explorador, `tests/bench_uso.py` el desplazamiento, las pestañas, la vista previa, la búsqueda y una carpeta que cambia, y `tests/bench_copia.py` la copia y la papelera frente a `cp` y `gio`. `tests/bench_rustyfiles.py` compara apertura y copia solo con rustyfiles. Los resultados y cómo repetirlos están en la [comparativa](../rendimiento/comparativa.md#cómo-repetirlo).
 
 Cada proceso usa un perfil nuevo en Xvfb, la misma ventana de 1170 × 744 y carpetas temporales con 100 y 10.000 archivos. El cronómetro distingue el primer nombre visible del momento en que se ven los dos primeros nombres ordenados y el total exacto. La calibración por OCR ocurre fuera del intervalo. La memoria RSS y la proporcional PSS proceden de `/proc/PID/smaps_rollup` del proceso de la ventana. Frente a otros exploradores también se suman los procesos que cada uno arranca, y los servicios que el escritorio ya tendría en marcha se arrancan antes del cronómetro ([método](../rendimiento/comparativa.md)). La prueba deja las cachés del sistema intactas. Los resultados dependen de las bibliotecas compartidas, el tamaño de la ventana y la carga del equipo. El escritorio Wayland y el almacenamiento en frío se evalúan por separado.
 

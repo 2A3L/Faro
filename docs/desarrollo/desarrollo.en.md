@@ -67,7 +67,7 @@ env HOME="$qa/home" XDG_CONFIG_HOME="$qa/config" XDG_DATA_HOME="$qa/data" XDG_CA
 
 ### Measure resource use and responsiveness
 
-[Faro 1.0 versus PCManFM, Thunar, and Dolphin](../rendimiento/comparativa.en.md) · [Comparison of Faro 0.2.1 and 0.2.2 with Dolphin](../rendimiento/historial.en.md#faro-and-dolphin-on-the-same-machine) · [Measurements of Faro 0.2.1 and of the migration](../rendimiento/historial.en.md#faro-performance--december-12-2026).
+[Faro versus PCManFM, Thunar, Dolphin, and rustyfiles](../rendimiento/comparativa.en.md) · [Comparison of Faro 0.2.1 and 0.2.2 with Dolphin](../rendimiento/historial.en.md#faro-and-dolphin-on-the-same-machine) · [Measurements of Faro 0.2.1 and of the migration](../rendimiento/historial.en.md#faro-performance--december-12-2026).
 
 Tesseract with Spanish language data is required. `make bench` measures the light client. To compare with GTK and with its variant without GL/Vulkan, run both builds and alternate the order of the six rounds.
 
@@ -78,7 +78,7 @@ python3 -B tests/bench_light.py build/faro build/faro-gtk --rondas 6
 
 To compare with other file managers, `tests/bench_dolphin.py` measures folder opening and `tests/bench_imagenes.py` the thumbnails of 48 photos, against Dolphin or against the file managers you indicate with `--app Nombre=ruta`. `make infografias` regenerates the GIFs in `docs/infografias` from the figures in `tools/infografias/datos.json`; it needs `rsvg-convert` and `ffmpeg`.
 
-`tests/bench_copia.py` measures copying and the trash against `cp` and `gio`, `tests/bench_uso.py` scrolling, tabs, the preview, search, and a folder that changes, and `tests/bench_rustyfiles.py` compares opening and copying with rustyfiles. The results and how to repeat them are in the [comparison](../rendimiento/comparativa.en.md#copy-daily-use-and-rustyfiles--january-2-2027).
+`tests/bench_copia_ventana.py` measures copying from the window of each file manager, `tests/bench_uso.py` scrolling, tabs, the preview, search, and a folder that changes, and `tests/bench_copia.py` copying and the trash against `cp` and `gio`. `tests/bench_rustyfiles.py` compares opening and copying with rustyfiles only. The results and how to repeat them are in the [comparison](../rendimiento/comparativa.en.md#how-to-reproduce-it).
 
 Each process uses a fresh profile in Xvfb, the same 1170 × 744 window, and temporary folders with 100 and 10,000 files. The stopwatch distinguishes the first visible name from the moment when the first two sorted names and the exact total are visible. The OCR calibration happens outside the interval. The RSS memory and the proportional PSS come from `/proc/PID/smaps_rollup` of the window’s process. Against other file managers the processes that each one starts are also added, and the services the desktop would already have running are started before the stopwatch ([method](../rendimiento/comparativa.en.md)). The test leaves the system caches intact. The results depend on the shared libraries, the window size, and the computer’s load. The Wayland desktop and cold storage are evaluated separately.
 

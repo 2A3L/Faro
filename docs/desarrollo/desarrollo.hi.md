@@ -67,7 +67,7 @@ env HOME="$qa/home" XDG_CONFIG_HOME="$qa/config" XDG_DATA_HOME="$qa/data" XDG_CA
 
 ### खपत और प्रतिक्रिया मापना
 
-[PCManFM, Thunar और Dolphin के मुकाबले Faro 1.0](../rendimiento/comparativa.hi.md) · [Dolphin के साथ Faro 0.2.1 और 0.2.2 की तुलना](../rendimiento/historial.hi.md#एक-ही-कंप्यूटर-पर-faro-और-dolphin) · [Faro 0.2.1 और माइग्रेशन के माप](../rendimiento/historial.hi.md#faro-का-प्रदर्शन--12-दिसंबर-2026)।
+[PCManFM, Thunar, Dolphin और rustyfiles के मुकाबले Faro](../rendimiento/comparativa.hi.md) · [Dolphin के साथ Faro 0.2.1 और 0.2.2 की तुलना](../rendimiento/historial.hi.md#एक-ही-कंप्यूटर-पर-faro-और-dolphin) · [Faro 0.2.1 और माइग्रेशन के माप](../rendimiento/historial.hi.md#faro-का-प्रदर्शन--12-दिसंबर-2026)।
 
 स्पेनिश भाषा वाला Tesseract चाहिए। `make bench` हल्के क्लाइंट को मापता है। GTK और उसके GL/Vulkan रहित संस्करण से तुलना के लिए दोनों कंपाइल चलाएँ और छह दौरों का क्रम बदलते रहें।
 
@@ -78,7 +78,7 @@ python3 -B tests/bench_light.py build/faro build/faro-gtk --rondas 6
 
 अन्य फ़ाइल प्रबंधकों से तुलना के लिए `tests/bench_dolphin.py` फ़ोल्डर खोलना मापता है और `tests/bench_imagenes.py` 48 फ़ोटो के थंबनेल, Dolphin के मुकाबले या उन फ़ाइल प्रबंधकों के मुकाबले जिन्हें आप `--app Nombre=ruta` से बताएँ। `make infografias` `tools/infografias/datos.json` के आँकड़ों से `docs/infografias` के GIF दोबारा बनाता है; इसे `rsvg-convert` और `ffmpeg` चाहिए।
 
-`tests/bench_copia.py` `cp` और `gio` के मुकाबले कॉपी और रद्दी को मापता है, `tests/bench_uso.py` स्क्रॉल, टैब, पूर्वावलोकन, खोज और बदलते हुए फ़ोल्डर को, और `tests/bench_rustyfiles.py` rustyfiles के साथ खोलने और कॉपी की तुलना करता है। परिणाम और उन्हें दोहराने का तरीका [तुलना](../rendimiento/comparativa.hi.md#कॉपी-दैनिक-उपयोग-और-rustyfiles--2-जनवरी-2027) में है।
+`tests/bench_copia_ventana.py` हर फ़ाइल प्रबंधक की विंडो से कॉपी मापता है, `tests/bench_uso.py` स्क्रॉल, टैब, पूर्वावलोकन, खोज और बदलते हुए फ़ोल्डर को, और `tests/bench_copia.py` `cp` और `gio` के मुकाबले कॉपी और रद्दी को। `tests/bench_rustyfiles.py` केवल rustyfiles के साथ खोलने और कॉपी की तुलना करता है। परिणाम और उन्हें दोहराने का तरीका [तुलना](../rendimiento/comparativa.hi.md#इसे-कैसे-दोहराएँ) में है।
 
 हर प्रक्रिया Xvfb में नई प्रोफ़ाइल, वही 1170 × 744 की विंडो और 100 तथा 10,000 फ़ाइलों वाले अस्थायी फ़ोल्डर उपयोग करती है। स्टॉपवॉच पहला नाम दिखने के क्षण को उस क्षण से अलग करती है जब क्रम में लगे पहले दो नाम और सटीक कुल संख्या दिखती है। OCR से अंशांकन इस अंतराल के बाहर होता है। RSS मेमोरी और आनुपातिक PSS विंडो वाली प्रक्रिया के `/proc/PID/smaps_rollup` से आते हैं। अन्य फ़ाइल प्रबंधकों के मुकाबले उनकी शुरू की गई प्रक्रियाएँ भी जोड़ी जाती हैं, और जो सेवाएँ डेस्कटॉप पर पहले से चल रही होतीं, उन्हें स्टॉपवॉच से पहले शुरू किया जाता है ([विधि](../rendimiento/comparativa.hi.md))। परीक्षण सिस्टम के कैश को नहीं छेड़ता। परिणाम साझा लाइब्रेरी, विंडो के आकार और कंप्यूटर पर भार पर निर्भर करते हैं। Wayland डेस्कटॉप और ठंडी अवस्था में स्टोरेज से पढ़ने का मूल्यांकन अलग से होता है।
 

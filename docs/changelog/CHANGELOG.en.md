@@ -11,7 +11,8 @@
 
 ### Documentation and tests
 
-- The [comparison](../rendimiento/comparativa.en.md#copy-daily-use-and-rustyfiles--january-2-2027) adds copying, folders of 1,000 and 100,000 files, daily use, and rustyfiles.
+- The [comparison](../rendimiento/comparativa.en.md) adds copying, folders of 1,000 and 100,000 files, daily use, and rustyfiles.
+- The comparison now measures the five file managers (Faro, PCManFM, Thunar, Dolphin, and rustyfiles) in the same tests and with the same method, and says where Faro does not win.
 - The guide states the 100,000-entry limit of the subfolder search.
 - New measurements: `tests/bench_copia.py`, `tests/bench_uso.py`, and `tests/bench_rustyfiles.py`.
 

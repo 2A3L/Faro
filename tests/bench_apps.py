@@ -62,6 +62,9 @@ def prepare(exe, profile):
         put(config / "dolphinrc", "[General]\nGlobalViewProps=true\n")
         put(data / "dolphin/view_properties/global/.directory",
             "[Dolphin]\nPreviewsShown=true\nViewMode=0\nVersion=4\n")
+        # En un perfil nuevo, la bienvenida de Plasma puede abrirse encima de la ventana.
+        put(config / "kded6rc", "[Module-kded_plasma_welcome]\nautoload=false\n")
+        put(config / "plasma-welcomerc", "[General]\nLastSeenVersion=99.0.0\nShowUpdatePage=false\n")
     elif app == "pcmanfm-qt":
         put(config / "pcmanfm-qt/default/settings.conf",
             "[FolderView]\nMode=icon\n"
@@ -88,11 +91,45 @@ def prepare(exe, profile):
         if TUMBLER.exists():
             put(config / "tumbler/tumbler.rc",
                 re.sub(r"(?m)^MaxFileSize=.*$", "MaxFileSize=0", TUMBLER.read_text()))
+    elif app == "rustyfiles":
+        # Vista de iconos, como los demás, y su ventana ya con el tamaño de la prueba.
+        put(config / "rustyfiles/settings.toml",
+            'default_view = "grid"\nadaptive_offered = true\n'
+            f"window = [0.0, 0.0, {WIDTH}.0, {HEIGHT}.0, 0.0]\n")
     return {k: str(v) for k, v in dirs.items()}
+
+
+def sandbox(exe):
+    """rustyfiles es un binario descargado: solo corre en bubblewrap, sin red.
+
+    Ve /usr y /etc en solo lectura, su AppImage extraído y la carpeta de la prueba.
+
+    exe es squashfs-root/usr/bin/rustyfiles (cómo extraerlo, en docs/rendimiento/comparativa.md).
+    """
+    root = Path.cwd()
+    # Solo el zócalo de este Xvfb, no los de otras pantallas.
+    socket = "/tmp/.X11-unix/X" + os.environ["DISPLAY"].rpartition(":")[2].split(".")[0]
+    check(root.name.startswith("faro-"), "rustyfiles necesita una carpeta temporal de la prueba")
+    links = [a for name, target in (("/lib", "usr/lib"), ("/lib64", "usr/lib"), ("/bin", "usr/bin"))
+             for a in ("--symlink", target, name)]
+    return ["bwrap", "--ro-bind", "/usr", "/usr", *links, "--ro-bind", "/etc", "/etc",
+            "--ro-bind", str(Path(exe).parents[2]), "/app", "--proc", "/proc", "--dev", "/dev",
+            "--tmpfs", "/tmp", "--bind", str(root), str(root),
+            "--ro-bind", socket, socket,
+            "--ro-bind", os.environ["XAUTHORITY"], "/tmp/xauth",
+            "--setenv", "XAUTHORITY", "/tmp/xauth", "--unshare-all", "--die-with-parent",
+            "/app/usr/bin/rustyfiles"]
+
+
+# Solo estos se lanzan: así un binario descargado no corre nunca fuera de bubblewrap.
+KNOWN = ("faro", "dolphin", "pcmanfm", "pcmanfm-qt", "thunar", "nautilus", "nemo", "caja", "rustyfiles")
 
 
 def command(exe):
     app = Path(exe).name.lower()
+    check(app in KNOWN, f"Ejecutable desconocido, no se lanza: {exe}")
+    if app == "rustyfiles":
+        return sandbox(exe)
     if app == "dolphin":
         return [exe, "-qwindowgeometry", f"{WIDTH}x{HEIGHT}+0+0", "--new-window"]
     if app == "nautilus":
@@ -134,6 +171,29 @@ def pss(cgroup, pid, skip=()):
     return own, round(total, 2), sorted(names)
 
 
+def main_pid(app, exe):
+    """El proceso de la ventana: en rustyfiles, app.pid es bubblewrap."""
+    if Path(exe).name.lower() == "rustyfiles":
+        for p in pids(app.cgroup):
+            if Path(f"/proc/{p}/comm").read_text().strip() == "rustyfiles":
+                return p
+    return app.pid
+
+
+def find_window(app):
+    """Dentro de bubblewrap el _NET_WM_PID es el de su espacio de procesos: se busca por nombre."""
+    query = ["--name", "."] if app.sandboxed else ["--pid", str(app.pid)]
+    return xdo("search", "--onlyvisible", *query).splitlines()
+
+
+def sandboxed_geometry(app):
+    windows = find_window(app)
+    check(len(windows) == 1, f"Ventanas inesperadas {windows}")
+    xdo("windowfocus", "--sync", windows[0])
+    values = dict(f.split("=", 1) for f in xdo("getwindowgeometry", "--shell", windows[0]).splitlines())
+    return tuple(int(values[k]) for k in ("X", "Y", "WIDTH", "HEIGHT"))
+
+
 @contextmanager
 def session(exe, folder, profile):
     """Arranca el bus privado, y solo entonces cronometra y suelta la aplicación."""
@@ -163,6 +223,8 @@ def session(exe, folder, profile):
                                               for p in shared if Path(f"/proc/{p}/comm").exists()))
         app.cpu = lambda: round(cpu_ms(cgroup) - app.base)
         app.alive = lambda: Path(f"/proc/{pid}/exe").exists()
+        app.main = lambda: main_pid(app, exe)
+        app.sandboxed = Path(exe).name.lower() == "rustyfiles"
         app.start = time.monotonic()
         gate.write_text("go\n")
         yield app
@@ -190,18 +252,19 @@ def session(exe, folder, profile):
 def window(app, name):
     """Geometría de la ventana; si no respetó el tamaño pedido, se le impone."""
     end = time.monotonic() + 15
+    measure = sandboxed_geometry if app.sandboxed else geometry
     while True:
         try:
-            rect = geometry(app)
+            rect = measure(app)
             break
         except (subprocess.SubprocessError, RuntimeError):
             check(time.monotonic() < end and app.alive(), f"{name} no mostró su ventana")
     resized = rect[2:] != (WIDTH, HEIGHT)
     if resized:
-        win = xdo("search", "--onlyvisible", "--pid", str(app.pid))
+        win = find_window(app)[-1]
         xdo("windowmove", "--sync", win, "0", "0")
         xdo("windowsize", "--sync", win, str(WIDTH), str(HEIGHT))
-        rect = geometry(app)
+        rect = measure(app)
         check(rect[2:] == (WIDTH, HEIGHT), f"{name}: geometría inesperada {rect}")
     return rect, resized
 
